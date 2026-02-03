@@ -229,7 +229,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 📡 API 연결 테스트 결과
               </AlertDialogTitle>
             </div>
-            {/* p 태그 내부의 div 하이드레이션 오류 해결을 위해 asChild 사용 */}
+            {/* 하이드레이션 오류 해결: asChild를 사용하여 p 내부 div 중첩 방지 */}
             <AlertDialogDescription asChild>
               <div className="text-sm text-white space-y-6 pt-4">
                 <div className="space-y-3 font-bold text-[14px]">

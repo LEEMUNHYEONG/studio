@@ -107,35 +107,43 @@ export function Sidebar({
             ) : (
               filteredProjects.map((project) => (
                 <SidebarMenuItem key={project.id} className="group/item">
-                  <div className={`rounded-xl transition-all border overflow-hidden relative ${
-                    activeProjectId === project.id 
-                      ? 'bg-white text-black border-white shadow-xl' 
-                      : 'bg-[#1e293b]/40 border-white/5 hover:bg-[#1e293b]/60'
-                  }`}>
-                    <SidebarMenuButton 
-                      asChild
-                      isActive={activeProjectId === project.id}
-                      className="h-auto py-4 px-4 flex-col items-start gap-1 pr-16 hover:bg-transparent"
-                    >
-                      <div onClick={() => onSelectProject(project.id)} className="cursor-pointer w-full">
-                        <span className="font-black text-[15px] truncate max-w-[140px] block">{project.title || "제목 없는 노래"}</span>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline" className={`text-[9px] h-4 px-1.5 font-bold ${activeProjectId === project.id ? 'border-black/20 text-black/60' : 'border-white/10 text-muted-foreground/60'}`}>
-                            Step {project.lastStep || 1}
-                          </Badge>
-                          <div className="flex items-center gap-1 text-[9px] opacity-40 font-bold">
-                            <Edit className="h-2 w-2" />
-                            {new Date(project.updatedAt).toLocaleDateString()}
-                          </div>
+                  {/* 하이드레이션 오류 방지: button 내부에 button 중첩 금지. div로 카드 구조 생성 */}
+                  <div 
+                    onClick={() => onSelectProject(project.id)}
+                    className={`rounded-xl transition-all border overflow-hidden relative cursor-pointer ${
+                      activeProjectId === project.id 
+                        ? 'bg-white text-black border-white shadow-xl' 
+                        : 'bg-[#1e293b]/40 border-white/5 hover:bg-[#1e293b]/60 text-white'
+                    }`}
+                  >
+                    <div className="h-auto py-4 px-4 flex flex-col items-start gap-1 pr-16">
+                      <span className="font-black text-[15px] truncate max-w-[140px] block">{project.title || "제목 없는 노래"}</span>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge variant="outline" className={`text-[9px] h-4 px-1.5 font-bold ${activeProjectId === project.id ? 'border-black/20 text-black/60' : 'border-white/10 text-muted-foreground/60'}`}>
+                          Step {project.lastStep || 1}
+                        </Badge>
+                        <div className="flex items-center gap-1 text-[9px] opacity-40 font-bold">
+                          <Edit className="h-2 w-2" />
+                          {new Date(project.updatedAt).toLocaleDateString()}
                         </div>
                       </div>
-                    </SidebarMenuButton>
+                    </div>
                     
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-1.5 z-20 opacity-0 group-hover/item:opacity-100 transition-opacity">
-                      <Button variant="ghost" size="icon" className="h-7 w-7 p-0 rounded-lg hover:bg-black/5" onClick={(e) => { e.stopPropagation(); onDuplicateProject(project.id); }}>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7 p-0 rounded-lg hover:bg-black/5" 
+                        onClick={(e) => { e.stopPropagation(); onDuplicateProject(project.id); }}
+                      >
                         <Copy className="h-3.5 w-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 p-0 rounded-lg hover:bg-red-100" onClick={(e) => { e.stopPropagation(); onDeleteProject(project.id); }}>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7 p-0 rounded-lg hover:bg-red-100" 
+                        onClick={(e) => { e.stopPropagation(); onDeleteProject(project.id); }}
+                      >
                         <Trash2 className="h-3.5 w-3.5 text-red-500" />
                       </Button>
                     </div>
