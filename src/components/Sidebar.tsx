@@ -11,6 +11,8 @@ import {
   SidebarGroupLabel, 
   SidebarMenu, 
   SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuAction,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
 import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit, ListFilter } from 'lucide-react';
@@ -106,29 +108,33 @@ export function Sidebar({
               <div className="px-4 py-8 text-center text-xs text-muted-foreground italic">검색 결과가 없습니다.</div>
             ) : (
               filteredProjects.map((project) => (
-                <SidebarMenuItem key={project.id} className="list-none">
-                  <div className={`rounded-xl transition-all border overflow-hidden relative group/card flex flex-col ${
+                <SidebarMenuItem key={project.id} className="group/item">
+                  <div className={`rounded-xl transition-all border overflow-hidden relative flex flex-col ${
                     activeProjectId === project.id 
                       ? 'bg-white text-black border-white shadow-xl' 
                       : 'bg-[#1e293b]/40 border-white/5 hover:bg-[#1e293b]/60'
                   }`}>
-                    <div 
+                    <SidebarMenuButton 
+                      asChild
+                      isActive={activeProjectId === project.id}
                       onClick={() => onSelectProject(project.id)}
-                      className="cursor-pointer w-full py-4 px-4 flex flex-col items-start gap-1 pr-16"
+                      className="h-auto py-4 px-4 flex flex-col items-start gap-1 pr-16 bg-transparent hover:bg-transparent"
                     >
-                      <span className="font-black text-[15px] truncate max-w-[140px]">{project.title || "제목 없는 노래"}</span>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Badge variant="outline" className={`text-[9px] h-4 px-1.5 font-bold ${activeProjectId === project.id ? 'border-black/20 text-black/60' : 'border-white/10 text-muted-foreground/60'}`}>
-                          Step {project.lastStep || 1}
-                        </Badge>
-                        <div className="flex items-center gap-1 text-[9px] opacity-40 font-bold">
-                          <Edit className="h-2 w-2" />
-                          {new Date(project.updatedAt).toLocaleDateString()}
+                      <div>
+                        <span className="font-black text-[15px] truncate max-w-[140px] block">{project.title || "제목 없는 노래"}</span>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant="outline" className={`text-[9px] h-4 px-1.5 font-bold ${activeProjectId === project.id ? 'border-black/20 text-black/60' : 'border-white/10 text-muted-foreground/60'}`}>
+                            Step {project.lastStep || 1}
+                          </Badge>
+                          <div className="flex items-center gap-1 text-[9px] opacity-40 font-bold">
+                            <Edit className="h-2 w-2" />
+                            {new Date(project.updatedAt).toLocaleDateString()}
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    </SidebarMenuButton>
                     
-                    <div className={`absolute right-4 top-1/2 -translate-y-1/2 flex gap-1.5 z-20 ${activeProjectId === project.id ? 'opacity-100' : 'opacity-0 group-hover/card:opacity-100 transition-opacity'}`}>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-1.5 z-20 opacity-0 group-hover/item:opacity-100 transition-opacity">
                       <Button variant="ghost" size="icon" className="h-7 w-7 p-0 rounded-lg hover:bg-black/5" onClick={(e) => { e.stopPropagation(); onDuplicateProject(project.id); }}>
                         <Copy className="h-3.5 w-3.5" />
                       </Button>

@@ -15,7 +15,6 @@ import {
   Lightbulb, 
   ClipboardCheck, 
   Bot,
-  Save,
   Music,
   Palette
 } from 'lucide-react';
@@ -36,7 +35,7 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
   const { toast } = useToast();
 
   const handleAnalyze = async () => {
-    if (!project.sunoLyrics) {
+    if (!project.data.sunoLyrics) {
       toast({ variant: "destructive", title: "가사 없음", description: "2단계를 먼저 완료하여 가사를 생성해 주세요." });
       return;
     }
@@ -44,10 +43,10 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
     setLoading(true);
     try {
       const result = await analyzeLyricsForImprovements({
-        lyrics: project.sunoLyrics,
-        stylePrompt: project.sunoStylePromptFull || ''
+        lyrics: project.data.sunoLyrics,
+        stylePrompt: project.data.sunoStylePromptFull || ''
       });
-      onUpdate({ analysisResults: result });
+      onUpdate({ data: { ...project.data, analysisResults: result } });
       toast({ title: "분석 완료", description: "Gemini가 정밀 분석을 마쳤습니다." });
     } catch (error) {
       toast({ variant: "destructive", title: "분석 실패", description: "일시적인 오류가 발생했습니다. 다시 시도해 주세요." });
@@ -57,17 +56,16 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
   };
 
   const analysisItems = [
-    { id: 'structure', label: '구조', content: project.analysisResults?.structure },
-    { id: 'emotion', label: '감정 표현', content: project.analysisResults?.emotion },
-    { id: 'rhythm', label: '운율 및 리듬', content: project.analysisResults?.rhythm },
-    { id: 'creativity', label: '창의성', content: project.analysisResults?.creativity },
-    { id: 'delivery', label: '전달력', content: project.analysisResults?.delivery },
-    { id: 'styleMatch', label: '스타일 프롬프트 적합성', content: project.analysisResults?.styleMatch },
+    { id: 'structure', label: '구조', content: project.data.analysisResults?.structure },
+    { id: 'emotion', label: '감정 표현', content: project.data.analysisResults?.emotion },
+    { id: 'rhythm', label: '운율 및 리듬', content: project.data.analysisResults?.rhythm },
+    { id: 'creativity', label: '창의성', content: project.data.analysisResults?.creativity },
+    { id: 'delivery', label: '전달력', content: project.data.analysisResults?.delivery },
+    { id: 'styleMatch', label: '스타일 프롬프트 적합성', content: project.data.analysisResults?.styleMatch },
   ];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-7xl mx-auto">
-      {/* 상단 헤더 섹션 */}
       <div className="flex flex-col items-center gap-2 text-center mb-4">
         <h2 className="text-2xl font-bold flex items-center gap-3">
           <Search className="h-6 w-6 text-primary" />
@@ -94,28 +92,23 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
             </>
           )}
         </Button>
-        <Button variant="outline" size="sm" className="h-10 px-4 bg-[#1e293b]/50 border-white/5 rounded-xl text-xs gap-2">
-          <Save className="h-3.5 w-3.5" /> 저장
-        </Button>
       </div>
 
-      {/* 분석 대상 섹션 */}
       <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden mb-8">
         <CardContent className="p-6 space-y-6">
           <div className="flex items-center gap-2 border-b border-white/5 pb-4">
             <ClipboardCheck className="h-5 w-5 text-primary" />
             <span className="font-bold text-lg">📋 분석 대상</span>
-            <span className="text-xs text-muted-foreground ml-2">2단계에서 생성된 가사와 스타일 프롬프트</span>
           </div>
 
           <div className="grid grid-cols-1 gap-6">
             <div className="space-y-3">
               <Label className="text-[13px] font-semibold text-muted-foreground flex items-center gap-2">
-                <Music className="h-3.5 w-3.5" /> 📝 수노 가사 (지시어 포함)
+                <Music className="h-3.5 w-3.5" /> 📝 수노 가사
               </Label>
               <ScrollArea className="h-[300px] w-full rounded-xl border border-white/5 bg-black/20 p-4">
                 <div className="text-xs font-mono leading-relaxed text-purple-200 whitespace-pre-wrap">
-                  {project.sunoLyrics || "2단계 가사가 여기에 나타납니다."}
+                  {project.data.sunoLyrics || "2단계 가사가 여기에 나타납니다."}
                 </div>
               </ScrollArea>
             </div>
@@ -125,21 +118,19 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
                 <Palette className="h-3.5 w-3.5" /> 🎨 스타일 프롬프트
               </Label>
               <div className="bg-black/20 border border-white/5 p-4 rounded-xl text-xs font-mono leading-relaxed text-muted-foreground break-words">
-                {project.sunoStylePromptFull || "2단계 프롬프트가 여기에 나타납니다."}
+                {project.data.sunoStylePromptFull || "2단계 프롬프트가 여기에 나타납니다."}
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* 분석 결과 섹션 */}
       <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
         <CardContent className="p-6 space-y-6">
           <div className="flex justify-between items-center border-b border-white/5 pb-4">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-purple-400" />
               <span className="font-bold text-lg">🤖 Gemini 분석 결과</span>
-              <span className="text-xs text-muted-foreground ml-2">정밀 분석 및 개선 사항 제안</span>
             </div>
             {loading && <Badge variant="outline" className="border-purple-500/30 text-purple-300 animate-pulse text-[10px]">분석 중...</Badge>}
           </div>
@@ -161,17 +152,9 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
               </div>
             ))}
           </div>
-
-          {!project.analysisResults && !loading && (
-            <div className="flex flex-col items-center justify-center py-12 text-center space-y-3 opacity-50">
-              <Search className="h-10 w-10 text-muted-foreground" />
-              <p className="text-sm">데이터가 준비되었습니다.<br/>분석 시작을 눌러주세요.</p>
-            </div>
-          )}
         </CardContent>
       </Card>
 
-      {/* 하단 내비게이션 */}
       <div className="flex justify-center gap-4 mt-12">
         <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl border-white/10 hover:bg-white/5 gap-2 font-bold bg-[#1e293b]/50">
           <ChevronLeft className="h-5 w-5" /> 이전
@@ -180,11 +163,6 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
           🔧 개선안 반영 <ChevronRight className="h-5 w-5" />
         </Button>
       </div>
-
-      <footer className="text-center space-y-2 py-10 opacity-60 mt-10 border-t border-white/5">
-        <p className="text-sm font-medium">🎵 Music Creator - AI 가사 & 수노 프롬프트 & 마케팅 자료 생성기</p>
-        <p className="text-xs text-muted-foreground">Powered by Google Gemini AI & ChatGPT ✨ | 뮤직모리 채널</p>
-      </footer>
     </div>
   );
 }

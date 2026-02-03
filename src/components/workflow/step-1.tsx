@@ -8,11 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Project } from '@/lib/types';
-import { Save, PenLine, Wand2, Plus, Music2, ChevronDown, ChevronUp, Sparkles, Check, ArrowLeft } from 'lucide-react';
+import { ChevronDown, Sparkles, Check, ArrowLeft } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { CATEGORIES } from '@/lib/constants';
 import { storage } from '@/lib/storage';
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -26,13 +25,12 @@ interface Step1Props {
 export function Step1({ project, onUpdate, onNext }: Step1Props) {
   const [loading, setLoading] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
-  const [isRefOpen, setIsRefOpen] = useState(false);
   const { toast } = useToast();
 
   const handleToggleTag = (categoryKey: string, item: string) => {
     const currentTags = project.data.step1Tags || {};
     const fieldKey = categoryKey as keyof typeof currentTags;
-    const currentItems = currentTags[fieldKey] || [];
+    const currentItems = (currentTags[fieldKey] as string[]) || [];
     
     const updatedItems = currentItems.includes(item)
       ? currentItems.filter(i => i !== item)
@@ -55,7 +53,7 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
         ...(tags.era || []),
         ...(tags.theme || []),
         ...(tags.perspective || []),
-        ...(tags.time || []),
+        ...(tags.timeframe || []),
         ...(tags.element || []),
         ...(tags.location || []),
       ].join(", ");
@@ -173,7 +171,7 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
                     <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{cat.label}</Label>
                     <div className="flex flex-wrap gap-1.5">
                       {cat.items.slice(0, 15).map(item => {
-                        const isSelected = (project.data.step1Tags?.[key as keyof typeof CATEGORIES] || []).includes(item);
+                        const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
                         return (
                           <Badge 
                             key={item} 

@@ -52,7 +52,7 @@ export function InstructionDialog({ open, onOpenChange }: InstructionDialogProps
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
               📋 뮤직모리 제작 지침서
             </DialogTitle>
-            <DialogDescription className="sr-only">
+            <DialogDescription className="text-xs text-gray-400">
               AI가 가사, 프롬프트, 마케팅 자료 생성 시 참조할 제작 지침을 편집합니다.
             </DialogDescription>
           </div>

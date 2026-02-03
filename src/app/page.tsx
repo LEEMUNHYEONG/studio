@@ -87,6 +87,7 @@ export default function LyricFlowApp() {
       createdAt: Date.now(),
       updatedAt: Date.now(),
       lastStep: 1,
+      currentStep: 1,
       data: {
         isManualEntry: true,
         step1Tags: { genre: [], mood: [], theme: [] }
@@ -100,12 +101,18 @@ export default function LyricFlowApp() {
 
   const updateProject = (updates: Partial<Project>) => {
     if (!activeProject) return;
+    
+    // Deep merge for 'data' object
+    const updatedData = updates.data ? { ...activeProject.data, ...updates.data } : activeProject.data;
+    
     const updated = { 
       ...activeProject, 
-      ...updates, 
+      ...updates,
+      data: updatedData,
       updatedAt: Date.now(),
       lastStep: Math.max(activeProject.lastStep, updates.currentStep || activeProject.currentStep || 1)
     };
+    
     setActiveProject(updated);
     storage.saveProject(updated);
     setProjects(storage.getProjects());
@@ -155,11 +162,20 @@ export default function LyricFlowApp() {
   const handleResetStep = () => {
     if (!activeProject) return;
     const step = activeProject.currentStep || 1;
-    // 단계별 초기화 로직 (설계도 7.2 기반)
     const newData = { ...activeProject.data };
+    
     if (step === 1) newData.originalLyrics = "";
-    else if (step === 2) newData.sunoLyrics = "";
-    else if (step === 3) newData.analysis = undefined;
+    else if (step === 2) {
+      newData.sunoLyrics = "";
+      newData.sunoStylePromptFull = "";
+    }
+    else if (step === 3) newData.analysisResults = undefined;
+    else if (step === 4) {
+      newData.finalizedLyrics = "";
+      newData.finalizedStylePrompt = "";
+    }
+    else if (step === 6) newData.marketing = undefined;
+
     updateProject({ data: newData });
     setResetStepDialogOpen(false);
     toast({ title: `${step}단계 초기화 완료` });

@@ -10,22 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Project } from '@/lib/types';
 import { 
   Music, 
-  Copy, 
-  ChevronLeft, 
-  ChevronRight, 
-  Plus, 
-  RefreshCw,
-  Sparkles,
-  Info,
-  Mic,
-  Trash2
+  Sparkles
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SOUND_SETTINGS, LOCATIONS, VOCAL_STYLES, TEMPOS, INSTRUMENTS } from '@/lib/constants';
+import { SOUND_SETTINGS, LOCATIONS, INSTRUMENTS } from '@/lib/constants';
 import { storage } from '@/lib/storage';
 
 interface Step2Props {
@@ -37,33 +28,14 @@ interface Step2Props {
 
 export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   const [loading, setLoading] = useState(false);
-  const [selectedPart, setSelectedPart] = useState<string>("");
-  const [selectedPartStyle, setSelectedPartStyle] = useState<string>("");
   const { toast } = useToast();
 
-  const handleToggleTag = (field: keyof Project, item: string) => {
-    const current = (project[field] as string[]) || [];
+  const handleToggleTag = (field: keyof Project['data'], item: string) => {
+    const current = (project.data[field] as string[]) || [];
     const updated = current.includes(item)
       ? current.filter(i => i !== item)
       : [...current, item];
-    onUpdate({ [field]: updated });
-  };
-
-  const handleAddPartStyle = () => {
-    if (!selectedPart || !selectedPartStyle) return;
-    const current = project.partVocalStyles || [];
-    onUpdate({ 
-      partVocalStyles: [...current, { part: selectedPart, style: selectedPartStyle }] 
-    });
-    setSelectedPart("");
-    setSelectedPartStyle("");
-  };
-
-  const handleRemovePartStyle = (index: number) => {
-    const current = project.partVocalStyles || [];
-    onUpdate({ 
-      partVocalStyles: current.filter((_, i) => i !== index) 
-    });
+    onUpdate({ data: { ...project.data, [field]: updated } });
   };
 
   const handleGenerateAI = async () => {
@@ -71,21 +43,24 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
     try {
       const settings = storage.getSettings();
       const result = await convertLyricsToSunoPrompt({
-        lyrics: project.originalLyrics || '',
-        genre: (project.selectedGenres || []).join(", "),
-        mood: (project.selectedMoods || []).join(", "),
-        tempo: project.tempo || "82 BPM",
-        soundSetting: project.soundSetting,
-        locations: project.performanceLocations,
-        vocalStyles: project.vocalStyles,
-        instruments: project.selectedInstruments,
+        lyrics: project.data.originalLyrics || '',
+        genre: (project.data.step1Tags?.genre || []).join(", "),
+        mood: (project.data.step1Tags?.mood || []).join(", "),
+        tempo: project.data.tempo || "82 BPM",
+        soundSetting: project.data.soundSetting,
+        locations: project.data.performanceLocations,
+        vocalStyles: project.data.vocalStyles,
+        instruments: project.data.selectedInstruments,
         instructionManual: settings.instructionBase
       });
       
       onUpdate({ 
-        sunoLyrics: result.sunoLyrics,
-        sunoStylePromptFull: result.sunoStylePrompt,
-        sunoStylePromptTranslation: result.translation
+        data: {
+          ...project.data,
+          sunoLyrics: result.sunoLyrics,
+          sunoStylePromptFull: result.sunoStylePrompt,
+          sunoStylePromptTranslation: result.translation
+        }
       });
       toast({ title: "AI 프롬프트 생성 완료" });
     } catch (error) {
@@ -95,18 +70,12 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    if (!text) return;
-    navigator.clipboard.writeText(text);
-    toast({ title: "클립보드에 복사되었습니다." });
-  };
-
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full">
       <div className="flex flex-col items-center gap-2 text-center mb-6">
         <h2 className="text-2xl font-bold flex items-center gap-3">
           <Music className="h-6 w-6 text-primary" />
-          수노 AI 가사 변환 <span className="text-muted-foreground font-normal">💬 ChatGPT</span>
+          수노 AI 가사 변환
         </h2>
       </div>
 
@@ -126,8 +95,8 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
               <div className="space-y-3">
                 <Label className="text-[14px] font-semibold text-muted-foreground">수노용 가사 (지시어 포함)</Label>
                 <Textarea 
-                  value={project.sunoLyrics || ''} 
-                  onChange={(e) => onUpdate({ sunoLyrics: e.target.value })} 
+                  value={project.data.sunoLyrics || ''} 
+                  onChange={(e) => onUpdate({ data: { ...project.data, sunoLyrics: e.target.value } })} 
                   className="bg-[#1e293b]/40 border-white/10 min-h-[600px] text-sm font-mono leading-relaxed" 
                   placeholder="지침서에 따른 [ ] 태그와 지시어가 포함됩니다."
                 />
@@ -143,7 +112,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                 <Label className="text-[13px] font-bold">🔊 음향 설정</Label>
                 <div className="flex flex-wrap gap-1.5">
                   {SOUND_SETTINGS.map(item => (
-                    <Badge key={item} variant={project.soundSetting === item ? "default" : "secondary"} className="cursor-pointer" onClick={() => onUpdate({ soundSetting: item })}>{item}</Badge>
+                    <Badge key={item} variant={project.data.soundSetting === item ? "default" : "secondary"} className="cursor-pointer" onClick={() => onUpdate({ data: { ...project.data, soundSetting: item } })}>{item}</Badge>
                   ))}
                 </div>
               </div>
@@ -151,7 +120,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                 <Label className="text-[13px] font-bold">🎵 연주 장소</Label>
                 <div className="flex flex-wrap gap-1.5">
                   {LOCATIONS.map(item => (
-                    <Badge key={item} variant={project.performanceLocations?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('performanceLocations', item)}>{item}</Badge>
+                    <Badge key={item} variant={project.data.performanceLocations?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('performanceLocations', item)}>{item}</Badge>
                   ))}
                 </div>
               </div>
@@ -160,7 +129,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                 <ScrollArea className="h-40 bg-black/20 p-3 rounded-xl border border-white/5">
                   <div className="flex flex-wrap gap-1.5">
                     {INSTRUMENTS.map(item => (
-                      <Badge key={item} variant={project.selectedInstruments?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('selectedInstruments', item)}>{item}</Badge>
+                      <Badge key={item} variant={project.data.selectedInstruments?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('selectedInstruments', item)}>{item}</Badge>
                     ))}
                   </div>
                 </ScrollArea>
