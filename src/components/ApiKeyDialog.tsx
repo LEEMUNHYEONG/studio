@@ -27,20 +27,21 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-0 overflow-hidden border-none bg-[#0f172a] text-white rounded-2xl">
-        <DialogHeader className="p-6 bg-[#1e293b] flex flex-row items-center justify-between">
-          <div>
-            <DialogTitle className="text-lg font-bold">API 키 설정</DialogTitle>
-            <DialogDescription className="sr-only">
-              Google Gemini 및 OpenAI API 키를 설정하는 화면입니다.
-            </DialogDescription>
+        <DialogHeader className="p-6 bg-[#1e293b]">
+          <div className="flex flex-row items-center justify-between">
+            <div>
+              <DialogTitle className="text-lg font-bold">API 키 설정</DialogTitle>
+              <DialogDescription className="sr-only">
+                Google Gemini 및 OpenAI API 키를 설정하여 AI 기능을 활성화합니다.
+              </DialogDescription>
+            </div>
+            <button onClick={() => onOpenChange(false)} className="text-muted-foreground hover:text-white transition-colors">
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button onClick={() => onOpenChange(false)} className="text-muted-foreground hover:text-white transition-colors">
-            <X className="h-5 w-5" />
-          </button>
         </DialogHeader>
 
         <div className="p-6 bg-white space-y-8">
-          {/* API 키 안내 */}
           <div className="p-6 bg-[#f5f3ff] rounded-2xl border border-[#ddd6fe] space-y-4">
             <h4 className="text-[15px] font-bold text-[#8b5cf6]">API 키 안내</h4>
             <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
@@ -51,7 +52,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </ul>
           </div>
 
-          {/* Gemini API Key */}
           <div className="space-y-3">
             <Label className="text-[13px] font-bold text-gray-400">Gemini API 키</Label>
             <Input 
@@ -66,7 +66,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </div>
           </div>
 
-          {/* OpenAI API Key */}
           <div className="space-y-3">
             <Label className="text-[13px] font-bold text-gray-400">OpenAI API 키</Label>
             <Input 
