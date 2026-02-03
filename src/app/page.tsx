@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -294,7 +293,6 @@ export default function LyricFlowApp() {
                     <DropdownMenuItem onClick={() => setResetOrderDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Move className="h-4 w-4 text-indigo-400" /> <span className="text-xs">순서 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-white/5" />
                     <DropdownMenuItem onClick={() => setHelpDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <HelpCircle className="h-4 w-4 text-blue-400" /> <span className="text-xs">도움말</span>
                     </DropdownMenuItem>
