@@ -23,8 +23,10 @@ import {
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SOUND_SETTINGS, LOCATIONS, VOCAL_STYLES, TEMPOS, INSTRUMENTS } from '@/lib/constants';
+import { storage } from '@/lib/storage';
 
 interface Step2Props {
   project: Project;
@@ -67,15 +69,17 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   const handleGenerateAI = async () => {
     setLoading(true);
     try {
+      const settings = storage.getSettings();
       const result = await convertLyricsToSunoPrompt({
         lyrics: project.originalLyrics || '',
         genre: (project.selectedGenres || []).join(", "),
         mood: (project.selectedMoods || []).join(", "),
-        tempo: project.tempo || "90 BPM",
+        tempo: project.tempo || "82 BPM",
         soundSetting: project.soundSetting,
         locations: project.performanceLocations,
         vocalStyles: project.vocalStyles,
-        instruments: project.selectedInstruments
+        instruments: project.selectedInstruments,
+        instructionManual: settings.instructionBase
       });
       
       onUpdate({ 
@@ -112,11 +116,21 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
             <CardContent className="p-6 space-y-6">
               <div className="space-y-3">
                 <Label className="text-[14px] font-semibold text-muted-foreground">제목</Label>
-                <Input value={project.title} onChange={(e) => onUpdate({ title: e.target.value })} className="bg-[#1e293b]/40 border-white/10 h-12" />
+                <Input 
+                  value={project.title} 
+                  onChange={(e) => onUpdate({ title: e.target.value })} 
+                  className="bg-[#1e293b]/40 border-white/10 h-12"
+                  placeholder="제목(English) 형식으로 입력"
+                />
               </div>
               <div className="space-y-3">
-                <Label className="text-[14px] font-semibold text-muted-foreground">수노용 가사</Label>
-                <Textarea value={project.sunoLyrics || ''} onChange={(e) => onUpdate({ sunoLyrics: e.target.value })} className="bg-[#1e293b]/40 border-white/10 min-h-[600px] text-sm font-mono" />
+                <Label className="text-[14px] font-semibold text-muted-foreground">수노용 가사 (지시어 포함)</Label>
+                <Textarea 
+                  value={project.sunoLyrics || ''} 
+                  onChange={(e) => onUpdate({ sunoLyrics: e.target.value })} 
+                  className="bg-[#1e293b]/40 border-white/10 min-h-[600px] text-sm font-mono leading-relaxed" 
+                  placeholder="지침서에 따른 [ ] 태그와 지시어가 포함됩니다."
+                />
               </div>
             </CardContent>
           </Card>
@@ -143,7 +157,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
               </div>
               <div className="space-y-4">
                 <Label className="text-[13px] font-bold">🎸 악기 구성</Label>
-                <ScrollArea className="h-40 bg-black/20 p-3 rounded-xl">
+                <ScrollArea className="h-40 bg-black/20 p-3 rounded-xl border border-white/5">
                   <div className="flex flex-wrap gap-1.5">
                     {INSTRUMENTS.map(item => (
                       <Badge key={item} variant={project.selectedInstruments?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('selectedInstruments', item)}>{item}</Badge>
@@ -151,12 +165,17 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                   </div>
                 </ScrollArea>
               </div>
-              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-primary font-bold rounded-xl gap-2">
-                <Sparkles className="h-5 w-5" /> AI로 프롬프트 생성
+              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-primary font-bold rounded-xl gap-2 shadow-xl shadow-primary/20">
+                <Sparkles className="h-5 w-5" /> AI로 프롬프트 생성 (지침서 반영)
               </Button>
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      <div className="flex justify-center gap-4 mt-8">
+        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl">이전</Button>
+        <Button onClick={onNext} className="h-12 px-16 bg-[#6366f1] text-white rounded-xl">다음 단계로</Button>
       </div>
     </div>
   );

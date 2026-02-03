@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -16,6 +17,7 @@ const ConvertLyricsToSunoPromptInputSchema = z.object({
   locations: z.array(z.string()).optional().describe('연주 장소.'),
   vocalStyles: z.array(z.string()).optional().describe('보컬 스타일.'),
   instruments: z.array(z.string()).optional().describe('악기 구성.'),
+  instructionManual: z.string().optional().describe('뮤직모리 제작 지침서.'),
 });
 export type ConvertLyricsToSunoPromptInput = z.infer<
   typeof ConvertLyricsToSunoPromptInputSchema
@@ -41,7 +43,10 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-1.5-flash',
   input: {schema: ConvertLyricsToSunoPromptInputSchema},
   output: {schema: ConvertLyricsToSunoPromptOutputSchema},
-  prompt: `당신은 Suno AI 전문가입니다. 제공된 가사와 설정값을 바탕으로 최적화된 수노 가사와 스타일 프롬프트를 생성하세요.
+  prompt: `당신은 Suno AI 전문가입니다. 다음 지침서와 설정값을 바탕으로 최적화된 수노 가사와 스타일 프롬프트를 생성하세요.
+
+제작 지침서:
+{{{instructionManual}}}
 
 가사: {{{lyrics}}}
 장르: {{{genre}}}
@@ -53,15 +58,15 @@ const prompt = ai.definePrompt({
 악기: {{#each instruments}}{{{this}}}, {{/each}}
 
 생성 규칙:
-1. sunoLyrics: 가사에 [Intro], [Verse], [Chorus], [Bridge], [Outro] 등 구조 태그를 적절히 삽입하고, 가사 내부에 연주 지시어(예: [Guitar Solo])를 추가하세요.
+1. sunoLyrics: 
+   - 지침서의 [ ] 태그 형식을 엄격히 준수하세요. (괄호 () 사용 금지)
+   - [Intro], [Verse 1], [Chorus] 등 지침서에 명시된 구조를 따르세요.
+   - [Breath: Soft inhale before first word], [Reverb: Wide stereo] 등 지침서의 핵심 지시어를 적절히 배치하세요.
+   - [Final Fade: 4 s slow fade]를 Outro에 반드시 포함하세요.
 2. sunoStylePrompt: 
-   - 100% 영어로 작성하세요.
-   - 최대 1,000자 이내.
-   - 아티스트 이름 언급 금지.
-   - 장르, 분위기, 악기, 보컬 특성, 음향 설정, 장소를 쉼표로 구분된 단어들로 구성하세요.
-3. translation: 생성된 sunoStylePrompt의 한글 해석을 제공하세요.
-
-출력 형식은 반드시 JSON이어야 합니다.`,
+   - 100% 영어로 작성하세요 (최대 1,000자).
+   - 지침서의 사운드 철학(Wide Stereo, 명료도)을 반영하는 키워드를 포함하세요.
+3. translation: 생성된 sunoStylePrompt의 한글 해석을 제공하세요.`,
 });
 
 const convertLyricsToSunoPromptFlow = ai.defineFlow(

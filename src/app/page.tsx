@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -14,6 +15,7 @@ import { Step6 } from '@/components/workflow/step-6';
 import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
 import { ApiKeyDialog } from '@/components/ApiKeyDialog';
+import { InstructionDialog } from '@/components/InstructionDialog';
 import { 
   Music2, 
   Settings, 
@@ -34,7 +36,8 @@ import {
   RotateCcw,
   RefreshCw,
   Move,
-  HelpCircle
+  HelpCircle,
+  BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -50,6 +53,7 @@ export default function LyricFlowApp() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
+  const [instructionDialogOpen, setInstructionDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -203,8 +207,11 @@ export default function LyricFlowApp() {
                     >
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
-                      <Save className="h-4 w-4 text-blue-400" /> <span className="text-xs">지침서</span>
+                    <DropdownMenuItem 
+                      className="gap-3 py-2.5 cursor-pointer focus:bg-white/5"
+                      onClick={() => setInstructionDialogOpen(true)}
+                    >
+                      <BookOpen className="h-4 w-4 text-blue-400" /> <span className="text-xs">지침서</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
                       <Download className="h-4 w-4 text-green-400" /> <span className="text-xs">백업</span>
@@ -278,6 +285,7 @@ export default function LyricFlowApp() {
         </SidebarInset>
       </div>
       <ApiKeyDialog open={apiKeyDialogOpen} onOpenChange={setApiKeyDialogOpen} />
+      <InstructionDialog open={instructionDialogOpen} onOpenChange={setInstructionDialogOpen} />
       <Toaster />
     </SidebarProvider>
   );

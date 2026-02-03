@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { CATEGORIES } from '@/lib/constants';
+import { storage } from '@/lib/storage';
 
 interface Step1Props {
   project: Project;
@@ -53,6 +54,7 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
   const handleGenerate = async () => {
     setLoading(true);
     try {
+      const settings = storage.getSettings();
       const themeString = [
         ...(project.selectedEras || []),
         ...(project.selectedThemes || []),
@@ -70,7 +72,8 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
       const result = await generateLyricsFromTheme({
         theme: themeString || '자유 주제',
         genre: genreString || 'K-Pop',
-        style: moodString || '감성적'
+        style: moodString || '감성적',
+        instructionManual: settings.instructionBase
       });
       
       onUpdate({ originalLyrics: result.lyrics });
@@ -163,7 +166,7 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
                   가사 내용 (지시어 포함 가능)
                 </Label>
                 <Textarea 
-                  placeholder="여기에 가사를 입력해주세요. 지시어를 포함하여 작성할 수 있습니다.&#10;&#10;예시 (지시어 포함):&#10;[Intro]&#10;[Tempo: 68 BPM] [Vocal: Breathless whisper] [Reverb: Wide stereo]&#10;어둠 속에 빛나는 별처럼&#10;너의 눈동자가 날 비춰..."
+                  placeholder="여기에 가사를 입력해주세요. 지시어를 포함하여 작성할 수 있습니다.&#10;&#10;예시 (지시어 포함):&#10;[Intro]&#10;[Tempo: 82 BPM] [Vocal: Clean HIFI] [Reverb: Wide stereo]&#10;어둠 속에 빛나는 별처럼..."
                   className="bg-[#1e293b]/40 border-white/10 min-h-[400px] text-base font-mono leading-relaxed focus:ring-primary focus:border-primary rounded-xl scrollbar-hide"
                   value={project.originalLyrics || ''}
                   onChange={(e) => onUpdate({ originalLyrics: e.target.value })}
@@ -192,9 +195,6 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
                   value={project.sunoStylePrompt || ''}
                   onChange={(e) => onUpdate({ sunoStylePrompt: e.target.value })}
                 />
-                <p className="text-[11px] text-muted-foreground">
-                  💡 이 프롬프트는 2단계 수노 변환 단계의 스타일 프롬프트에 자동으로 반영됩니다.
-                </p>
               </div>
 
               <Collapsible open={isRefOpen} onOpenChange={setIsRefOpen} className="w-full space-y-2">
