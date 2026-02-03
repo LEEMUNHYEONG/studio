@@ -20,13 +20,14 @@ import {
   Save, 
   Sun, 
   ChevronDown, 
-  LayoutGrid,
+  Info,
   PenTool,
   Music,
   Search,
   Lightbulb,
   FileText,
-  Megaphone
+  Megaphone,
+  Bot
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -124,7 +125,7 @@ export default function LyricFlowApp() {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex min-h-screen w-full bg-background overflow-hidden text-foreground">
+      <div className="flex min-h-screen w-full bg-[#020617] overflow-hidden text-[#f8fafc]">
         <Sidebar 
           projects={projects} 
           activeProjectId={activeProject?.id || null}
@@ -134,48 +135,50 @@ export default function LyricFlowApp() {
           onDuplicateProject={handleDuplicateProject}
         />
         
-        <SidebarInset className="flex flex-col h-screen overflow-hidden bg-background">
-          <header className="flex flex-col items-center pt-8 pb-4 px-6 gap-2">
-            <div className="flex items-center gap-3 text-3xl font-bold">
-              <Music2 className="h-8 w-8 text-primary" />
-              <span>Music Creator</span>
+        <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
+          <header className="flex flex-col items-center pt-10 pb-6 px-10 gap-2 border-b border-white/5">
+            <div className="flex items-center gap-4 text-4xl font-black tracking-tighter">
+              <div className="bg-primary/20 p-2 rounded-2xl">
+                <Music2 className="h-10 w-10 text-primary" />
+              </div>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
             </div>
-            <p className="text-sm text-muted-foreground">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
+            <p className="text-sm text-muted-foreground font-medium opacity-80">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
-            <div className="w-full flex justify-between items-center mt-6">
-              <div className="flex items-center gap-4 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-green-500"></span>
-                  <span className="text-muted-foreground">ChatGPT 모드</span>
+            <div className="w-full flex justify-between items-center mt-10">
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-3 px-4 py-2 bg-secondary/30 rounded-full border border-white/5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse"></span>
+                  <span className="text-sm font-semibold flex items-center gap-2">
+                    <Bot className="h-4 w-4 text-primary" />
+                    ChatGPT 모드
+                  </span>
                 </div>
-                <Button variant="outline" size="sm" className="h-7 text-[10px] bg-secondary/50 border-secondary">
-                  ChatGPT 4 <ChevronDown className="ml-1 h-3 w-3" />
-                </Button>
-                <div className="flex items-center gap-2">
-                  <LayoutGrid className="h-3 w-3" />
-                  <span className="text-muted-foreground">AI 협업</span>
+                <div className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors cursor-pointer">
+                  <Info className="h-4 w-4" />
+                  <span className="text-xs font-medium">AI 협업 도움말</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" className="h-8 gap-1 bg-secondary/50 border-secondary">
-                  <Settings className="h-3.5 w-3.5" /> 관리자 <ChevronDown className="h-3 w-3" />
+              <div className="flex items-center gap-3">
+                <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 transition-all rounded-xl">
+                  <Settings className="h-4 w-4" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
                 </Button>
-                <Button variant="outline" size="sm" className="h-8 gap-1 bg-secondary/50 border-secondary">
-                  <Edit3 className="h-3.5 w-3.5" /> 수정
+                <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 transition-all rounded-xl">
+                  <Edit3 className="h-4 w-4" /> 수정
                 </Button>
-                <Button variant="default" size="sm" className="h-8 gap-1 bg-primary">
-                  <Save className="h-3.5 w-3.5" /> 저장
+                <Button variant="default" size="sm" className="h-10 px-6 gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all rounded-xl">
+                  <Save className="h-4 w-4" /> 저장
                 </Button>
-                <Button variant="outline" size="sm" className="h-8 gap-1 bg-secondary/50 border-secondary">
-                  <Sun className="h-3.5 w-3.5" /> 라이트
+                <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 transition-all rounded-xl">
+                  <Sun className="h-4 w-4" /> 라이트
                 </Button>
               </div>
             </div>
           </header>
 
-          <div className="px-8 mt-4">
-            <div className="flex items-center gap-1 bg-secondary/30 p-1.5 rounded-lg border border-border/50 max-w-4xl mx-auto overflow-x-auto scrollbar-hide">
+          <div className="px-10 mt-8">
+            <div className="flex items-center gap-2 bg-[#1e293b]/40 p-2 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide">
               {steps.map((step) => {
                 const Icon = step.icon;
                 const isActive = activeProject?.currentStep === step.id;
@@ -183,13 +186,15 @@ export default function LyricFlowApp() {
                   <button
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-medium transition-all whitespace-nowrap ${
+                    className={`flex items-center gap-3 px-6 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap group ${
                       isActive 
-                        ? 'bg-secondary text-white shadow-sm ring-1 ring-border' 
-                        : 'text-muted-foreground hover:bg-secondary/50'
+                        ? 'bg-white text-black shadow-xl scale-105' 
+                        : 'text-muted-foreground hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${isActive ? 'text-primary' : ''}`} />
+                    <div className={`p-1.5 rounded-lg ${isActive ? 'bg-primary/10 text-primary' : 'bg-white/5 group-hover:bg-white/10'}`}>
+                      <Icon className="h-5 w-5" />
+                    </div>
                     <span>{step.id} {step.label}</span>
                   </button>
                 );
@@ -197,13 +202,14 @@ export default function LyricFlowApp() {
             </div>
           </div>
 
-          <main className="flex-1 overflow-y-auto p-6 md:p-8 max-w-6xl mx-auto w-full">
+          <main className="flex-1 overflow-y-auto p-10 max-w-7xl mx-auto w-full scrollbar-hide">
             {activeProject ? renderStep() : (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
-                <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center">
-                  <Music2 className="h-8 w-8 text-muted-foreground" />
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
+                <div className="h-24 w-24 bg-secondary/30 rounded-3xl flex items-center justify-center border border-white/5 shadow-2xl">
+                  <Music2 className="h-12 w-12 text-muted-foreground" />
                 </div>
-                <h2 className="text-xl font-medium">프로젝트를 선택하여 시작하세요</h2>
+                <h2 className="text-2xl font-bold tracking-tight">프로젝트를 선택하여 작업을 시작하세요</h2>
+                <Button onClick={handleNewProject} size="lg" className="rounded-2xl px-8 h-12">새 프로젝트 시작</Button>
               </div>
             )}
           </main>

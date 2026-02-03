@@ -4,33 +4,33 @@
 
 @layer base {
   :root {
-    --background: 222 47% 11%;
-    --foreground: 213 31% 91%;
-    --card: 222 47% 13%;
-    --card-foreground: 213 31% 91%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 213 31% 91%;
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 7%;
+    --popover-foreground: 210 40% 98%;
     --primary: 263 70% 50%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 217 32% 17%;
+    --secondary: 217 32% 14%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 17%;
+    --muted: 217 32% 14%;
     --muted-foreground: 215 20% 65%;
-    --accent: 217 32% 17%;
+    --accent: 217 32% 14%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 32% 17%;
-    --input: 217 32% 17%;
+    --border: 217 32% 14%;
+    --input: 217 32% 14%;
     --ring: 263 70% 50%;
-    --radius: 0.5rem;
-    --sidebar-background: 222 47% 9%;
-    --sidebar-foreground: 213 31% 91%;
+    --radius: 1rem;
+    --sidebar-background: 222 47% 4%;
+    --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 263 70% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 32% 17%;
-    --sidebar-accent-foreground: 213 31% 91%;
-    --sidebar-border: 217 32% 17%;
+    --sidebar-accent: 217 32% 12%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 32% 10%;
     --sidebar-ring: 263 70% 50%;
   }
 }
@@ -53,4 +53,16 @@
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+::selection {
+  @apply bg-primary/30 text-white;
+}
+
+input, textarea {
+  @apply bg-[#1e293b]/40 border-white/5 !important;
+}
+
+.badge-active {
+  @apply bg-white text-black font-bold;
 }

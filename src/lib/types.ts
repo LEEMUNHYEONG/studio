@@ -6,13 +6,23 @@ export interface Project {
   currentStep: number;
   
   // Step 1: Lyric Creation
-  theme?: string;
-  genre?: string;
-  style?: string;
-  originalLyrics?: string;
   isManualEntry?: boolean;
+  theme?: string;
+  originalLyrics?: string;
   referenceLyrics?: string;
   sunoStylePrompt?: string;
+  
+  // New AI Selection Fields
+  selectedEras?: string[];
+  selectedThemes?: string[];
+  selectedPerspectives?: string[];
+  selectedTimeframes?: string[];
+  selectedElements?: string[];
+  selectedLocations?: string[];
+  selectedGenres?: string[];
+  selectedMoods?: string[];
+  lyricLength?: string;
+  additionalKeywords?: string;
 
   // Step 2: Suno Conversion
   sunoLyrics?: string;
