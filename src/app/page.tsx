@@ -26,21 +26,20 @@ import {
   Save, 
   Sun, 
   ChevronDown, 
-  Info,
   PenTool,
   Music,
   Search,
   Lightbulb,
   FileText,
   Megaphone,
-  Bot,
   Key,
   Download,
   RotateCcw,
   RefreshCw,
   Move,
   HelpCircle,
-  BookOpen
+  BookOpen,
+  Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -61,6 +60,7 @@ export default function LyricFlowApp() {
   const [resetStepDialogOpen, setResetStepDialogOpen] = useState(false);
   const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
   const [resetOrderDialogOpen, setResetOrderDialogOpen] = useState(false);
+  const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -239,29 +239,35 @@ export default function LyricFlowApp() {
             
             <div className="w-full flex justify-between items-center mt-6">
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-6">
-                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-[11px] font-bold text-muted-foreground">ChatGPT 모드</span>
-                  </div>
+                <div className="flex items-center gap-1.5 mr-2">
+                  <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-[11px] font-bold text-muted-foreground">{aiModel === 'ChatGPT' ? 'ChatGPT 모드' : 'Gemini 모드'}</span>
+                </div>
+                <div className="flex items-center gap-1">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm" className="h-8 px-3 gap-2 bg-[#1e293b]/50 border-white/10 rounded-lg text-xs font-bold">
-                        <Bot className="h-3.5 w-3.5" /> ChatGPT <ChevronDown className="h-3 w-3 opacity-50" />
+                      <Button variant="outline" size="sm" className="h-8 px-3 gap-2 bg-[#1e293b]/50 border-white/10 rounded-lg text-xs font-bold text-white min-w-[120px]">
+                        {aiModel === 'ChatGPT' ? '🤖 ChatGPT' : '🔮 Gemini'} <ChevronDown className="h-3 w-3 opacity-50" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-[#0f172a] border-white/10 text-white">
-                      <DropdownMenuItem>GPT-4o</DropdownMenuItem>
-                      <DropdownMenuItem>GPT-4 Turbo</DropdownMenuItem>
-                      <DropdownMenuItem>Claude 3.5 Sonnet</DropdownMenuItem>
+                    <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white min-w-[140px] p-1 rounded-xl shadow-2xl">
+                      <DropdownMenuItem 
+                        onClick={() => setAiModel('Gemini')}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors ${aiModel === 'Gemini' ? 'bg-[#3b82f6] text-white' : 'hover:bg-white/5'}`}
+                      >
+                        <div className="w-3.5">{aiModel === 'Gemini' && <Check className="h-3.5 w-3.5" />}</div> 🔮 Gemini
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        onClick={() => setAiModel('ChatGPT')}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer transition-colors ${aiModel === 'ChatGPT' ? 'bg-[#3b82f6] text-white' : 'hover:bg-white/5'}`}
+                      >
+                        <div className="w-3.5">{aiModel === 'ChatGPT' && <Check className="h-3.5 w-3.5" />}</div> 🤖 ChatGPT
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </div>
-                <div className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors cursor-pointer text-[11px] font-bold">
-                  <div className="p-1 bg-blue-500/20 rounded">
-                    <Info className="h-3 w-3 text-blue-400" />
+                  <div className="flex items-center gap-1 text-muted-foreground hover:text-white transition-colors cursor-pointer text-[11px] font-bold px-2 py-1 rounded hover:bg-white/5 border border-white/10 bg-[#1e293b]/50">
+                    <span className="bg-[#1e293b] w-4 h-4 flex items-center justify-center rounded text-[10px] text-blue-400 font-bold border border-white/10 italic">i</span> AI 협업
                   </div>
-                  AI 협업
                 </div>
               </div>
 
