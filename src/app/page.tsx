@@ -17,6 +17,7 @@ import { ApiKeyDialog } from '@/components/ApiKeyDialog';
 import { InstructionDialog } from '@/components/InstructionDialog';
 import { BackupDialog } from '@/components/BackupDialog';
 import { ResetStepDialog } from '@/components/ResetStepDialog';
+import { ResetFullDialog } from '@/components/ResetFullDialog';
 import { 
   Music2, 
   Settings, 
@@ -57,6 +58,7 @@ export default function LyricFlowApp() {
   const [instructionDialogOpen, setInstructionDialogOpen] = useState(false);
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
   const [resetStepDialogOpen, setResetStepDialogOpen] = useState(false);
+  const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -172,6 +174,18 @@ export default function LyricFlowApp() {
     toast({ title: `${step}단계 초기화 완료` });
   };
 
+  const handleFullReset = () => {
+    storage.saveProjects([]);
+    setProjects([]);
+    setActiveProject(null);
+    handleNewProject();
+    setResetFullDialogOpen(false);
+    toast({ 
+      title: "전체 초기화 완료", 
+      description: "모든 프로젝트와 데이터가 삭제되었습니다." 
+    });
+  };
+
   const steps = [
     { id: 1, label: "가사 작성", icon: PenTool },
     { id: 2, label: "수노 변환", icon: Music },
@@ -278,7 +292,10 @@ export default function LyricFlowApp() {
                     >
                       <RotateCcw className="h-4 w-4 text-orange-400" /> <span className="text-xs">단계 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                    <DropdownMenuItem 
+                      className="gap-3 py-2.5 cursor-pointer focus:bg-white/5"
+                      onClick={() => setResetFullDialogOpen(true)}
+                    >
                       <RefreshCw className="h-4 w-4 text-red-400" /> <span className="text-xs">전체 초기화</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
@@ -346,6 +363,7 @@ export default function LyricFlowApp() {
       <InstructionDialog open={instructionDialogOpen} onOpenChange={setInstructionDialogOpen} />
       <BackupDialog open={backupDialogOpen} onOpenChange={setBackupDialogOpen} />
       <ResetStepDialog open={resetStepDialogOpen} onOpenChange={setResetStepDialogOpen} onConfirm={handleResetStep} />
+      <ResetFullDialog open={resetFullDialogOpen} onOpenChange={setResetFullDialogOpen} onConfirm={handleFullReset} />
       <Toaster />
     </SidebarProvider>
   );
