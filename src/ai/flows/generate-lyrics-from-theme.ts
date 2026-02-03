@@ -1,8 +1,5 @@
-'use server';
 
-/**
- * @fileOverview 주제, 장르 및 스타일을 기반으로 노래 가사를 생성하는 Genkit 플로우를 정의합니다.
- */
+'use server';
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
@@ -28,6 +25,7 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
 
 const generateLyricsPrompt = ai.definePrompt({
   name: 'generateLyricsPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: GenerateLyricsFromThemeInputSchema},
   output: {schema: GenerateLyricsFromThemeOutputSchema},
   prompt: `당신은 전문 AI 작사가입니다. 다음 기준에 따라 노래 가사를 한국어로 작성해 주세요:
