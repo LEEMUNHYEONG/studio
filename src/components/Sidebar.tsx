@@ -14,7 +14,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
-import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit, ListFilter } from 'lucide-react';
+import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit, ListFilter, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -112,7 +112,6 @@ export function Sidebar({
                       ? 'bg-white text-black border-white shadow-xl' 
                       : 'bg-[#1e293b]/40 border-white/5 hover:bg-[#1e293b]/60'
                   }`}>
-                    {/* 하이드레이션 오류 방지를 위해 asChild 사용 및 내부 div 구조로 변경 */}
                     <SidebarMenuButton 
                       asChild
                       isActive={activeProjectId === project.id}
