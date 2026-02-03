@@ -1,7 +1,8 @@
 
 import { Project, AppSettings } from './types';
 
-const PROJECTS_KEY = 'lyricflow_projects';
+const PROJECTS_KEY = 'musicCreatorProjects'; // 설계도 4.2 반영
+const LEGACY_PROJECTS_KEY = 'savedProjects';
 const SETTINGS_KEY = 'lyricflow_settings';
 const OPENAI_KEY = 'openai_api_key';
 const GEMINI_KEY = 'gemini_api_key';
@@ -37,10 +38,6 @@ export const DEFAULT_INSTRUCTION = `🎧 뮤직모리(Music Mori) 음악 제작 
 • 대괄호 [ ] 필수, 괄호 ( ) 사용 금지
 • 핵심 지시어: [Tempo: 82 BPM], [Vocal: Clean HIFI, intimate], [Breath: Soft inhale before first word], [Mod: Melancholic], [Reverb: Wide stereo], [Final Fade: 4 s slow fade]
 
-10-1. Optional Verse 3 (3절) 자동 확장 규칙
-• 곡의 서사가 부족할 경우 Verse 2와 동일한 멜로디 톤으로 미래/회복의 결말을 담은 3절을 추가한다.
-• 표기: [Optional Verse 3] [Mod: Same melody feel as Verse 2]
-
 11. 프로그램 제작 철학
 뮤직모리는 프롬프트를 생성하지 않는다. 감정의 구조를 설계한다.`;
 
@@ -48,7 +45,13 @@ export const storage = {
   getProjects: (): Project[] => {
     if (typeof window === 'undefined') return [];
     const stored = localStorage.getItem(PROJECTS_KEY);
-    return stored ? JSON.parse(stored) : [];
+    const legacy = localStorage.getItem(LEGACY_PROJECTS_KEY);
+    
+    let projects: Project[] = stored ? JSON.parse(stored) : [];
+    if (legacy && !stored) {
+      projects = JSON.parse(legacy);
+    }
+    return projects;
   },
 
   saveProjects: (projects: Project[]) => {
@@ -62,10 +65,17 @@ export const storage = {
   saveProject: (project: Project) => {
     const projects = storage.getProjects();
     const index = projects.findIndex(p => p.id === project.id);
+    const now = Date.now();
+    const updatedProject = { 
+      ...project, 
+      updatedAt: now,
+      savedAt: new Date(now).toISOString()
+    };
+    
     if (index > -1) {
-      projects[index] = { ...project, updatedAt: Date.now() };
+      projects[index] = updatedProject;
     } else {
-      projects.push({ ...project, createdAt: Date.now(), updatedAt: Date.now() });
+      projects.push({ ...updatedProject, createdAt: now });
     }
     storage.saveProjects(projects);
   },
@@ -76,11 +86,12 @@ export const storage = {
   },
 
   getSettings: (): AppSettings => {
-    if (typeof window === 'undefined') return { theme: 'light', instructionBase: DEFAULT_INSTRUCTION };
+    if (typeof window === 'undefined') return { theme: 'light', instructionBase: DEFAULT_INSTRUCTION, editMode: true };
     const stored = localStorage.getItem(SETTINGS_KEY);
     return stored ? JSON.parse(stored) : {
       theme: 'light',
       instructionBase: DEFAULT_INSTRUCTION,
+      editMode: true
     };
   },
 

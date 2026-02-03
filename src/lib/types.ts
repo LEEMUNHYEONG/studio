@@ -2,100 +2,95 @@
 export interface Project {
   id: string;
   title: string;
-  createdAt: number;
+  savedAt?: string;
   updatedAt: number;
-  currentStep: number;
-  lastStep: number; // 마지막 진행 단계 추적용
+  createdAt: number;
+  lastStep: number; 
   
-  // 1단계: 가사 작성
-  isManualEntry?: boolean;
-  theme?: string;
-  originalLyrics?: string;
-  referenceLyrics?: string;
-  sunoStylePrompt?: string;
-  
-  // 선택 태그들 (1단계)
-  selectedEras?: string[];
-  selectedThemes?: string[];
-  selectedPerspectives?: string[];
-  selectedTimeframes?: string[];
-  selectedElements?: string[];
-  selectedLocations?: string[];
-  selectedGenres?: string[];
-  selectedMoods?: string[];
-  lyricLength?: string;
-  additionalKeywords?: string;
+  // 설계도 4.1 데이터 구조 반영
+  data: {
+    // 1단계: 가사 작성
+    isManualEntry?: boolean;
+    originalLyrics?: string;
+    manualStylePrompt?: string;
+    step1Tags?: {
+      genre?: string[];
+      mood?: string[];
+      era?: string[];
+      theme?: string[];
+      perspective?: string[];
+      time?: string[];
+      element?: string[];
+      location?: string[];
+    };
+    lyricOptions?: string[]; // AI가 생성한 4개 선택지
+    
+    // 2단계: 수노 변환
+    sunoLyrics?: string;
+    stylePrompt?: string;
+    step2Tags?: {
+      audioFormat?: string;
+      venue?: string[];
+      vocalStyle?: string[];
+      instruments?: string[];
+    };
+    tempo?: string;
+    vocalPartAssignments?: Record<string, string>;
+    sunoStylePromptTranslation?: string;
 
-  // 2단계: 수노 변환
-  sunoLyrics?: string;
-  tempo?: string;
-  soundSetting?: string;
-  performanceLocations?: string[];
-  vocalStyles?: string[];
-  partVocalStyles?: { part: string; style: string }[];
-  selectedInstruments?: string[];
-  sunoStylePromptFull?: string;
-  sunoStylePromptTranslation?: string;
+    // 3단계: AI 분석
+    analysis?: {
+      structure?: string;
+      emotion?: string;
+      rhythm?: string;
+      creativity?: string;
+      delivery?: string;
+      styleMatch?: string;
+      overallScore?: number;
+    };
 
-  // 3단계: AI 분석
-  analysisResults?: {
-    structure?: string;
-    emotion?: string;
-    rhythm?: string;
-    creativity?: string;
-    delivery?: string;
-    styleMatch?: string;
-    overallScore?: number; // 5단계 비교용 점수
-  };
+    // 4단계: 개선 및 확정
+    selectedImprovementIds?: string[];
+    finalizedLyrics?: string;
+    finalizedStyle?: string;
 
-  // 4단계: 개선 및 확정
-  selectedImprovementIds?: string[];
-  finalizedLyrics?: string;
-  finalizedStylePrompt?: string;
+    // 5단계: 최종 출력 및 평가
+    finalLyrics?: string;
+    finalStyle?: string;
+    evaluation?: {
+      scoreBefore: number;
+      scoreAfter: number;
+      grade: string;
+      comment: string;
+    };
 
-  // 5단계: 최종 출력 및 평가
-  finalEvaluation?: {
-    scoreBefore: number;
-    scoreAfter: number;
-    comment: string;
-    grade: string;
-  };
-
-  // 6단계: 마케팅 자료
-  marketing?: {
-    youtubeDescription?: string;
-    tiktokDescription?: string;
-    hashtags?: string;
-    thumbnailIdeas?: string;
-    mvPrompts?: string;
-    srtSubtitles?: string;
-    uploadGuide?: string;
-  };
-  marketingChecklist?: string[];
-
-  // MV 설정 (6단계)
-  mvSettings?: {
-    durationMin?: string;
-    durationSec?: string;
-    imageStyle?: string;
-    imageCount?: string;
-    era?: string;
-    region?: string;
-    locations?: string[];
-    peopleCount?: string;
-    lighting?: string;
-    cameraWork?: string;
-    mood?: string;
-  };
-
-  // SRT 설정 (6단계)
-  srtSettings?: {
-    displayTime?: string;
-    linesPerSubtitle?: string;
+    // 6단계: 마케팅 자료
+    marketing?: {
+      youtubeDesc?: string;
+      tiktokDesc?: string;
+      hashtags?: string;
+      thumbnails?: string[];
+      mvSettings?: {
+        durationMin?: string;
+        durationSec?: string;
+        imageStyle?: string;
+        era?: string;
+        region?: string;
+        locations?: string[];
+        peopleCount?: string;
+        lighting?: string;
+        cameraWork?: string;
+        mood?: string;
+      };
+      srtSubtitles?: string;
+      mvPrompts?: string;
+    };
+    marketingChecklist?: string[];
   };
 }
 
 export interface AppSettings {
   theme: 'light' | 'dark';
   instructionBase: string;
+  editMode: boolean;
 }

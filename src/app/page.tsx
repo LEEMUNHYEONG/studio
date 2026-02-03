@@ -41,7 +41,8 @@ import {
   Move,
   HelpCircle,
   BookOpen,
-  Check
+  Check,
+  Eye
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,8 +64,8 @@ export default function LyricFlowApp() {
   const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
   const [resetOrderDialogOpen, setResetOrderDialogOpen] = useState(false);
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
+  const [editMode, setEditMode] = useState(true);
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
-  const [searchTerm, setSearchTerm] = useState("");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -75,17 +76,21 @@ export default function LyricFlowApp() {
     } else {
       handleNewProject();
     }
+    const settings = storage.getSettings();
+    setEditMode(settings.editMode);
   }, []);
 
   const handleNewProject = () => {
     const newProject: Project = {
-      id: crypto.randomUUID(),
+      id: `proj_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
       title: "",
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      currentStep: 1,
       lastStep: 1,
-      isManualEntry: true
+      data: {
+        isManualEntry: true,
+        step1Tags: { genre: [], mood: [], theme: [] }
+      }
     };
     storage.saveProject(newProject);
     const updated = storage.getProjects();
@@ -93,13 +98,13 @@ export default function LyricFlowApp() {
     setActiveProject(newProject);
   };
 
-  const updateProject = (data: Partial<Project>) => {
+  const updateProject = (updates: Partial<Project>) => {
     if (!activeProject) return;
     const updated = { 
       ...activeProject, 
-      ...data, 
+      ...updates, 
       updatedAt: Date.now(),
-      lastStep: Math.max(activeProject.lastStep, data.currentStep || activeProject.currentStep)
+      lastStep: Math.max(activeProject.lastStep, updates.currentStep || activeProject.currentStep || 1)
     };
     setActiveProject(updated);
     storage.saveProject(updated);
@@ -126,7 +131,7 @@ export default function LyricFlowApp() {
     if (source) {
       const duplicated: Project = {
         ...source,
-        id: crypto.randomUUID(),
+        id: `proj_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
         title: `${source.title} (복사본)`,
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -139,22 +144,23 @@ export default function LyricFlowApp() {
     }
   };
 
+  const handleToggleEditMode = () => {
+    const newMode = !editMode;
+    setEditMode(newMode);
+    const settings = storage.getSettings();
+    storage.saveSettings({ ...settings, editMode: newMode });
+    toast({ title: newMode ? "수정 모드 활성화" : "읽기 전용 모드 활성화" });
+  };
+
   const handleResetStep = () => {
     if (!activeProject) return;
-    const step = activeProject.currentStep;
-    const updates: Partial<Project> = {};
-    if (step === 1) {
-      updates.title = ""; updates.originalLyrics = ""; updates.selectedThemes = []; updates.selectedGenres = [];
-    } else if (step === 2) {
-      updates.sunoLyrics = ""; updates.sunoStylePromptFull = "";
-    } else if (step === 3) {
-      updates.analysisResults = undefined;
-    } else if (step === 4) {
-      updates.selectedImprovementIds = []; updates.finalizedLyrics = ""; updates.finalizedStylePrompt = "";
-    } else if (step === 6) {
-      updates.marketing = undefined; updates.marketingChecklist = [];
-    }
-    updateProject(updates);
+    const step = activeProject.currentStep || 1;
+    // 단계별 초기화 로직 (설계도 7.2 기반)
+    const newData = { ...activeProject.data };
+    if (step === 1) newData.originalLyrics = "";
+    else if (step === 2) newData.sunoLyrics = "";
+    else if (step === 3) newData.analysis = undefined;
+    updateProject({ data: newData });
     setResetStepDialogOpen(false);
     toast({ title: `${step}단계 초기화 완료` });
   };
@@ -162,7 +168,6 @@ export default function LyricFlowApp() {
   const handleFullReset = () => {
     storage.saveProjects([]);
     setProjects([]);
-    setActiveProject(null);
     handleNewProject();
     setResetFullDialogOpen(false);
     toast({ title: "전체 초기화 완료" });
@@ -171,7 +176,7 @@ export default function LyricFlowApp() {
   const handleResetOrder = () => {
     updateProject({ currentStep: 1 });
     setResetOrderDialogOpen(false);
-    toast({ title: "순서 초기화 완료" });
+    toast({ title: "단계 순서 초기화 완료" });
   };
 
   const steps = [
@@ -185,13 +190,21 @@ export default function LyricFlowApp() {
 
   const renderStep = () => {
     if (!activeProject) return null;
-    switch (activeProject.currentStep) {
+    const step = activeProject.currentStep || 1;
+    const props = { 
+      project: activeProject, 
+      onUpdate: (u: any) => updateProject(u),
+      onNext: () => updateProject({ currentStep: step + 1 }),
+      onPrev: () => updateProject({ currentStep: step - 1 })
+    };
+
+    switch (step) {
       case 1: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
-      case 2: return <Step2 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 3 })} onPrev={() => updateProject({ currentStep: 1 })} />;
-      case 3: return <Step3 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 4 })} onPrev={() => updateProject({ currentStep: 2 })} />;
-      case 4: return <Step4 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 5 })} onPrev={() => updateProject({ currentStep: 3 })} />;
-      case 5: return <Step5 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 6 })} onPrev={() => updateProject({ currentStep: 4 })} />;
-      case 6: return <Step6 project={activeProject} onUpdate={updateProject} onPrev={() => updateProject({ currentStep: 5 })} onRestart={handleNewProject} />;
+      case 2: return <Step2 {...props} />;
+      case 3: return <Step3 {...props} />;
+      case 4: return <Step4 {...props} />;
+      case 5: return <Step5 {...props} />;
+      case 6: return <Step6 {...props} onRestart={handleNewProject} />;
       default: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
     }
   };
@@ -209,38 +222,31 @@ export default function LyricFlowApp() {
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex flex-col items-center pt-8 pb-4 px-10 gap-2 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
+          <header className="flex flex-col items-center pt-8 pb-4 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
             <div className="flex items-center gap-3 text-3xl font-black tracking-tighter">
               <Music2 className="h-8 w-8 text-[#a855f7]" />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
             </div>
-            <p className="text-xs text-muted-foreground font-medium opacity-60">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
             <div className="w-full flex justify-between items-center mt-6">
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1.5 mr-2">
-                  <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-[11px] font-bold text-muted-foreground">{aiModel === 'ChatGPT' ? 'ChatGPT 모드' : 'Gemini 모드'}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm" className="h-8 px-3 gap-2 bg-[#1e293b]/50 border-white/10 rounded-lg text-xs font-bold text-white min-w-[120px]">
-                        {aiModel === 'ChatGPT' ? '🤖 ChatGPT' : '🔮 Gemini'} <ChevronDown className="h-3 w-3 opacity-50" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white min-w-[140px] p-1 rounded-xl shadow-2xl">
-                      <DropdownMenuItem onClick={() => setAiModel('Gemini')} className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer ${aiModel === 'Gemini' ? 'bg-[#3b82f6]' : 'hover:bg-white/5'}`}>
-                        <div className="w-3.5">{aiModel === 'Gemini' && <Check className="h-3.5 w-3.5" />}</div> 🔮 Gemini
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className={`flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer ${aiModel === 'ChatGPT' ? 'bg-[#3b82f6]' : 'hover:bg-white/5'}`}>
-                        <div className="w-3.5">{aiModel === 'ChatGPT' && <Check className="h-3.5 w-3.5" />}</div> 🤖 ChatGPT
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <div className="flex items-center gap-1 text-muted-foreground hover:text-white transition-colors cursor-pointer text-[11px] font-bold px-2 py-1 rounded hover:bg-white/5 border border-white/10 bg-[#1e293b]/50">
-                    <span className="bg-[#1e293b] w-4 h-4 flex items-center justify-center rounded text-[10px] text-blue-400 font-bold border border-white/10 italic">i</span> AI 협업
-                  </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="h-8 px-3 gap-2 bg-[#1e293b]/50 border-white/10 rounded-lg text-xs font-bold text-white min-w-[120px]">
+                      {aiModel === 'ChatGPT' ? '🤖 ChatGPT' : '🔮 Gemini'} <ChevronDown className="h-3 w-3 opacity-50" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white min-w-[140px] p-1 rounded-xl">
+                    <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer">
+                      <div className="w-3.5">{aiModel === 'Gemini' && <Check className="h-3.5 w-3.5" />}</div> 🔮 Gemini
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer">
+                      <div className="w-3.5">{aiModel === 'ChatGPT' && <Check className="h-3.5 w-3.5" />}</div> 🤖 ChatGPT
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <div className="flex items-center gap-1 text-muted-foreground text-[11px] font-bold px-2 py-1 rounded bg-[#1e293b]/50 border border-white/10">
+                  <span className="bg-[#1e293b] w-4 h-4 flex items-center justify-center rounded text-[10px] text-blue-400 border border-white/10 italic">i</span> AI 협업
                 </div>
               </div>
 
@@ -254,33 +260,39 @@ export default function LyricFlowApp() {
                   <DropdownMenuContent className="w-56 bg-[#0f172a] border-white/10 text-white p-2">
                     <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-widest px-2 py-2">설정 · 복구 · 초기화</DropdownMenuLabel>
                     <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setHelpDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setHelpDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <HelpCircle className="h-4 w-4 text-blue-400" /> <span className="text-xs">도움말</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setApiKeyDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setInstructionDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <BookOpen className="h-4 w-4 text-emerald-400" /> <span className="text-xs">지침서</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setBackupDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Download className="h-4 w-4 text-green-400" /> <span className="text-xs">백업</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setResetStepDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setResetStepDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <RotateCcw className="h-4 w-4 text-orange-400" /> <span className="text-xs">단계 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setResetFullDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setResetFullDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <RefreshCw className="h-4 w-4 text-red-400" /> <span className="text-xs">전체 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setResetOrderDialogOpen(true)}>
+                    <DropdownMenuItem onClick={() => setResetOrderDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Move className="h-4 w-4 text-indigo-400" /> <span className="text-xs">순서 초기화</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
-                  <Edit3 className="h-3.5 w-3.5" /> 수정
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleToggleEditMode}
+                  className={`h-9 px-4 gap-2 border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold ${!editMode ? 'bg-primary/20 text-primary' : 'bg-[#0f172a]'}`}
+                >
+                  {editMode ? <Edit3 className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} 
+                  {editMode ? '수정' : '읽기 전용'}
                 </Button>
                 <Button variant="default" size="sm" className="h-9 px-6 gap-2 bg-[#a855f7] hover:bg-[#9333ea] shadow-lg rounded-lg text-xs font-bold text-white" onClick={() => updateProject({})}>
                   <Save className="h-3.5 w-3.5" /> 저장
@@ -296,16 +308,14 @@ export default function LyricFlowApp() {
             <div className="flex items-center gap-1 bg-[#1e293b]/30 p-1.5 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide">
               {steps.map((step) => {
                 const Icon = step.icon;
-                const isActive = activeProject?.currentStep === step.id;
+                const isActive = (activeProject?.currentStep || 1) === step.id;
                 const isComplete = (activeProject?.lastStep || 1) > step.id;
                 return (
                   <button
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
                     className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[13px] font-bold transition-all whitespace-nowrap ${
-                      isActive 
-                        ? 'bg-[#a855f7] text-white shadow-xl scale-105' 
-                        : 'text-muted-foreground hover:text-white hover:bg-white/5'
+                      isActive ? 'bg-[#a855f7] text-white shadow-xl scale-105' : 'text-muted-foreground hover:text-white hover:bg-white/5'
                     }`}
                   >
                     <div className={`p-1 rounded ${isActive ? 'bg-white/20' : 'bg-secondary/30'}`}>
@@ -318,7 +328,7 @@ export default function LyricFlowApp() {
             </div>
           </div>
 
-          <main className="flex-1 overflow-y-auto p-10 max-w-full mx-auto w-full scrollbar-hide">
+          <main className="flex-1 overflow-y-auto p-10 w-full scrollbar-hide">
             {activeProject ? renderStep() : (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
                 <Music2 className="h-12 w-12 text-muted-foreground" />
