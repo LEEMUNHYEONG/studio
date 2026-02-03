@@ -1,0 +1,60 @@
+'use server';
+
+/**
+ * @fileOverview 선택된 개선 사항을 가사와 스타일 프롬프트에 반영하여 최종본을 생성합니다.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const ApplyImprovementsInputSchema = z.object({
+  lyrics: z.string().describe('원본 가사.'),
+  stylePrompt: z.string().describe('원본 스타일 프롬프트.'),
+  selectedImprovements: z.array(z.string()).describe('적용할 개선 사항 목록.'),
+});
+export type ApplyImprovementsInput = z.infer<typeof ApplyImprovementsInputSchema>;
+
+const ApplyImprovementsOutputSchema = z.object({
+  refinedLyrics: z.string().describe('개선 사항이 반영된 최종 가사.'),
+  refinedStylePrompt: z.string().describe('개선 사항이 반영된 최종 스타일 프롬프트.'),
+});
+export type ApplyImprovementsOutput = z.infer<typeof ApplyImprovementsOutputSchema>;
+
+export async function applyImprovements(input: ApplyImprovementsInput): Promise<ApplyImprovementsOutput> {
+  return applyImprovementsFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'applyImprovementsPrompt',
+  input: {schema: ApplyImprovementsInputSchema},
+  output: {schema: ApplyImprovementsOutputSchema},
+  prompt: `당신은 전문 작사가이자 음악 프로듀서입니다. 다음 가사와 스타일 프롬프트에 선택된 개선 사항들을 반영하여 최적화된 최종본을 생성하세요.
+
+원본 가사:
+{{{lyrics}}}
+
+원본 스타일 프롬프트:
+{{{stylePrompt}}}
+
+적용할 개선 사항:
+{{#each selectedImprovements}}
+- {{{this}}}
+{{/each}}
+
+반드시 다음 규칙을 지키세요:
+1. refinedLyrics: 가사 구조 태그([Intro], [Chorus] 등)를 유지하면서 가사 내용과 지시어를 개선하세요.
+2. refinedStylePrompt: 1,000자 이내의 영어로 된 스타일 프롬프트를 생성하세요. 쉼표로 구분된 단어들로 구성하며, 아티스트 이름은 포함하지 마세요.
+3. 한국어 감성을 유지하면서 음악적 완성도를 높이세요.`,
+});
+
+const applyImprovementsFlow = ai.defineFlow(
+  {
+    name: 'applyImprovementsFlow',
+    inputSchema: ApplyImprovementsInputSchema,
+    outputSchema: ApplyImprovementsOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);

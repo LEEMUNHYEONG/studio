@@ -45,11 +45,13 @@ export interface Project {
     delivery?: string;
     styleMatch?: string;
   };
-  analysis?: string; // Legacy support
-  feedbacks?: string; // Legacy support
+  analysis?: string;
+  feedbacks?: string;
 
   // Step 4: Refined
+  selectedImprovementIds?: string[];
   finalizedLyrics?: string;
+  finalizedStylePrompt?: string;
 
   // Step 6: Marketing
   marketing?: {
