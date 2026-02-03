@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -27,9 +28,23 @@ import {
   Lightbulb,
   FileText,
   Megaphone,
-  Bot
+  Bot,
+  Key,
+  Download,
+  RotateCcw,
+  RefreshCw,
+  Move,
+  HelpCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function LyricFlowApp() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -138,33 +153,82 @@ export default function LyricFlowApp() {
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
           <header className="flex flex-col items-center pt-8 pb-4 px-10 gap-2 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
             <div className="flex items-center gap-3 text-3xl font-black tracking-tighter">
-              <Music2 className="h-8 w-8 text-primary" />
+              <Music2 className="h-8 w-8 text-[#a855f7]" />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
             </div>
             <p className="text-xs text-muted-foreground font-medium opacity-60">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
             <div className="w-full flex justify-between items-center mt-6">
-              <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-secondary/30 rounded-full border border-white/5">
-                  <Bot className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-semibold">ChatGPT 모드</span>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-6">
+                   <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                    <span className="text-[11px] font-bold text-muted-foreground">ChatGPT 모드</span>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm" className="h-8 px-3 gap-2 bg-[#1e293b]/50 border-white/10 rounded-lg text-xs font-bold">
+                        <Bot className="h-3.5 w-3.5" /> ChatGPT <ChevronDown className="h-3 w-3 opacity-50" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="bg-[#0f172a] border-white/10 text-white">
+                      <DropdownMenuItem>GPT-4o</DropdownMenuItem>
+                      <DropdownMenuItem>GPT-4 Turbo</DropdownMenuItem>
+                      <DropdownMenuItem>Claude 3.5 Sonnet</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors cursor-pointer text-xs">
-                  <Info className="h-3.5 w-3.5" /> AI 협업
+                <div className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors cursor-pointer text-[11px] font-bold">
+                  <div className="p-1 bg-blue-500/20 rounded">
+                    <Info className="h-3 w-3 text-blue-400" />
+                  </div>
+                  AI 협업
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 rounded-xl text-xs">
-                  <Settings className="h-3.5 w-3.5" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
-                </Button>
-                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 rounded-xl text-xs">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
+                      <Settings className="h-3.5 w-3.5" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56 bg-[#0f172a] border-white/10 text-white p-2">
+                    <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-widest px-2 py-2">설정 · 복구 · 초기화</DropdownMenuLabel>
+                    <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <Save className="h-4 w-4 text-blue-400" /> <span className="text-xs">지침서</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <Download className="h-4 w-4 text-green-400" /> <span className="text-xs">백업</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <RotateCcw className="h-4 w-4 text-orange-400" /> <span className="text-xs">단계 초기화</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <RefreshCw className="h-4 w-4 text-red-400" /> <span className="text-xs">전체 초기화</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <Move className="h-4 w-4 text-indigo-400" /> <span className="text-xs">순서 초기화</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                      <HelpCircle className="h-4 w-4 text-gray-400" /> <span className="text-xs">도움말</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
                   <Edit3 className="h-3.5 w-3.5" /> 수정
                 </Button>
-                <Button variant="default" size="sm" className="h-9 px-4 gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-xl text-xs">
+                <Button variant="default" size="sm" className="h-9 px-6 gap-2 bg-[#a855f7] hover:bg-[#9333ea] shadow-lg shadow-purple-500/20 rounded-lg text-xs font-bold text-white">
                   <Save className="h-3.5 w-3.5" /> 저장
                 </Button>
-                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 rounded-xl text-xs">
+                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
                   <Sun className="h-3.5 w-3.5" /> 라이트
                 </Button>
               </div>
@@ -180,13 +244,15 @@ export default function LyricFlowApp() {
                   <button
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-bold transition-all whitespace-nowrap ${
+                    className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[13px] font-bold transition-all whitespace-nowrap ${
                       isActive 
-                        ? 'bg-white text-black shadow-xl scale-105' 
+                        ? 'bg-[#a855f7] text-white shadow-xl scale-105' 
                         : 'text-muted-foreground hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <div className={`p-1 rounded ${isActive ? 'bg-white/20' : 'bg-secondary/30'}`}>
+                      <Icon className="h-4 w-4" />
+                    </div>
                     <span>{step.id} {step.label}</span>
                   </button>
                 );
