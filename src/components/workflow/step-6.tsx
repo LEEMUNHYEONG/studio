@@ -22,7 +22,6 @@ import {
   Info,
   Save,
   Bot,
-  Plus,
   MonitorPlay,
   User,
   Settings2,
@@ -31,7 +30,15 @@ import {
   Layout,
   Apple,
   Monitor,
-  Check
+  Check,
+  FileAudio,
+  CheckCircle2,
+  ExternalLink,
+  Scissors,
+  Smartphone,
+  Download,
+  Link2,
+  LayoutList
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { useToast } from '@/hooks/use-toast';
@@ -40,6 +47,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface Step6Props {
   project: Project;
@@ -66,6 +75,57 @@ const PEOPLE_COUNT = ["선택 안 함", "1인", "2인", "그룹", "군중"];
 const LIGHTINGS = ["선택 안 함", "자연광", "스튜디오 조명", "네온", "황혼/골든아워", "어두운"];
 const CAMERA_WORKS = ["선택 안 함", "고정", "팬/틸트", "달리/트래킹", "핸드헬드", "드론"];
 const MOODS = ["선택 안 함", "밝음", "우울함", "몽환적", "강렬함", "따뜻함"];
+
+const CHECKLIST_GROUPS = [
+  {
+    title: "1️⃣ 음원 준비",
+    items: [
+      { id: "audio_1", label: "Suno에서 음원 생성 완료" },
+      { id: "audio_2", label: "음원 파일 다운로드 (MP3/WAV)" },
+      { id: "audio_3", label: "음질 확인 및 필요시 재생성" }
+    ]
+  },
+  {
+    title: "2️⃣ 뮤직비디오 제작",
+    items: [
+      { id: "mv_1", label: "MV 프롬프트 확인 및 복사" },
+      { id: "mv_2", label: "AI 이미지 생성 (Midjourney/Runway/DALL-E)" },
+      { id: "mv_3", label: "이미지 다운로드 및 정리" },
+      { id: "mv_4", label: "비디오 편집 (CapCut/Adobe Premiere/Final Cut)" },
+      { id: "mv_5", label: "자막 추가 (SRT 파일 사용)" },
+      { id: "mv_6", label: "최종 비디오 파일 내보내기 (MP4)" }
+    ]
+  },
+  {
+    title: "3️⃣ 썸네일 제작",
+    items: [
+      { id: "thumb_1", label: "썸네일 문구 선택" },
+      { id: "thumb_2", label: "썸네일 이미지 생성/제작" },
+      { id: "thumb_3", label: "썸네일 최적화 (1280x720 권장)" }
+    ]
+  },
+  {
+    title: "4️⃣ 유튜브 업로드",
+    items: [
+      { id: "yt_1", label: "제목 입력 (곡 제목 사용)" },
+      { id: "yt_2", label: "설명란 작성 (생성된 설명란 복사)" },
+      { id: "yt_3", label: "해시태그 추가" },
+      { id: "yt_4", label: "썸네일 업로드" },
+      { id: "yt_5", label: "자막 파일 업로드 (SRT)" },
+      { id: "yt_6", label: "공개 설정 (공개/비공개)" },
+      { id: "yt_7", label: "업로드 완료" }
+    ]
+  },
+  {
+    title: "5️⃣ 틱톡 업로드",
+    items: [
+      { id: "tk_1", label: "설명란 작성 (생성된 설명란 복사)" },
+      { id: "tk_2", label: "해시태그 추가" },
+      { id: "tk_3", label: "비디오 업로드" },
+      { id: "tk_4", label: "업로드 완료" }
+    ]
+  }
+];
 
 export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
   const [loading, setLoading] = useState(false);
@@ -135,6 +195,23 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
       toast({ title: "SRT 자막 생성 완료" });
     }, 1000);
   };
+
+  const handleToggleChecklist = (id: string) => {
+    const current = project.marketingChecklist || [];
+    const updated = current.includes(id) 
+      ? current.filter(item => item !== id) 
+      : [...current, id];
+    onUpdate({ marketingChecklist: updated });
+  };
+
+  const handleResetChecklist = () => {
+    onUpdate({ marketingChecklist: [] });
+    toast({ title: "체크리스트 초기화됨" });
+  };
+
+  const totalItems = CHECKLIST_GROUPS.reduce((acc, group) => acc + group.items.length, 0);
+  const checkedItems = (project.marketingChecklist || []).length;
+  const progressPercent = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
 
   const copyToClipboard = (text: string) => {
     if (!text) return;
@@ -206,6 +283,49 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
             </TabsList>
 
             <div className="mt-8">
+              {/* 유튜브 설명란 등 일반 텍스트 탭 */}
+              {tabs.map(tab => {
+                if (['mv', 'srt', 'thumbnail', 'guide'].includes(tab.id)) return null;
+                return (
+                  <TabsContent key={tab.id} value={tab.id} className="m-0 focus-visible:ring-0">
+                    <div className="p-8 space-y-6">
+                      <div className="flex items-center gap-2 text-primary">
+                        <tab.icon className="h-5 w-5" />
+                        <span className="font-bold text-sm">{tab.label}</span>
+                      </div>
+                      
+                      <div className="min-h-[350px] bg-black/20 p-6 rounded-xl border border-white/5">
+                        <div className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap font-medium">
+                          {project.marketing ? (
+                            (project.marketing as any)[`${tab.id}Description`] || 
+                            (project.marketing as any)[tab.id] || 
+                            project.marketing.hashtags
+                          ) : (
+                            <div className="flex flex-col items-center justify-center h-[300px] opacity-30 gap-4">
+                              <Bot className="h-12 w-12" />
+                              <p className="text-center italic">AI 마케팅 자료 생성 버튼을 클릭하여 콘텐츠를 준비하세요.</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex justify-start">
+                        <Button 
+                          onClick={() => copyToClipboard(
+                            (project.marketing as any)[`${tab.id}Description`] || 
+                            (project.marketing as any)[tab.id] || 
+                            project.marketing?.hashtags || ''
+                          )}
+                          className="h-11 px-8 bg-[#10b981] hover:bg-[#059669] text-white font-bold rounded-xl gap-2 shadow-lg"
+                        >
+                          <Copy className="h-4 w-4" /> 복사
+                        </Button>
+                      </div>
+                    </div>
+                  </TabsContent>
+                );
+              })}
+
               {/* 썸네일 문구 탭 */}
               <TabsContent value="thumbnail" className="m-0 focus-visible:ring-0">
                 <div className="space-y-4">
@@ -214,7 +334,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                     <span className="font-bold text-lg">썸네일 문구 제안</span>
                   </div>
                   
-                  <div className="space-y-3">
+                  <div className="grid gap-3">
                     {project.marketing?.thumbnailIdeas ? (
                       project.marketing.thumbnailIdeas.split('\n').filter(line => line.trim()).map((idea, index) => (
                         <div key={index} className="flex flex-col items-start gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-all">
@@ -237,6 +357,158 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                 </div>
               </TabsContent>
 
+              {/* MV 프롬프트 탭 */}
+              <TabsContent value="mv" className="m-0 focus-visible:ring-0">
+                <div className="space-y-8">
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                      <MonitorPlay className="h-5 w-5 text-primary" />
+                      <span className="font-bold text-lg">뮤직비디오 설정</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">노래 총 길이</Label>
+                        <div className="flex items-center gap-2">
+                          <Input 
+                            value={project.mvSettings?.durationMin || "3"} 
+                            onChange={(e) => updateMvSetting('durationMin', e.target.value)}
+                            className="bg-black/20 border-white/10 h-10 text-center w-16" 
+                          />
+                          <span>:</span>
+                          <Input 
+                            value={project.mvSettings?.durationSec || "30"} 
+                            onChange={(e) => updateMvSetting('durationSec', e.target.value)}
+                            className="bg-black/20 border-white/10 h-10 text-center w-16" 
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">이미지 스타일 (화면 전반 컨셉)</Label>
+                        <Select value={project.mvSettings?.imageStyle} onValueChange={(v) => updateMvSetting('imageStyle', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10">
+                            <SelectValue placeholder="스타일 선택..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {IMAGE_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">생성 이미지 수</Label>
+                        <Select value={project.mvSettings?.imageCount} onValueChange={(v) => updateMvSetting('imageCount', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10">
+                            <SelectValue placeholder="수량 선택..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {["20장", "30장", "40장", "50장"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                      <Settings2 className="h-5 w-5 text-purple-400" />
+                      <span className="font-bold text-lg">MV 프롬프트 상세 설정</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">📍 시대</Label>
+                        <Select value={project.mvSettings?.era} onValueChange={(v) => updateMvSetting('era', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="시대 선택" /></SelectTrigger>
+                          <SelectContent>{ERAS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">🌍 나라/지역</Label>
+                        <Select value={project.mvSettings?.region} onValueChange={(v) => updateMvSetting('region', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="지역 선택" /></SelectTrigger>
+                          <SelectContent>{REGIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="lg:col-span-2 space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">📍 장소 유형 (배경, 다중 선택 가능)</Label>
+                        <ScrollArea className="h-32 bg-black/20 border border-white/10 rounded-xl p-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            {MV_LOCATIONS.map(loc => {
+                              const isSelected = project.mvSettings?.locations?.includes(loc);
+                              return (
+                                <Badge 
+                                  key={loc} 
+                                  variant={isSelected ? "default" : "secondary"}
+                                  className={`cursor-pointer text-[10px] py-1 px-2.5 transition-all ${isSelected ? 'bg-primary' : 'bg-white/5 hover:bg-white/10 text-muted-foreground'}`}
+                                  onClick={() => handleToggleLocation(loc)}
+                                >
+                                  {loc}
+                                </Badge>
+                              );
+                            })}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">👥 인물 수</Label>
+                        <Select value={project.mvSettings?.peopleCount} onValueChange={(v) => updateMvSetting('peopleCount', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="인물 수" /></SelectTrigger>
+                          <SelectContent>{PEOPLE_COUNT.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">💡 조명</Label>
+                        <Select value={project.mvSettings?.lighting} onValueChange={(v) => updateMvSetting('lighting', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="조명 선택" /></SelectTrigger>
+                          <SelectContent>{LIGHTINGS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">🎥 카메라 워크</Label>
+                        <Select value={project.mvSettings?.cameraWork} onValueChange={(v) => updateMvSetting('cameraWork', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="카메라 워크" /></SelectTrigger>
+                          <SelectContent>{CAMERA_WORKS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">💫 분위기</Label>
+                        <Select value={project.mvSettings?.mood} onValueChange={(v) => updateMvSetting('mood', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="분위기 선택" /></SelectTrigger>
+                          <SelectContent>{MOODS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 space-y-6">
+                    <Button 
+                      onClick={handleGenerateMvPrompt}
+                      disabled={mvLoading}
+                      className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl shadow-xl gap-2 text-lg"
+                    >
+                      {mvLoading ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+                      MV 프롬프트 생성
+                    </Button>
+
+                    <div className="p-8 bg-black/40 rounded-2xl border border-white/5 space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-sm text-primary">생성된 MV 프롬프트 결과</span>
+                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.marketing?.mvPrompts || '')} className="h-8 text-xs gap-2 bg-white/5">
+                          <Copy className="h-3 w-3" /> 복사
+                        </Button>
+                      </div>
+                      <div className="min-h-[150px] bg-black/20 p-6 rounded-xl border border-white/5 text-sm leading-relaxed text-muted-foreground font-mono">
+                        {project.marketing?.mvPrompts || "위의 설정을 완료한 후 [MV 프롬프트 생성] 버튼을 클릭하세요."}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* SRT 자막 탭 */}
               <TabsContent value="srt" className="m-0 focus-visible:ring-0">
                 <div className="space-y-10">
                   <div className="space-y-4">
@@ -328,255 +600,185 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                 </div>
               </TabsContent>
 
-              <TabsContent value="mv" className="m-0 focus-visible:ring-0">
-                <div className="space-y-8">
+              {/* 업로드 가이드 대시보드 탭 */}
+              <TabsContent value="guide" className="m-0 focus-visible:ring-0">
+                <div className="space-y-12">
                   <div className="space-y-6">
-                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                      <MonitorPlay className="h-5 w-5 text-primary" />
-                      <span className="font-bold text-lg">뮤직비디오 설정</span>
+                    <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+                      <MonitorPlay className="h-6 w-6 text-primary" />
+                      <span className="font-bold text-xl">🎬 자동 뮤직비디오 제작 시작</span>
                     </div>
+                    <p className="text-sm text-muted-foreground">수노에서 다운로드한 음원 파일을 업로드하면, AI가 자동으로 MV 프롬프트를 생성하고 단계별 가이드를 제공합니다.</p>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">노래 총 길이</Label>
-                        <div className="flex items-center gap-2">
-                          <Input 
-                            value={project.mvSettings?.durationMin || "3"} 
-                            onChange={(e) => updateMvSetting('durationMin', e.target.value)}
-                            className="bg-black/20 border-white/10 h-10 text-center w-16" 
-                          />
-                          <span>:</span>
-                          <Input 
-                            value={project.mvSettings?.durationSec || "30"} 
-                            onChange={(e) => updateMvSetting('durationSec', e.target.value)}
-                            className="bg-black/20 border-white/10 h-10 text-center w-16" 
-                          />
+                    <div className="space-y-4">
+                      <Label className="text-sm font-bold flex items-center gap-2">📁 음원 파일 업로드 (MP3, WAV, M4A)</Label>
+                      <div className="border-2 border-dashed border-white/10 rounded-3xl p-12 flex flex-col items-center justify-center gap-4 bg-black/20 hover:bg-black/30 transition-all cursor-pointer group">
+                        <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <FileAudio className="h-8 w-8 text-primary" />
+                        </div>
+                        <div className="text-center">
+                          <p className="text-base font-bold text-foreground/90">🎵 클릭하거나 드래그하여 수노 음원 파일을 업로드하세요</p>
+                          <p className="text-xs text-muted-foreground mt-2 font-medium">최대 500MB, MP3, WAV, M4A 형식 지원</p>
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">이미지 스타일 (화면 전반 컨셉)</Label>
-                        <Select value={project.mvSettings?.imageStyle} onValueChange={(v) => updateMvSetting('imageStyle', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10">
-                            <SelectValue placeholder="스타일 선택..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {IMAGE_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">생성 이미지 수</Label>
-                        <Select value={project.mvSettings?.imageCount} onValueChange={(v) => updateMvSetting('imageCount', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10">
-                            <SelectValue placeholder="수량 선택..." />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {["20장", "30장", "40장", "50장"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      </div>
                     </div>
                   </div>
 
                   <div className="space-y-6">
-                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                      <Settings2 className="h-5 w-5 text-purple-400" />
-                      <span className="font-bold text-lg">MV 프롬프트 상세 설정</span>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <LayoutList className="h-6 w-6 text-primary" />
+                        <span className="font-bold text-xl">📋 업로드 준비 체크리스트</span>
+                      </div>
+                      <Button variant="ghost" size="sm" onClick={handleResetChecklist} className="h-8 text-xs text-muted-foreground hover:text-white">초기화</Button>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">📍 시대</Label>
-                        <Select value={project.mvSettings?.era} onValueChange={(v) => updateMvSetting('era', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="시대 선택" /></SelectTrigger>
-                          <SelectContent>{ERAS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">🌍 나라/지역</Label>
-                        <Select value={project.mvSettings?.region} onValueChange={(v) => updateMvSetting('region', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="지역 선택" /></SelectTrigger>
-                          <SelectContent>{REGIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                      <div className="lg:col-span-2 space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">📍 장소 유형 (배경, 다중 선택 가능)</Label>
-                        <ScrollArea className="h-24 bg-black/20 border border-white/10 rounded-xl p-2">
-                          <div className="flex flex-wrap gap-1.5">
-                            {MV_LOCATIONS.map(loc => {
-                              const isSelected = project.mvSettings?.locations?.includes(loc);
-                              return (
-                                <Badge 
-                                  key={loc} 
-                                  variant={isSelected ? "default" : "secondary"}
-                                  className={`cursor-pointer text-[10px] py-0.5 px-2 transition-all ${isSelected ? 'bg-primary' : 'bg-white/5 hover:bg-white/10'}`}
-                                  onClick={() => handleToggleLocation(loc)}
-                                >
-                                  {loc}
-                                </Badge>
-                              );
-                            })}
-                          </div>
-                        </ScrollArea>
-                        <p className="text-[10px] text-muted-foreground italic">선택된 장소 유형이 MV 프롬프트 배경에 반영됩니다.</p>
-                      </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {CHECKLIST_GROUPS.map((group, groupIdx) => (
+                        <Card key={groupIdx} className="bg-white/5 border-white/10 rounded-2xl overflow-hidden shadow-lg">
+                          <CardContent className="p-5 space-y-4">
+                            <h4 className="font-bold text-sm text-primary-foreground border-b border-white/5 pb-2">{group.title}</h4>
+                            <div className="space-y-2.5">
+                              {group.items.map(item => (
+                                <div key={item.id} className="flex items-start gap-3 group cursor-pointer" onClick={() => handleToggleChecklist(item.id)}>
+                                  <Checkbox 
+                                    checked={(project.marketingChecklist || []).includes(item.id)}
+                                    onCheckedChange={() => handleToggleChecklist(item.id)}
+                                    className="mt-1"
+                                  />
+                                  <span className={`text-xs leading-relaxed transition-colors ${
+                                    (project.marketingChecklist || []).includes(item.id) 
+                                      ? 'text-muted-foreground line-through' 
+                                      : 'text-foreground/90 group-hover:text-primary'
+                                  }`}>
+                                    {item.label}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">👥 인물 수</Label>
-                        <Select value={project.mvSettings?.peopleCount} onValueChange={(v) => updateMvSetting('peopleCount', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="인물 수" /></SelectTrigger>
-                          <SelectContent>{PEOPLE_COUNT.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">💡 조명</Label>
-                        <Select value={project.mvSettings?.lighting} onValueChange={(v) => updateMvSetting('lighting', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="조명 선택" /></SelectTrigger>
-                          <SelectContent>{LIGHTINGS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">🎥 카메라 워크</Label>
-                        <Select value={project.mvSettings?.cameraWork} onValueChange={(v) => updateMvSetting('cameraWork', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="카메라 워크" /></SelectTrigger>
-                          <SelectContent>{CAMERA_WORKS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">💫 분위기</Label>
-                        <Select value={project.mvSettings?.mood} onValueChange={(v) => updateMvSetting('mood', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="분위기 선택" /></SelectTrigger>
-                          <SelectContent>{MOODS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-6 p-6 bg-white/5 rounded-2xl border border-white/5">
-                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                      <User className="h-5 w-5 text-primary" />
-                      <span className="font-bold text-lg">인물 상세 설정</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">성별</Label>
-                        <Select value={project.mvSettings?.gender} onValueChange={(v) => updateMvSetting('gender', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="성별 선택" /></SelectTrigger>
-                          <SelectContent><SelectItem value="남성">남성</SelectItem><SelectItem value="여성">여성</SelectItem><SelectItem value="기타">기타</SelectItem></SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">나이</Label>
-                        <Select value={project.mvSettings?.age} onValueChange={(v) => updateMvSetting('age', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="나이대 선택" /></SelectTrigger>
-                          <SelectContent><SelectItem value="어린이">어린이</SelectItem><SelectItem value="청소년">청소년</SelectItem><SelectItem value="청년">청년</SelectItem><SelectItem value="중년">중년</SelectItem><SelectItem value="노년">노년</SelectItem></SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">인종</Label>
-                        <Select value={project.mvSettings?.ethnicity} onValueChange={(v) => updateMvSetting('ethnicity', v)}>
-                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="인종 선택" /></SelectTrigger>
-                          <SelectContent><SelectItem value="아시아인">아시아인</SelectItem><SelectItem value="백인">백인</SelectItem><SelectItem value="흑인">흑인</SelectItem><SelectItem value="라틴계">라틴계</SelectItem></SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-bold text-muted-foreground">헤어/스타일</Label>
-                        <Input 
-                          placeholder="예: 단정한 포니테일, 긴 생머리, 힙한 스타일..." 
-                          className="bg-black/20 border-white/10 h-10"
-                          value={project.mvSettings?.hairStyle || ""}
-                          onChange={(e) => updateMvSetting('hairStyle', e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label className="text-[14px] font-bold flex items-center gap-2">📝 기타 항목 (수기 작성)</Label>
-                    <Textarea 
-                      placeholder="특정한 분위기, 색상, 소품, 의상 스타일 등을 자유롭게 작성하세요. 이 내용은 최종 MV 프롬프트에 반영됩니다."
-                      className="bg-black/30 border-white/10 min-h-[120px] text-sm leading-relaxed rounded-xl scrollbar-hide"
-                      value={project.mvSettings?.otherDescription || ""}
-                      onChange={(e) => updateMvSetting('otherDescription', e.target.value)}
-                    />
-                  </div>
-
-                  <div className="pt-6 space-y-6">
-                    <Button 
-                      onClick={handleGenerateMvPrompt}
-                      disabled={mvLoading}
-                      className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl shadow-xl gap-2 text-lg"
-                    >
-                      {mvLoading ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-                      MV 프롬프트 생성
-                    </Button>
-
-                    <div className="p-8 bg-black/40 rounded-2xl border border-white/5 space-y-4">
+                    <div className="space-y-4 p-8 bg-black/40 rounded-3xl border border-white/5">
                       <div className="flex justify-between items-center">
-                        <span className="font-bold text-sm text-primary">생성된 MV 프롬프트 결과</span>
-                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.marketing?.mvPrompts || '')} className="h-8 text-xs gap-2 bg-white/5">
-                          <Copy className="h-3 w-3" /> 복사
+                        <span className="text-sm font-bold">진행률</span>
+                        <span className="text-lg font-black text-primary">{progressPercent}%</span>
+                      </div>
+                      <Progress value={progressPercent} className="h-2.5" />
+                      <p className="text-xs text-muted-foreground italic text-center">
+                        {progressPercent === 100 ? "🎉 축하합니다! 모든 업로드 준비가 완료되었습니다." : "🚀 체크리스트를 완료하며 업로드를 준비하세요."}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-8 pt-8 border-t border-white/5">
+                    <div className="flex items-center gap-3">
+                      <Settings2 className="h-6 w-6 text-primary" />
+                      <span className="font-bold text-xl">🛠️ 추천 도구 및 가이드</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                      <div className="space-y-6">
+                        <div className="p-6 bg-[#6366f1]/5 rounded-3xl border border-[#6366f1]/20 space-y-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-primary/10 rounded-lg"><ImageIcon className="h-5 w-5 text-primary" /></div>
+                            <span className="font-bold text-lg">🎨 AI 이미지 생성</span>
+                          </div>
+                          <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+                            <p className="font-bold text-foreground">MV 프롬프트를 사용하여 이미지를 생성하세요:</p>
+                            <ul className="list-disc pl-5 space-y-1.5">
+                              <li><span className="font-semibold text-foreground">Midjourney:</span> 디스코드 봇 사용, 고품질 이미지</li>
+                              <li><span className="font-semibold text-foreground">Runway:</span> 이미지→비디오 변환 가능</li>
+                              <li><span className="font-semibold text-foreground">DALL-E 3:</span> ChatGPT Plus에서 사용</li>
+                              <li><span className="font-semibold text-foreground">Stable Diffusion:</span> 무료 오픈소스</li>
+                            </ul>
+                            <Button onClick={() => copyToClipboard(project.marketing?.mvPrompts || '')} className="w-full h-10 mt-2 bg-primary/20 hover:bg-primary/30 text-primary border-none text-[11px] font-bold rounded-xl">
+                              모든 MV 프롬프트 복사
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="p-6 bg-green-500/5 rounded-3xl border border-green-500/20 space-y-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-green-500/10 rounded-lg"><Scissors className="h-5 w-5 text-green-500" /></div>
+                            <span className="font-bold text-lg">✂️ 비디오 편집</span>
+                          </div>
+                          <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+                            <p className="font-bold text-foreground">추천 편집 도구:</p>
+                            <ul className="list-disc pl-5 space-y-1.5">
+                              <li><span className="font-semibold text-foreground">CapCut:</span> 무료, 모바일/PC 지원, 자막 자동 생성</li>
+                              <li><span className="font-semibold text-foreground">Adobe Premiere:</span> 전문가용, 유료</li>
+                              <li><span className="font-semibold text-foreground">Final Cut Pro:</span> 맥 전용, 유료</li>
+                              <li><span className="font-semibold text-foreground">DaVinci Resolve:</span> 무료 전문 편집 도구</li>
+                            </ul>
+                            <p className="text-[11px] text-yellow-500 italic mt-2">💡 팁: CapCut은 자막 자동 생성 기능이 있어 SRT 파일 없이도 편리합니다.</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-6">
+                        <div className="p-6 bg-purple-500/5 rounded-3xl border border-purple-500/20 space-y-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-purple-500/10 rounded-lg"><Smartphone className="h-5 w-5 text-purple-500" /></div>
+                            <span className="font-bold text-lg">📱 빠른 제작 방법</span>
+                          </div>
+                          <div className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+                            <p className="font-bold text-foreground">가장 간단한 방법:</p>
+                            <ul className="list-disc pl-5 space-y-1.5">
+                              <li><span className="font-semibold text-foreground">Runway Gen-3 사용:</span> MV 프롬프트로 직접 비디오 생성</li>
+                              <li><span className="font-semibold text-foreground">CapCut 템플릿 사용:</span> 이미지 슬라이드쇼 자동 생성</li>
+                              <li><span className="font-semibold text-foreground">Canva 사용:</span> 이미지 + 음원으로 간단한 비디오 제작</li>
+                            </ul>
+                            <p className="text-[11px] text-primary-foreground bg-primary/20 p-2 rounded-lg font-bold mt-2 text-center">
+                              ⚡ 가장 빠른 방법: Runway Gen-3로 프롬프트만 입력하면 비디오 자동 생성!
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="p-6 bg-white/5 rounded-3xl border border-white/10 space-y-4">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 bg-white/10 rounded-lg"><Link2 className="h-5 w-5 text-muted-foreground" /></div>
+                            <span className="font-bold text-lg">🔗 유용한 링크</span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3 text-xs">
+                            <a href="https://midjourney.com" target="_blank" className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg transition-all"><ExternalLink className="h-3 w-3" /> Midjourney</a>
+                            <a href="https://runwayml.com" target="_blank" className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg transition-all"><ExternalLink className="h-3 w-3" /> Runway ML</a>
+                            <a href="https://capcut.com" target="_blank" className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg transition-all"><ExternalLink className="h-3 w-3" /> CapCut</a>
+                            <a href="https://canva.com" target="_blank" className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg transition-all"><ExternalLink className="h-3 w-3" /> Canva</a>
+                            <a href="https://studio.youtube.com" target="_blank" className="flex items-center gap-2 p-2 hover:bg-white/5 rounded-lg transition-all"><ExternalLink className="h-3 w-3" /> 유튜브 스튜디오</a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-10 space-y-6">
+                      <div className="flex items-center gap-3 border-b border-white/5 pb-4">
+                        <Download className="h-6 w-6 text-primary" />
+                        <span className="font-bold text-xl">📦 원클릭 복사</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Button 
+                          onClick={() => {
+                            const allText = `제목: ${project.title}\n\n유튜브 설명: ${project.marketing?.youtubeDescription}\n\n틱톡 설명: ${project.marketing?.tiktokDescription}\n\n해시태그: ${project.marketing?.hashtags}`;
+                            copyToClipboard(allText);
+                          }}
+                          className="h-16 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold rounded-2xl gap-3 text-base shadow-xl shadow-indigo-500/10"
+                        >
+                          <Copy className="h-5 w-5" /> 모든 마케팅 자료 복사
+                        </Button>
+                        <Button 
+                          className="h-16 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl gap-3 text-base shadow-xl shadow-primary/10"
+                        >
+                          <Download className="h-5 w-5" /> 모든 파일 다운로드
                         </Button>
                       </div>
-                      <div className="min-h-[150px] bg-black/20 p-6 rounded-xl border border-white/5 text-sm leading-relaxed text-muted-foreground font-mono">
-                        {project.marketing?.mvPrompts || "위의 설정을 완료한 후 [MV 프롬프트 생성] 버튼을 클릭하세요."}
-                      </div>
+                      <p className="text-xs text-muted-foreground text-center italic">모든 마케팅 자료를 한 번에 복사하거나 파일로 다운로드할 수 있습니다.</p>
                     </div>
                   </div>
                 </div>
               </TabsContent>
-
-              {tabs.map(tab => {
-                if (tab.id === 'mv' || tab.id === 'srt' || tab.id === 'thumbnail') return null;
-                return (
-                  <TabsContent key={tab.id} value={tab.id} className="m-0 focus-visible:ring-0">
-                    <div className="p-8 space-y-6">
-                      <div className="flex items-center gap-2 text-primary">
-                        <tab.icon className="h-5 w-5" />
-                        <span className="font-bold text-sm">{tab.label}</span>
-                      </div>
-                      
-                      <div className="min-h-[350px] bg-black/20 p-6 rounded-xl border border-white/5">
-                        <div className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap font-medium">
-                          {project.marketing ? (
-                            (project.marketing as any)[`${tab.id}Description`] || 
-                            (project.marketing as any)[tab.id] || 
-                            (project.marketing as any)[`${tab.id}Ideas`] ||
-                            (project.marketing as any)[`${tab.id}Prompts`] ||
-                            (project.marketing as any)[`${tab.id}Subtitles`] ||
-                            (project.marketing as any)[`${tab.id}Guide`] ||
-                            project.marketing.hashtags
-                          ) : (
-                            <div className="flex flex-col items-center justify-center h-[300px] opacity-30 gap-4">
-                              <Bot className="h-12 w-12" />
-                              <p className="text-center italic">AI 마케팅 자료 생성 버튼을 클릭하여 콘텐츠를 준비하세요.</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex justify-start">
-                        <Button 
-                          onClick={() => copyToClipboard(
-                            (project.marketing as any)[`${tab.id}Description`] || 
-                            (project.marketing as any)[tab.id] || 
-                            (project.marketing as any)[`${tab.id}Ideas`] ||
-                            (project.marketing as any)[`${tab.id}Prompts`] ||
-                            (project.marketing as any)[`${tab.id}Subtitles`] ||
-                            (project.marketing as any)[`${tab.id}Guide`] ||
-                            project.marketing?.hashtags || ''
-                          )}
-                          className="h-11 px-8 bg-[#10b981] hover:bg-[#059669] text-white font-bold rounded-xl gap-2 shadow-lg"
-                        >
-                          <Copy className="h-4 w-4" /> 복사
-                        </Button>
-                      </div>
-                    </div>
-                  </TabsContent>
-                );
-              })}
             </div>
           </Tabs>
         </CardContent>

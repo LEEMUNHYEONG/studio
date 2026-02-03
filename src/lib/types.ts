@@ -63,6 +63,7 @@ export interface Project {
     srtSubtitles?: string;
     uploadGuide?: string;
   };
+  marketingChecklist?: string[];
 
   // MV Prompt Settings
   mvSettings?: {
