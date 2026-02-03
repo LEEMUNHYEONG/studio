@@ -7,7 +7,7 @@
 
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
-import { openai } from 'genkitx-openai';
+import { openAI } from 'genkitx-openai';
 
 export async function testGeminiKey(apiKey: string) {
   if (!apiKey) return { success: false, error: 'API 키가 입력되지 않았습니다.' };
@@ -34,7 +34,7 @@ export async function testOpenAIKey(apiKey: string) {
   if (!apiKey) return { success: false, error: 'API 키가 입력되지 않았습니다.' };
 
   const testAi = genkit({
-    plugins: [openai({ apiKey })],
+    plugins: [openAI({ apiKey })],
   });
 
   try {
