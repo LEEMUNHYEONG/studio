@@ -20,11 +20,19 @@ import {
   Subtitles, 
   Info,
   Save,
-  Bot
+  Bot,
+  Plus,
+  MonitorPlay,
+  User,
+  Settings2
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface Step6Props {
   project: Project;
@@ -33,8 +41,28 @@ interface Step6Props {
   onRestart: () => void;
 }
 
+const MV_LOCATIONS = [
+  "도시 (도심, 거리)", "도시 야경 (네온)", "해변", "산, 자연", "숲", "사막", "실내 (방, 스튜디오)", "옥상", 
+  "지하철, 지하", "카페", "레스토랑", "공원", "다리", "창고, 공장", "버려진 장소", "추상적 배경", 
+  "강, 강변", "호수", "바다, 해상", "하늘, 구름", "거리, 골목", "골목길", "빌딩, 건물", "옥상 야경", 
+  "역, 터미널", "공항", "차 안, 이동 수단", "기차 안", "바, 펍", "클럽, 나이트", "공연장, 라이브", 
+  "학교, 교실", "도서관", "미술관, 박물관", "교회, 성당", "사찰, 절", "병원", "호텔, 로비", 
+  "침실, 침대", "주방", "욕실", "발코니, 테라스", "정원, 뜰", "농장, 들판", "포도밭", "눈, 설원", 
+  "비, 빗속", "일몰, 석양", "일출", "밤하늘, 별", "수중, 물속", "경기장, 스타디움", "주차장", 
+  "다리 야경", "루프탑 풀", "옥상 정원"
+];
+
+const IMAGE_STYLES = ["2D 애니메이션", "3D 렌더링", "실사", "유화", "수채화", "사이버펑크", "빈티지 필름", "시네마틱"];
+const ERAS = ["선택 안 함", "1980년대", "1990년대", "2000년대", "현재", "미래"];
+const REGIONS = ["선택 안 함", "한국", "미국", "일본", "유럽", "환상 속 세계"];
+const PEOPLE_COUNT = ["선택 안 함", "1인", "2인", "그룹", "군중"];
+const LIGHTINGS = ["선택 안 함", "자연광", "스튜디오 조명", "네온", "황혼/골든아워", "어두운"];
+const CAMERA_WORKS = ["선택 안 함", "고정", "팬/틸트", "달리/트래킹", "핸드헬드", "드론"];
+const MOODS = ["선택 안 함", "밝음", "우울함", "몽환적", "강렬함", "따뜻함"];
+
 export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
   const [loading, setLoading] = useState(false);
+  const [mvLoading, setMvLoading] = useState(false);
   const { toast } = useToast();
 
   const handleGenerate = async () => {
@@ -54,6 +82,34 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
     }
   };
 
+  const updateMvSetting = (field: keyof NonNullable<Project['mvSettings']>, value: any) => {
+    const currentSettings = project.mvSettings || {};
+    onUpdate({
+      mvSettings: { ...currentSettings, [field]: value }
+    });
+  };
+
+  const handleToggleLocation = (loc: string) => {
+    const current = project.mvSettings?.locations || [];
+    const updated = current.includes(loc) 
+      ? current.filter(l => l !== loc) 
+      : [...current, loc];
+    updateMvSetting('locations', updated);
+  };
+
+  const handleGenerateMvPrompt = () => {
+    setMvLoading(true);
+    // 모의 생성 프로세스 (실제로는 Genkit Flow 호출 가능)
+    setTimeout(() => {
+      setMvLoading(false);
+      const prompt = `[MV Prompt] ${project.title} - Style: ${project.mvSettings?.imageStyle || 'Cinematic'}, Era: ${project.mvSettings?.era || 'Modern'}, Atmosphere: ${project.mvSettings?.mood || 'Emotional'}. Visualizing ${project.mvSettings?.locations?.join(', ') || 'Dreamy background'}.`;
+      onUpdate({
+        marketing: { ...project.marketing, mvPrompts: prompt }
+      });
+      toast({ title: "MV 프롬프트 생성 완료" });
+    }, 1500);
+  };
+
   const copyToClipboard = (text: string) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
@@ -71,7 +127,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
   ];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-7xl mx-auto">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full mx-auto">
       {/* 상단 헤더 */}
       <div className="flex flex-col items-center gap-2 text-center mb-6">
         <h2 className="text-2xl font-bold flex items-center gap-3">
@@ -124,53 +180,263 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
               })}
             </TabsList>
 
-            <div className="mt-8 bg-black/30 rounded-2xl border border-white/5 overflow-hidden">
-              {tabs.map(tab => (
-                <TabsContent key={tab.id} value={tab.id} className="m-0 focus-visible:ring-0">
-                  <div className="p-8 space-y-6">
-                    <div className="flex items-center gap-2 text-primary">
-                      <tab.icon className="h-5 w-5" />
-                      <span className="font-bold text-sm">{tab.label}</span>
+            <div className="mt-8">
+              <TabsContent value="mv" className="m-0 focus-visible:ring-0">
+                <div className="space-y-8">
+                  {/* 뮤직비디오 설정 */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                      <MonitorPlay className="h-5 w-5 text-primary" />
+                      <span className="font-bold text-lg">뮤직비디오 설정</span>
                     </div>
-                    
-                    <div className="min-h-[350px] bg-black/20 p-6 rounded-xl border border-white/5">
-                      <div className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap font-medium">
-                        {project.marketing ? (
-                          (project.marketing as any)[`${tab.id}Description`] || 
-                          (project.marketing as any)[tab.id] || 
-                          (project.marketing as any)[`${tab.id}Ideas`] ||
-                          (project.marketing as any)[`${tab.id}Prompts`] ||
-                          (project.marketing as any)[`${tab.id}Subtitles`] ||
-                          (project.marketing as any)[`${tab.id}Guide`] ||
-                          project.marketing.hashtags
-                        ) : (
-                          <div className="flex flex-col items-center justify-center h-[300px] opacity-30 gap-4">
-                            <Bot className="h-12 w-12" />
-                            <p className="text-center italic">AI 마케팅 자료 생성 버튼을 클릭하여 콘텐츠를 준비하세요.</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">노래 총 길이</Label>
+                        <div className="flex items-center gap-2">
+                          <Input 
+                            value={project.mvSettings?.durationMin || "3"} 
+                            onChange={(e) => updateMvSetting('durationMin', e.target.value)}
+                            className="bg-black/20 border-white/10 h-10 text-center w-16" 
+                          />
+                          <span>:</span>
+                          <Input 
+                            value={project.mvSettings?.durationSec || "30"} 
+                            onChange={(e) => updateMvSetting('durationSec', e.target.value)}
+                            className="bg-black/20 border-white/10 h-10 text-center w-16" 
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">이미지 스타일 (화면 전반 컨셉)</Label>
+                        <Select value={project.mvSettings?.imageStyle} onValueChange={(v) => updateMvSetting('imageStyle', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10">
+                            <SelectValue placeholder="스타일 선택..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {IMAGE_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">생성 이미지 수</Label>
+                        <Select value={project.mvSettings?.imageCount} onValueChange={(v) => updateMvSetting('imageCount', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10">
+                            <SelectValue placeholder="수량 선택..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {["20장", "30장", "40장", "50장"].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* MV 프롬프트 상세 설정 */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                      <Settings2 className="h-5 w-5 text-purple-400" />
+                      <span className="font-bold text-lg">MV 프롬프트 상세 설정</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">📍 시대</Label>
+                        <Select value={project.mvSettings?.era} onValueChange={(v) => updateMvSetting('era', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="시대 선택" /></SelectTrigger>
+                          <SelectContent>{ERAS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">🌍 나라/지역</Label>
+                        <Select value={project.mvSettings?.region} onValueChange={(v) => updateMvSetting('region', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="지역 선택" /></SelectTrigger>
+                          <SelectContent>{REGIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="lg:col-span-2 space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">📍 장소 유형 (배경, 다중 선택 가능)</Label>
+                        <ScrollArea className="h-24 bg-black/20 border border-white/10 rounded-xl p-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {MV_LOCATIONS.map(loc => {
+                              const isSelected = project.mvSettings?.locations?.includes(loc);
+                              return (
+                                <Badge 
+                                  key={loc} 
+                                  variant={isSelected ? "default" : "secondary"}
+                                  className={`cursor-pointer text-[10px] py-0.5 px-2 transition-all ${isSelected ? 'bg-primary' : 'bg-white/5 hover:bg-white/10'}`}
+                                  onClick={() => handleToggleLocation(loc)}
+                                >
+                                  {loc}
+                                </Badge>
+                              );
+                            })}
                           </div>
-                        )}
+                        </ScrollArea>
+                        <p className="text-[10px] text-muted-foreground italic">선택된 장소 유형이 MV 프롬프트 배경에 반영됩니다.</p>
                       </div>
                     </div>
 
-                    <div className="flex justify-start">
-                      <Button 
-                        onClick={() => copyToClipboard(
-                          (project.marketing as any)[`${tab.id}Description`] || 
-                          (project.marketing as any)[tab.id] || 
-                          (project.marketing as any)[`${tab.id}Ideas`] ||
-                          (project.marketing as any)[`${tab.id}Prompts`] ||
-                          (project.marketing as any)[`${tab.id}Subtitles`] ||
-                          (project.marketing as any)[`${tab.id}Guide`] ||
-                          project.marketing?.hashtags || ''
-                        )}
-                        className="h-11 px-8 bg-[#10b981] hover:bg-[#059669] text-white font-bold rounded-xl gap-2 shadow-lg"
-                      >
-                        <Copy className="h-4 w-4" /> 복사
-                      </Button>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">👥 인물 수</Label>
+                        <Select value={project.mvSettings?.peopleCount} onValueChange={(v) => updateMvSetting('peopleCount', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="인물 수" /></SelectTrigger>
+                          <SelectContent>{PEOPLE_COUNT.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">💡 조명</Label>
+                        <Select value={project.mvSettings?.lighting} onValueChange={(v) => updateMvSetting('lighting', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="조명 선택" /></SelectTrigger>
+                          <SelectContent>{LIGHTINGS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">🎥 카메라 워크</Label>
+                        <Select value={project.mvSettings?.cameraWork} onValueChange={(v) => updateMvSetting('cameraWork', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="카메라 워크" /></SelectTrigger>
+                          <SelectContent>{CAMERA_WORKS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">💫 분위기</Label>
+                        <Select value={project.mvSettings?.mood} onValueChange={(v) => updateMvSetting('mood', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="분위기 선택" /></SelectTrigger>
+                          <SelectContent>{MOODS.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
-                </TabsContent>
-              ))}
+
+                  {/* 인물 상세 설정 */}
+                  <div className="space-y-6 p-6 bg-white/5 rounded-2xl border border-white/5">
+                    <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                      <User className="h-5 w-5 text-primary" />
+                      <span className="font-bold text-lg">인물 상세 설정</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">성별</Label>
+                        <Select value={project.mvSettings?.gender} onValueChange={(v) => updateMvSetting('gender', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="성별 선택" /></SelectTrigger>
+                          <SelectContent><SelectItem value="남성">남성</SelectItem><SelectItem value="여성">여성</SelectItem><SelectItem value="기타">기타</SelectItem></SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">나이</Label>
+                        <Select value={project.mvSettings?.age} onValueChange={(v) => updateMvSetting('age', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="나이대 선택" /></SelectTrigger>
+                          <SelectContent><SelectItem value="어린이">어린이</SelectItem><SelectItem value="청소년">청소년</SelectItem><SelectItem value="청년">청년</SelectItem><SelectItem value="중년">중년</SelectItem><SelectItem value="노년">노년</SelectItem></SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">인종</Label>
+                        <Select value={project.mvSettings?.ethnicity} onValueChange={(v) => updateMvSetting('ethnicity', v)}>
+                          <SelectTrigger className="bg-black/20 border-white/10 h-10"><SelectValue placeholder="인종 선택" /></SelectTrigger>
+                          <SelectContent><SelectItem value="아시아인">아시아인</SelectItem><SelectItem value="백인">백인</SelectItem><SelectItem value="흑인">흑인</SelectItem><SelectItem value="라틴계">라틴계</SelectItem></SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold text-muted-foreground">헤어/스타일</Label>
+                        <Input 
+                          placeholder="예: 단정한 포니테일, 긴 생머리, 힙한 스타일..." 
+                          className="bg-black/20 border-white/10 h-10"
+                          value={project.mvSettings?.hairStyle || ""}
+                          onChange={(e) => updateMvSetting('hairStyle', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 기타 항목 (수기 작성) */}
+                  <div className="space-y-3">
+                    <Label className="text-[14px] font-bold flex items-center gap-2">📝 기타 항목 (수기 작성)</Label>
+                    <Textarea 
+                      placeholder="특정한 분위기, 색상, 소품, 의상 스타일 등을 자유롭게 작성하세요. 이 내용은 최종 MV 프롬프트에 반영됩니다."
+                      className="bg-black/30 border-white/10 min-h-[120px] text-sm leading-relaxed rounded-xl scrollbar-hide"
+                      value={project.mvSettings?.otherDescription || ""}
+                      onChange={(e) => updateMvSetting('otherDescription', e.target.value)}
+                    />
+                    <p className="text-[11px] text-muted-foreground italic">💡 복잡한 요구사항이나 추가 설명을 작성하면 AI가 최적화하여 프롬프트에 반영합니다.</p>
+                  </div>
+
+                  {/* 프롬프트 생성 버튼 및 결과 */}
+                  <div className="pt-6 space-y-6">
+                    <Button 
+                      onClick={handleGenerateMvPrompt}
+                      disabled={mvLoading}
+                      className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl shadow-xl gap-2 text-lg"
+                    >
+                      {mvLoading ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+                      MV 프롬프트 생성
+                    </Button>
+
+                    <div className="p-8 bg-black/40 rounded-2xl border border-white/5 space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-sm text-primary">생성된 MV 프롬프트 결과</span>
+                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.marketing?.mvPrompts || '')} className="h-8 text-xs gap-2 bg-white/5">
+                          <Copy className="h-3 w-3" /> 복사
+                        </Button>
+                      </div>
+                      <div className="min-h-[150px] bg-black/20 p-6 rounded-xl border border-white/5 text-sm leading-relaxed text-muted-foreground font-mono">
+                        {project.marketing?.mvPrompts || "위의 설정을 완료한 후 [MV 프롬프트 생성] 버튼을 클릭하세요."}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* 다른 탭들 (기존 로직 유지) */}
+              {tabs.map(tab => {
+                if (tab.id === 'mv') return null;
+                return (
+                  <TabsContent key={tab.id} value={tab.id} className="m-0 focus-visible:ring-0">
+                    <div className="p-8 space-y-6">
+                      <div className="flex items-center gap-2 text-primary">
+                        <tab.icon className="h-5 w-5" />
+                        <span className="font-bold text-sm">{tab.label}</span>
+                      </div>
+                      
+                      <div className="min-h-[350px] bg-black/20 p-6 rounded-xl border border-white/5">
+                        <div className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap font-medium">
+                          {project.marketing ? (
+                            (project.marketing as any)[`${tab.id}Description`] || 
+                            (project.marketing as any)[tab.id] || 
+                            (project.marketing as any)[`${tab.id}Ideas`] ||
+                            (project.marketing as any)[`${tab.id}Prompts`] ||
+                            (project.marketing as any)[`${tab.id}Subtitles`] ||
+                            (project.marketing as any)[`${tab.id}Guide`] ||
+                            project.marketing.hashtags
+                          ) : (
+                            <div className="flex flex-col items-center justify-center h-[300px] opacity-30 gap-4">
+                              <Bot className="h-12 w-12" />
+                              <p className="text-center italic">AI 마케팅 자료 생성 버튼을 클릭하여 콘텐츠를 준비하세요.</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex justify-start">
+                        <Button 
+                          onClick={() => copyToClipboard(
+                            (project.marketing as any)[`${tab.id}Description`] || 
+                            (project.marketing as any)[tab.id] || 
+                            (project.marketing as any)[`${tab.id}Ideas`] ||
+                            (project.marketing as any)[`${tab.id}Prompts`] ||
+                            (project.marketing as any)[`${tab.id}Subtitles`] ||
+                            (project.marketing as any)[`${tab.id}Guide`] ||
+                            project.marketing?.hashtags || ''
+                          )}
+                          className="h-11 px-8 bg-[#10b981] hover:bg-[#059669] text-white font-bold rounded-xl gap-2 shadow-lg"
+                        >
+                          <Copy className="h-4 w-4" /> 복사
+                        </Button>
+                      </div>
+                    </div>
+                  </TabsContent>
+                );
+              })}
             </div>
           </Tabs>
         </CardContent>

@@ -63,6 +63,26 @@ export interface Project {
     srtSubtitles?: string;
     uploadGuide?: string;
   };
+
+  // MV Prompt Settings
+  mvSettings?: {
+    durationMin?: string;
+    durationSec?: string;
+    imageStyle?: string;
+    imageCount?: string;
+    era?: string;
+    region?: string;
+    locations?: string[];
+    peopleCount?: string;
+    lighting?: string;
+    cameraWork?: string;
+    mood?: string;
+    gender?: string;
+    age?: string;
+    ethnicity?: string;
+    hairStyle?: string;
+    otherDescription?: string;
+  };
 }
 
 export interface AppSettings {
