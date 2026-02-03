@@ -45,8 +45,8 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
           <div className="p-6 bg-[#f5f3ff] rounded-2xl border border-[#ddd6fe] space-y-4">
             <h4 className="text-[15px] font-bold text-[#8b5cf6]">API 키 안내</h4>
             <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
-              <li>• <span className="font-bold">Gemini API 키:</span> <a href="https://aistudio.google.com/" target="_blank" className="text-[#8b5cf6] underline">Google AI Studio</a>에서 무료로 발급</li>
-              <li>• <span className="font-bold">OpenAI API 키:</span> <a href="https://platform.openai.com/" target="_blank" className="text-[#8b5cf6] underline">OpenAI Platform</a>에서 발급 (유료)</li>
+              <li>• <span className="font-bold">Gemini API 키:</span> <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#8b5cf6] underline">Google AI Studio</a>에서 무료로 발급</li>
+              <li>• <span className="font-bold">OpenAI API 키:</span> <a href="https://platform.openai.com/" target="_blank" rel="noopener noreferrer" className="text-[#8b5cf6] underline">OpenAI Platform</a>에서 발급 (유료)</li>
               <li>• API 키는 암호화되어 브라우저에 저장되며 외부로 전송되지 않습니다.</li>
               <li className="text-[#ef4444] font-bold">• 보안을 위해 API 키는 소스 코드에 포함되지 않습니다.</li>
             </ul>
