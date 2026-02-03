@@ -35,6 +35,7 @@ export async function analyzeLyricsForImprovements(
 
 const prompt = ai.definePrompt({
   name: 'analyzeLyricsForImprovementsPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: AnalyzeLyricsForImprovementsInputSchema},
   output: {schema: AnalyzeLyricsForImprovementsOutputSchema},
   prompt: `당신은 노래 가사 및 음악 스타일 분석 전문 AI입니다. 제공된 가사와 스타일 프롬프트를 바탕으로 다음 6가지 항목에 대해 한국어로 정밀 분석과 구체적인 개선안을 제안해 주세요.

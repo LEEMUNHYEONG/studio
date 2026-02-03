@@ -38,6 +38,7 @@ export async function convertLyricsToSunoPrompt(
 
 const prompt = ai.definePrompt({
   name: 'convertToSunoPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: ConvertLyricsToSunoPromptInputSchema},
   output: {schema: ConvertLyricsToSunoPromptOutputSchema},
   prompt: `당신은 Suno AI 전문가입니다. 제공된 가사와 설정값을 바탕으로 최적화된 수노 가사와 스타일 프롬프트를 생성하세요.

@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -38,6 +37,7 @@ export async function generateMarketingMaterial(
 
 const prompt = ai.definePrompt({
   name: 'generateMarketingMaterialPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: GenerateMarketingMaterialInputSchema},
   output: {schema: GenerateMarketingMaterialOutputSchema},
   prompt: `당신은 '뮤직모리' 채널의 전문 음악 마케팅 전문가입니다. 노래 제목, 가사, 스타일을 바탕으로 시청자의 감성을 자극하는 마케팅 콘텐츠를 한국어로 생성하세요.
@@ -51,7 +51,7 @@ const prompt = ai.definePrompt({
 2. tiktokDescription: 짧고 강렬하며 트렌디한 문구로 작성하세요.
 3. hashtags: #뮤직모리 를 포함하여 관련성 높은 해시태그 15개를 생성하세요.
 4. thumbnailIdeas: 클릭을 부르는 감성적인 썸네일 문구 10개를 작성하세요. 각 문구는 한 줄씩 줄바꿈으로 구분해 주세요.
-5. mvPrompts: 이 노래의 분위기를 시각적으로 표현할 수 있는 영상 생성 AI용 프롬프트를 작성하세요.
+5. mvPrompts: 이 노래의 분위기를 시각적으로 표현할 수 있는 영상 생성 AI용 프롬프트를 영어로 작성하세요.
 6. srtSubtitles: 제공된 가사를 타임코드 형식([00:00.00])과 함께 SRT 스타일로 재구성하세요.
 7. uploadGuide: 해당 장르에 맞는 추천 업로드 시간대와 태그 전략을 제공하세요.`,
 });

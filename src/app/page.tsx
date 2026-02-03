@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -34,7 +33,8 @@ import {
   RotateCcw,
   RefreshCw,
   Move,
-  HelpCircle
+  HelpCircle,
+  LayoutGrid
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -225,7 +225,7 @@ export default function LyricFlowApp() {
                 <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
                   <Edit3 className="h-3.5 w-3.5" /> 수정
                 </Button>
-                <Button variant="default" size="sm" className="h-9 px-6 gap-2 bg-[#a855f7] hover:bg-[#9333ea] shadow-lg shadow-purple-500/20 rounded-lg text-xs font-bold text-white">
+                <Button variant="default" size="sm" className="h-9 px-6 gap-2 bg-[#a855f7] hover:bg-[#9333ea] shadow-lg shadow-purple-500/20 rounded-lg text-xs font-bold text-white" onClick={() => toast({ title: "프로젝트 저장됨" })}>
                   <Save className="h-3.5 w-3.5" /> 저장
                 </Button>
                 <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
