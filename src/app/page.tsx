@@ -18,6 +18,7 @@ import { InstructionDialog } from '@/components/InstructionDialog';
 import { BackupDialog } from '@/components/BackupDialog';
 import { ResetStepDialog } from '@/components/ResetStepDialog';
 import { ResetFullDialog } from '@/components/ResetFullDialog';
+import { ResetOrderDialog } from '@/components/ResetOrderDialog';
 import { 
   Music2, 
   Settings, 
@@ -59,6 +60,7 @@ export default function LyricFlowApp() {
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
   const [resetStepDialogOpen, setResetStepDialogOpen] = useState(false);
   const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
+  const [resetOrderDialogOpen, setResetOrderDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -186,6 +188,12 @@ export default function LyricFlowApp() {
     });
   };
 
+  const handleResetOrder = () => {
+    updateProject({ currentStep: 1 });
+    setResetOrderDialogOpen(false);
+    toast({ title: "순서 초기화 완료", description: "1단계로 돌아왔습니다." });
+  };
+
   const steps = [
     { id: 1, label: "가사 작성", icon: PenTool },
     { id: 2, label: "수노 변환", icon: Music },
@@ -298,7 +306,10 @@ export default function LyricFlowApp() {
                     >
                       <RefreshCw className="h-4 w-4 text-red-400" /> <span className="text-xs">전체 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                    <DropdownMenuItem 
+                      className="gap-3 py-2.5 cursor-pointer focus:bg-white/5"
+                      onClick={() => setResetOrderDialogOpen(true)}
+                    >
                       <Move className="h-4 w-4 text-indigo-400" /> <span className="text-xs">순서 초기화</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/5" />
@@ -364,6 +375,7 @@ export default function LyricFlowApp() {
       <BackupDialog open={backupDialogOpen} onOpenChange={setBackupDialogOpen} />
       <ResetStepDialog open={resetStepDialogOpen} onOpenChange={setResetStepDialogOpen} onConfirm={handleResetStep} />
       <ResetFullDialog open={resetFullDialogOpen} onOpenChange={setResetFullDialogOpen} onConfirm={handleFullReset} />
+      <ResetOrderDialog open={resetOrderDialogOpen} onOpenChange={setResetOrderDialogOpen} onConfirm={handleResetOrder} />
       <Toaster />
     </SidebarProvider>
   );
