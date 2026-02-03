@@ -10,14 +10,14 @@ export interface Project {
   genre?: string;
   style?: string;
   originalLyrics?: string;
-  step1Tags?: string[];
+  isManualEntry?: boolean;
+  referenceLyrics?: string;
+  sunoStylePrompt?: string;
 
   // Step 2: Suno Conversion
   sunoLyrics?: string;
-  sunoStylePrompt?: string;
   tempo?: string;
   step2Tags?: string;
-  vocalParts?: string;
 
   // Step 3: Analysis
   analysis?: string;
@@ -25,10 +25,6 @@ export interface Project {
 
   // Step 4: Refined
   finalizedLyrics?: string;
-  finalizedStyle?: string;
-
-  // Step 5: Final Output
-  finalOutputText?: string;
 
   // Step 6: Marketing
   marketing?: {
@@ -41,8 +37,6 @@ export interface Project {
 }
 
 export interface AppSettings {
-  apiKeyGemini?: string;
-  apiKeyOpenAI?: string;
   theme: 'light' | 'dark';
   instructionBase: string;
 }
