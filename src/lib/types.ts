@@ -1,18 +1,20 @@
+
 export interface Project {
   id: string;
   title: string;
   createdAt: number;
   updatedAt: number;
   currentStep: number;
+  lastStep: number; // 마지막 진행 단계 추적용
   
-  // Step 1: Lyric Creation
+  // 1단계: 가사 작성
   isManualEntry?: boolean;
   theme?: string;
   originalLyrics?: string;
   referenceLyrics?: string;
   sunoStylePrompt?: string;
   
-  // New AI Selection Fields
+  // 선택 태그들 (1단계)
   selectedEras?: string[];
   selectedThemes?: string[];
   selectedPerspectives?: string[];
@@ -24,10 +26,9 @@ export interface Project {
   lyricLength?: string;
   additionalKeywords?: string;
 
-  // Step 2: Suno Conversion
+  // 2단계: 수노 변환
   sunoLyrics?: string;
   tempo?: string;
-  step2Tags?: string;
   soundSetting?: string;
   performanceLocations?: string[];
   vocalStyles?: string[];
@@ -36,7 +37,7 @@ export interface Project {
   sunoStylePromptFull?: string;
   sunoStylePromptTranslation?: string;
 
-  // Step 3: Analysis
+  // 3단계: AI 분석
   analysisResults?: {
     structure?: string;
     emotion?: string;
@@ -44,16 +45,23 @@ export interface Project {
     creativity?: string;
     delivery?: string;
     styleMatch?: string;
+    overallScore?: number; // 5단계 비교용 점수
   };
-  analysis?: string;
-  feedbacks?: string;
 
-  // Step 4: Refined
+  // 4단계: 개선 및 확정
   selectedImprovementIds?: string[];
   finalizedLyrics?: string;
   finalizedStylePrompt?: string;
 
-  // Step 6: Marketing
+  // 5단계: 최종 출력 및 평가
+  finalEvaluation?: {
+    scoreBefore: number;
+    scoreAfter: number;
+    comment: string;
+    grade: string;
+  };
+
+  // 6단계: 마케팅 자료
   marketing?: {
     youtubeDescription?: string;
     tiktokDescription?: string;
@@ -65,7 +73,7 @@ export interface Project {
   };
   marketingChecklist?: string[];
 
-  // MV Prompt Settings
+  // MV 설정 (6단계)
   mvSettings?: {
     durationMin?: string;
     durationSec?: string;
@@ -78,14 +86,9 @@ export interface Project {
     lighting?: string;
     cameraWork?: string;
     mood?: string;
-    gender?: string;
-    age?: string;
-    ethnicity?: string;
-    hairStyle?: string;
-    otherDescription?: string;
   };
 
-  // SRT Settings
+  // SRT 설정 (6단계)
   srtSettings?: {
     displayTime?: string;
     linesPerSubtitle?: string;
