@@ -37,8 +37,16 @@ export interface Project {
   sunoStylePromptTranslation?: string;
 
   // Step 3: Analysis
-  analysis?: string;
-  feedbacks?: string;
+  analysisResults?: {
+    structure?: string;
+    emotion?: string;
+    rhythm?: string;
+    creativity?: string;
+    delivery?: string;
+    styleMatch?: string;
+  };
+  analysis?: string; // Legacy support
+  feedbacks?: string; // Legacy support
 
   // Step 4: Refined
   finalizedLyrics?: string;

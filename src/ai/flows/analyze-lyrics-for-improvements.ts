@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview 노래 가사를 분석하고 주제, 라임 구성, 감정적 영향을 기반으로 개선 사항을 제안합니다.
+ * @fileOverview 노래 가사와 스타일 프롬프트를 분석하여 6가지 카테고리로 개선 사항을 제안합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -9,15 +9,19 @@ import {z} from 'genkit';
 
 const AnalyzeLyricsForImprovementsInputSchema = z.object({
   lyrics: z.string().describe('분석할 노래 가사.'),
-  style: z.string().describe('노래 가사의 스타일.'),
+  stylePrompt: z.string().describe('분석할 수노 스타일 프롬프트.'),
 });
 export type AnalyzeLyricsForImprovementsInput = z.infer<
   typeof AnalyzeLyricsForImprovementsInputSchema
 >;
 
 const AnalyzeLyricsForImprovementsOutputSchema = z.object({
-  analysis: z.string().describe('가사에 대한 AI 분석 결과.'),
-  feedbacks: z.string().describe('가사 개선을 위한 구체적인 제안.'),
+  structure: z.string().describe('구조적 분석 및 개선점.'),
+  emotion: z.string().describe('감정 표현 분석 및 개선점.'),
+  rhythm: z.string().describe('운율 및 리듬 분석 및 개선점.'),
+  creativity: z.string().describe('창의성 및 비유 분석 및 개선점.'),
+  delivery: z.string().describe('메시지 전달력 분석 및 개선점.'),
+  styleMatch: z.string().describe('스타일 프롬프트 적합성 분석 및 개선점.'),
 });
 export type AnalyzeLyricsForImprovementsOutput = z.infer<
   typeof AnalyzeLyricsForImprovementsOutputSchema
@@ -33,13 +37,20 @@ const prompt = ai.definePrompt({
   name: 'analyzeLyricsForImprovementsPrompt',
   input: {schema: AnalyzeLyricsForImprovementsInputSchema},
   output: {schema: AnalyzeLyricsForImprovementsOutputSchema},
-  prompt: `당신은 노래 가사 분석 및 개선 전문 AI입니다. 다음 가사를 분석하고 주제, 라임 구성, 감정적 영향을 바탕으로 한국어로 개선 사항을 제안해 주세요.
+  prompt: `당신은 노래 가사 및 음악 스타일 분석 전문 AI입니다. 제공된 가사와 스타일 프롬프트를 바탕으로 다음 6가지 항목에 대해 한국어로 정밀 분석과 구체적인 개선안을 제안해 주세요.
 
 가사: {{{lyrics}}}
-스타일: {{{style}}}
+스타일 프롬프트: {{{stylePrompt}}}
 
-노래의 품질을 높이기 위한 상세한 분석과 구체적인 피드백을 한국어로 제공하세요. 구조적 개선점과 단어 선택에 대한 조언을 포함하세요.
-`,
+출력 항목 상세:
+1. structure: 곡의 구조(Intro, Verse, Chorus, Bridge 등)가 유기적인지, 전환점이 명확한지 분석.
+2. emotion: 가사의 어휘와 감정 선이 풍부한지, 청자에게 전달되는 감정의 깊이 분석.
+3. rhythm: 가사의 음절 수, 강세, 리듬감이 음악적 장르와 잘 어울리는지 분석.
+4. creativity: 비유, 상징, 독특한 표현 등 참신함 정도 분석.
+5. delivery: 메시지가 명확한지, 구체적인 상황 묘사가 잘 되었는지 분석.
+6. styleMatch: 스타일 프롬프트의 키워드들이 가사의 내용 및 분위기와 일치하는지 분석.
+
+모든 답변은 한국어로, 각 항목당 한 문장 또는 두 문장으로 핵심만 명확하게 제공하세요.`,
 });
 
 const analyzeLyricsForImprovementsFlow = ai.defineFlow(
