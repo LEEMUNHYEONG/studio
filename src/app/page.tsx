@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -136,49 +137,43 @@ export default function LyricFlowApp() {
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex flex-col items-center pt-10 pb-6 px-10 gap-2 border-b border-white/5">
-            <div className="flex items-center gap-4 text-4xl font-black tracking-tighter">
-              <div className="bg-primary/20 p-2 rounded-2xl">
-                <Music2 className="h-10 w-10 text-primary" />
-              </div>
+          <header className="flex flex-col items-center pt-8 pb-4 px-10 gap-2 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
+            <div className="flex items-center gap-3 text-3xl font-black tracking-tighter">
+              <Music2 className="h-8 w-8 text-primary" />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
             </div>
-            <p className="text-sm text-muted-foreground font-medium opacity-80">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
+            <p className="text-xs text-muted-foreground font-medium opacity-60">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
-            <div className="w-full flex justify-between items-center mt-10">
+            <div className="w-full flex justify-between items-center mt-6">
               <div className="flex items-center gap-6">
-                <div className="flex items-center gap-3 px-4 py-2 bg-secondary/30 rounded-full border border-white/5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse"></span>
-                  <span className="text-sm font-semibold flex items-center gap-2">
-                    <Bot className="h-4 w-4 text-primary" />
-                    ChatGPT 모드
-                  </span>
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-secondary/30 rounded-full border border-white/5">
+                  <Bot className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-semibold">ChatGPT 모드</span>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors cursor-pointer">
-                  <Info className="h-4 w-4" />
-                  <span className="text-xs font-medium">AI 협업 도움말</span>
+                <div className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors cursor-pointer text-xs">
+                  <Info className="h-3.5 w-3.5" /> AI 협업
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 transition-all rounded-xl">
-                  <Settings className="h-4 w-4" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 rounded-xl text-xs">
+                  <Settings className="h-3.5 w-3.5" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
                 </Button>
-                <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 transition-all rounded-xl">
-                  <Edit3 className="h-4 w-4" /> 수정
+                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 rounded-xl text-xs">
+                  <Edit3 className="h-3.5 w-3.5" /> 수정
                 </Button>
-                <Button variant="default" size="sm" className="h-10 px-6 gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all rounded-xl">
-                  <Save className="h-4 w-4" /> 저장
+                <Button variant="default" size="sm" className="h-9 px-4 gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 rounded-xl text-xs">
+                  <Save className="h-3.5 w-3.5" /> 저장
                 </Button>
-                <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 transition-all rounded-xl">
-                  <Sun className="h-4 w-4" /> 라이트
+                <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/5 hover:bg-white/10 rounded-xl text-xs">
+                  <Sun className="h-3.5 w-3.5" /> 라이트
                 </Button>
               </div>
             </div>
           </header>
 
-          <div className="px-10 mt-8">
-            <div className="flex items-center gap-2 bg-[#1e293b]/40 p-2 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide">
+          <div className="px-10 mt-6">
+            <div className="flex items-center gap-1 bg-[#1e293b]/30 p-1.5 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide">
               {steps.map((step) => {
                 const Icon = step.icon;
                 const isActive = activeProject?.currentStep === step.id;
@@ -186,15 +181,13 @@ export default function LyricFlowApp() {
                   <button
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
-                    className={`flex items-center gap-3 px-6 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap group ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-bold transition-all whitespace-nowrap ${
                       isActive 
                         ? 'bg-white text-black shadow-xl scale-105' 
                         : 'text-muted-foreground hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <div className={`p-1.5 rounded-lg ${isActive ? 'bg-primary/10 text-primary' : 'bg-white/5 group-hover:bg-white/10'}`}>
-                      <Icon className="h-5 w-5" />
-                    </div>
+                    <Icon className="h-4 w-4" />
                     <span>{step.id} {step.label}</span>
                   </button>
                 );

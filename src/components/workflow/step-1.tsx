@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -7,11 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Project } from '@/lib/types';
-import { Save, PenLine, Wand2, Plus, Music2 } from 'lucide-react';
+import { Save, PenLine, Wand2, Plus, Music2, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface Step1Props {
   project: Project;
@@ -44,38 +45,43 @@ const CATEGORIES = {
     label: "🌍 가사 지역 (다중 선택 가능)",
     items: ["유럽", "아시아", "북미", "남미", "아프리카", "오세아니아", "한국", "일본", "중국", "대만", "홍콩", "태국", "베트남", "인도네시아", "필리핀", "싱가포르", "말레이시아", "인도", "프랑스", "영국", "독일", "이탈리아", "스페인", "네덜란드", "벨기에", "스위스", "오스트리아", "그리스", "포르투갈", "스웨덴", "노르웨이", "덴마크", "핀란드", "러시아", "체코", "폴란드", "미국", "캐나다", "멕시코", "서울", "부산", "인천", "대구", "대전", "광주", "울산", "경기도", "강원도", "충청도", "전라도", "경상도", "제주도", "뉴욕", "로스앤젤레스", "파리", "런던", "도쿄", "베이징", "상하이", "방콕", "싱가포르", "홍콩", "시드니", "멜버른", "베를린", "로마", "마드리드", "암스테르담", "바르셀로나", "비엔나", "프라하", "부다페스트", "리스본", "아테네", "모스크바", "스톡홀름", "오슬로", "코펜하겐", "헬싱키"]
   },
-  length: {
-    label: "📏 가사 길이 (선택사항)",
-    items: ["짧게 (150-200자)", "보통 (200-300자)", "길게 (300-450자)", "매우 길게 (450-600자)"]
-  },
   genre: {
     label: "🎸 장르 선택 (다중 선택 가능)",
     items: ["K-Pop", "발라드", "R&B", "힙합", "록", "EDM", "인디", "Alt-Pop", "팝 락", "일렉트로팝", "댄스팝", "재즈", "소울", "펑크", "컨트리", "포크", "어쿠스틱", "트랩", "하우스", "테크노", "앰비언트", "로파이", "신스웨이브", "시티팝", "트로트", "발라드 록", "이모", "펑크", "메탈", "레게", "라틴", "보사노바", "삼바", "살사", "블루스", "가스펠", "디스코", "스윙", "비밥", "스무스 재즈", "퓨전", "프로그레시브 록", "포스트 록", "그런지", "얼터너티브 록", "인디 록", "소프트 록", "하드 록", "헤비 메탈", "데스 메탈", "누 메탈", "팝 펑크", "이모 록", "스크리모", "하드코어", "덥스텝", "드럼 앤 베이스", "트랜스", "프로그레시브 하우스", "딥 하우스", "테크 하우스", "퓨처 하우스", "빅룸", "퓨처 베이스", "칠스텝", "멜로딕 덥스텝", "드릴", "클라우드 랩", "멈블 랩", "컨셔스 힙합", "올드스쿨 힙합", "뉴잭스윙", "네오 소울", "컨템포러리 R&B", "얼터너티브 R&B", "소울 팝", "인디 팝", "신스 팝", "드림 팝", "슈게이즈", "칠 팝", "트로피컬 하우스", "아프로비트", "레게톤", "키좀바", "플라멩코", "켈틱", "블루그래스", "컨트리 팝", "컨트리 록", "포크 록", "인디 포크", "싱어송라이터", "어쿠스틱 팝", "언플러그드", "클래식", "오케스트라", "시네마틱", "에픽", "뉴에이지", "월드 뮤직", "에스닉", "전통"]
   },
   mood: {
     label: "💫 분위기 / 감정 (다중 선택 가능)",
-    items: ["감성적", "신나는", "우울한", "로맨틱", "파워풀", "몽환적", "향수적", "서사적", "중독성", "위로", "행복한", "슬픈", "분노한", "평화로운", "에너지 넘치는", "차분한", "강렬한", "부드러운", "신비로운", "어두운", "밝은", "따뜻한", "시원한", "열정적인", "애정 어린", "달콤쌉쌀한", "희망적인", "절망적인", "승리감", "패배감", "자신감 있는", "연약한", "반항적인", "순종적인", "장난스러운", "진지한", "재미있는", "드라마틱한", "미니멀한", "복잡한", "단순한", "고급스러운", "겸손한", "우아한", "거친", "부드러운", "세련된", "야생적인", "길들여진", "자유로운", "갇힌", "해방감", "억제된", "폭발적인", "확장적인", "친밀한", "거리감 있는", "가까운", "먼", "시대를 초월한", "현대적인", "클래식한", "미래적인", "레트로", "빈티지", "동시대의"]
+    items: ["감성적", "신나는", "우울한", "로맨틱", "파워풀", "몽환적", "향수적", "서사적", "중독성", "위로", "행복한", "슬픈", "분노한", "평화로운", "에너지 넘치는", "차분한", "강렬한", "부드운", "신비로운", "어두운", "밝은", "따뜻한", "시원한", "열정적인", "애정 어린", "달콤쌉쌀한", "희망적인", "절망적인", "승리감", "패배감", "자신감 있는", "연약한", "반항적인", "순종적인", "장난스러운", "진지한", "재미있는", "드라마틱한", "미니멀한", "복잡한", "단순한", "고급스러운", "겸손한", "우아한", "거친", "부드러운", "세련된", "야생적인", "길들여진", "자유로운", "갇힌", "해방감", "억제된", "폭발적인", "확장적인", "친밀한", "거리감 있는", "가까운", "먼", "시대를 초월한", "현대적인", "클래식한", "미래적인", "레트로", "빈티지", "동시대의"]
   }
 };
 
+const SUNO_TAGS = ["발라드", "팝 록", "R&B", "K-Pop", "어쿠스틱"];
+
 export function Step1({ project, onUpdate, onNext }: Step1Props) {
   const [loading, setLoading] = useState(false);
+  const [isRefOpen, setIsRefOpen] = useState(false);
   const { toast } = useToast();
 
   const handleToggleTag = (categoryKey: string, item: string) => {
-    const fieldKey = `selected${categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1)}s` as keyof Project;
-    const current = (project[fieldKey] as string[]) || [];
+    const fieldKey = categoryKey === 'length' ? 'lyricLength' : `selected${categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1)}s`;
     
     if (categoryKey === 'length') {
       onUpdate({ lyricLength: project.lyricLength === item ? undefined : item });
       return;
     }
 
+    const current = (project[fieldKey as keyof Project] as string[]) || [];
     const updated = current.includes(item)
       ? current.filter(i => i !== item)
       : [...current, item];
     
     onUpdate({ [fieldKey]: updated });
+  };
+
+  const handleSunoTagClick = (tag: string) => {
+    const current = project.sunoStylePrompt || "";
+    if (current.includes(tag)) return;
+    onUpdate({ sunoStylePrompt: current ? `${current}, ${tag}` : tag });
   };
 
   const handleGenerate = async () => {
@@ -146,74 +152,117 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-3xl font-bold flex items-center gap-3">
-            <Music2 className="h-8 w-8 text-primary" />
-            가사 작성
-          </h2>
-          <p className="text-sm text-muted-foreground">직접 가사를 쓰거나, AI의 도움을 받아보세요</p>
-        </div>
-        <Button size="sm" variant="default" className="bg-[#10b981] hover:bg-[#059669] h-9 gap-2 px-5 font-semibold shadow-lg">
-          <Save className="h-4 w-4" /> 저장
-        </Button>
+      <div className="flex flex-col items-center gap-2 text-center mb-8">
+        <h2 className="text-2xl font-bold flex items-center gap-3">
+          가사 작성
+        </h2>
+        <p className="text-sm text-muted-foreground">직접 작성하거나 AI가 생성해드립니다</p>
       </div>
 
-      <div className="flex gap-2 p-1 bg-[#1e293b]/50 rounded-xl border border-white/5 w-fit">
+      <div className="flex gap-2 p-1 bg-[#1e293b]/50 rounded-xl border border-white/5 w-fit mx-auto mb-10">
         <Button 
           variant={project.isManualEntry ? "default" : "ghost"} 
           size="sm" 
-          className={`h-10 gap-2 px-6 rounded-lg transition-all ${project.isManualEntry ? 'bg-white text-black shadow-md' : 'text-muted-foreground'}`}
+          className={`h-10 gap-2 px-8 rounded-lg transition-all ${project.isManualEntry ? 'bg-[#facc15] text-black font-bold shadow-md' : 'text-muted-foreground'}`}
           onClick={() => onUpdate({ isManualEntry: true })}
         >
-          <PenLine className={`h-4 w-4 ${project.isManualEntry ? 'text-primary' : ''}`} /> 직접 작성
+          ✍️ 직접 작성
         </Button>
         <Button 
           variant={!project.isManualEntry ? "default" : "ghost"} 
           size="sm" 
-          className={`h-10 gap-2 px-6 rounded-lg transition-all ${!project.isManualEntry ? 'bg-white text-black shadow-md' : 'text-muted-foreground'}`}
+          className={`h-10 gap-2 px-8 rounded-lg transition-all ${!project.isManualEntry ? 'bg-[#facc15] text-black font-bold shadow-md' : 'text-muted-foreground'}`}
           onClick={() => onUpdate({ isManualEntry: false })}
         >
-          <Wand2 className={`h-4 w-4 ${!project.isManualEntry ? 'text-purple-500' : ''}`} /> AI 생성
+          🤖 AI 생성
         </Button>
       </div>
 
       <Card className="bg-[#0f172a] border-white/5 shadow-2xl overflow-hidden rounded-2xl">
         <CardContent className="p-8 space-y-10">
           {project.isManualEntry ? (
-            <div className="space-y-8">
+            <div className="space-y-10">
               <div className="space-y-3">
-                <Label className="text-base font-bold text-foreground/90">곡 제목 (한글/영어)</Label>
+                <Label className="text-[15px] font-bold text-foreground/90 flex items-center gap-2">곡 제목 (한글/영어)</Label>
                 <Input 
                   placeholder="예: 별빛 아래서 (Under the Starlight)" 
-                  className="bg-[#1e293b]/50 border-white/10 h-14 text-lg focus:ring-primary focus:border-primary transition-all rounded-xl"
+                  className="bg-[#1e293b]/40 border-white/10 h-14 text-lg focus:ring-primary focus:border-primary transition-all rounded-xl"
                   value={project.title} 
                   onChange={(e) => onUpdate({ title: e.target.value })}
                 />
               </div>
               
               <div className="space-y-3">
-                <Label className="text-base font-bold text-foreground/90 flex items-center gap-2">
-                  가사 내용 <span className="text-primary text-xs font-normal">(지시어 포함 가능)</span>
+                <Label className="text-[15px] font-bold text-foreground/90 flex items-center gap-2">
+                  가사 내용 (지시어 포함 가능)
                 </Label>
                 <Textarea 
-                  placeholder="[Intro]&#10;[Verse 1] 어둡던 밤 나를 비춰준..."
-                  className="bg-[#1e293b]/50 border-white/10 min-h-[400px] text-base font-mono leading-relaxed focus:ring-primary focus:border-primary rounded-xl scrollbar-hide"
+                  placeholder="여기에 가사를 입력해주세요. 지시어를 포함하여 작성할 수 있습니다.&#10;&#10;예시 (지시어 포함):&#10;[Intro]&#10;[Tempo: 68 BPM] [Vocal: Breathless whisper] [Reverb: Wide stereo]&#10;어둠 속에 빛나는 별처럼&#10;너의 눈동자가 날 비춰..."
+                  className="bg-[#1e293b]/40 border-white/10 min-h-[400px] text-base font-mono leading-relaxed focus:ring-primary focus:border-primary rounded-xl scrollbar-hide"
                   value={project.originalLyrics || ''}
                   onChange={(e) => onUpdate({ originalLyrics: e.target.value })}
                 />
               </div>
+
+              <div className="space-y-4">
+                <Label className="text-[15px] font-bold text-foreground/90 flex items-center gap-2">
+                  🎵 수노 스타일 프롬프트 (선택사항)
+                </Label>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {SUNO_TAGS.map(tag => (
+                    <Badge 
+                      key={tag} 
+                      variant="secondary" 
+                      className="cursor-pointer bg-[#1e293b] hover:bg-white hover:text-black text-muted-foreground px-4 py-1.5 transition-all rounded-lg"
+                      onClick={() => handleSunoTagClick(tag)}
+                    >
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+                <Textarea 
+                  placeholder="전체 노래에 대한 스타일 프롬프트를 작성하세요. 장르, 분위기, 박자, 보컬, 악기 등을 포함할 수 있습니다.&#10;&#10;예시: K-Pop Ballad, emotional, 72 BPM, soft and warm vocals, piano and strings..."
+                  className="bg-[#1e293b]/40 border-white/10 min-h-[150px] text-sm font-mono leading-relaxed rounded-xl scrollbar-hide"
+                  value={project.sunoStylePrompt || ''}
+                  onChange={(e) => onUpdate({ sunoStylePrompt: e.target.value })}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  💡 이 프롬프트는 2단계 수노 변환 단계의 스타일 프롬프트에 자동으로 반영됩니다.
+                </p>
+              </div>
+
+              <Collapsible open={isRefOpen} onOpenChange={setIsRefOpen} className="w-full space-y-2">
+                <div className="flex items-center justify-between p-4 bg-[#1e293b]/30 rounded-xl border border-white/5">
+                  <Label className="text-[15px] font-bold flex items-center gap-2">📚 참고 가사 (선택사항)</Label>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="ghost" size="sm" className="hover:bg-white/5">
+                      {isRefOpen ? '접기' : '펼치기'} {isRefOpen ? <ChevronUp className="h-4 w-4 ml-1" /> : <ChevronDown className="h-4 w-4 ml-1" />}
+                    </Button>
+                  </CollapsibleTrigger>
+                </div>
+                <CollapsibleContent>
+                  <Textarea 
+                    placeholder="참고할만한 다른 가사가 있다면 입력해주세요."
+                    className="bg-[#1e293b]/40 border-white/10 min-h-[200px] text-sm font-mono leading-relaxed rounded-xl scrollbar-hide mt-2"
+                    value={project.referenceLyrics || ''}
+                    onChange={(e) => onUpdate({ referenceLyrics: e.target.value })}
+                  />
+                </CollapsibleContent>
+              </Collapsible>
             </div>
           ) : (
             <div className="space-y-12">
               <div className="grid grid-cols-1 gap-10">
-                {Object.entries(CATEGORIES).map(([key, data]) => renderTagGroup(key, data))}
-
+                {Object.entries(CATEGORIES).map(([key, data]) => {
+                  if (['location', 'genre', 'mood'].includes(key)) return null;
+                  return renderTagGroup(key, data);
+                })}
+                
                 <div className="space-y-4">
                   <Label className="text-[13px] font-bold text-foreground/90">📝 추가 키워드 (선택사항)</Label>
                   <Input 
-                    placeholder="예: 커피향, 오래된 노래, 첫눈 오는 날..." 
-                    className="bg-[#1e293b]/50 border-white/10 h-12 rounded-xl focus:ring-primary"
+                    placeholder="예: 커피향, 창문, 오래된 노래..." 
+                    className="bg-[#1e293b]/40 border-white/10 h-12 rounded-xl focus:ring-primary"
                     value={project.additionalKeywords || ''}
                     onChange={(e) => onUpdate({ additionalKeywords: e.target.value })}
                   />
@@ -222,23 +271,30 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
                   </p>
                 </div>
               </div>
-
-              <div className="pt-6 border-t border-white/5">
-                <Button 
-                  onClick={handleGenerate} 
-                  disabled={loading} 
-                  className="w-full h-16 text-lg font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 rounded-2xl shadow-xl transition-all hover:scale-[1.01] active:scale-[0.99]"
-                >
-                  {loading ? "AI가 영감을 얻는 중..." : "AI로 4개 가사 생성하기"}
-                </Button>
-              </div>
             </div>
           )}
 
-          <div className="pt-8 flex justify-end">
-            <Button onClick={onNext} className="h-12 px-10 text-base font-bold rounded-xl bg-white text-black hover:bg-white/90 shadow-lg">
-              다음 단계로
+          <div className="space-y-10 pt-10 border-t border-white/5">
+            {renderTagGroup('location', CATEGORIES.location)}
+            {renderTagGroup('genre', CATEGORIES.genre)}
+            {renderTagGroup('mood', CATEGORIES.mood)}
+          </div>
+
+          <div className="pt-10 space-y-6">
+            <Button 
+              onClick={handleGenerate} 
+              disabled={loading} 
+              className="w-full h-16 text-lg font-bold bg-white text-black hover:bg-white/90 rounded-2xl shadow-xl transition-all hover:scale-[1.01] active:scale-[0.99] gap-3"
+            >
+              <Sparkles className="h-6 w-6 text-purple-600" />
+              {loading ? "AI가 영감을 얻는 중..." : "AI로 4개 가사 생성하기"}
             </Button>
+            
+            <div className="flex justify-center">
+              <Button onClick={onNext} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5] shadow-lg gap-2">
+                다음 단계로 <ChevronDown className="h-4 w-4 rotate-270" />
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
