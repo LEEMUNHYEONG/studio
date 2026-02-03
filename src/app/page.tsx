@@ -13,6 +13,7 @@ import { Step5 } from '@/components/workflow/step-5';
 import { Step6 } from '@/components/workflow/step-6';
 import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
+import { ApiKeyDialog } from '@/components/ApiKeyDialog';
 import { 
   Music2, 
   Settings, 
@@ -33,8 +34,7 @@ import {
   RotateCcw,
   RefreshCw,
   Move,
-  HelpCircle,
-  LayoutGrid
+  HelpCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,6 +49,7 @@ import {
 export default function LyricFlowApp() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -196,7 +197,10 @@ export default function LyricFlowApp() {
                   <DropdownMenuContent className="w-56 bg-[#0f172a] border-white/10 text-white p-2">
                     <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-widest px-2 py-2">설정 · 복구 · 초기화</DropdownMenuLabel>
                     <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                    <DropdownMenuItem 
+                      className="gap-3 py-2.5 cursor-pointer focus:bg-white/5"
+                      onClick={() => setApiKeyDialogOpen(true)}
+                    >
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
@@ -273,6 +277,7 @@ export default function LyricFlowApp() {
           </main>
         </SidebarInset>
       </div>
+      <ApiKeyDialog open={apiKeyDialogOpen} onOpenChange={setApiKeyDialogOpen} />
       <Toaster />
     </SidebarProvider>
   );
