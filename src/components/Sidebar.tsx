@@ -11,10 +11,9 @@ import {
   SidebarGroupLabel, 
   SidebarMenu, 
   SidebarMenuItem,
-  SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
-import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit, ListFilter, Check } from 'lucide-react';
+import { LayoutGrid, Save, Search, ChevronDown, Copy, Trash2, Edit, ListFilter, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -107,7 +106,6 @@ export function Sidebar({
             ) : (
               filteredProjects.map((project) => (
                 <SidebarMenuItem key={project.id} className="group/item">
-                  {/* 하이드레이션 오류 방지: button 내부에 button 중첩 금지. div로 카드 구조 생성 */}
                   <div 
                     onClick={() => onSelectProject(project.id)}
                     className={`rounded-xl transition-all border overflow-hidden relative cursor-pointer ${

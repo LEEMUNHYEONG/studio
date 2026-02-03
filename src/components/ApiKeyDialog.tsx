@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -111,8 +112,8 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
     }
   };
 
-  const isValidGemini = geminiKey.length > 20;
-  const isValidOpenAI = openaiKey.startsWith('sk-');
+  const isValidGemini = geminiKey.startsWith('AIzaSy') && geminiKey.length > 30;
+  const isValidOpenAI = openaiKey.startsWith('sk-') && openaiKey.length > 40;
 
   const allSuccess = (!testResults.gemini.tested || testResults.gemini.success) && 
                     (!testResults.openai.tested || testResults.openai.success) &&
@@ -138,11 +139,11 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span><span className="font-bold">Gemini API 키:</span> <span className="text-[#a78bfa]">Google AI Studio</span>에서 무료로 발급</span>
+                  <span><span className="font-bold">Gemini API 키:</span> <a href="https://aistudio.google.com/apikey" target="_blank" className="text-[#a78bfa] underline">Google AI Studio</a>에서 무료로 발급</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span><span className="font-bold">OpenAI API 키:</span> <span className="text-[#a78bfa]">OpenAI Platform</span>에서 발급 (유료)</span>
+                  <span><span className="font-bold">OpenAI API 키:</span> <a href="https://platform.openai.com/api-keys" target="_blank" className="text-[#a78bfa] underline">OpenAI Platform</a>에서 발급 (유료)</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
@@ -161,14 +162,14 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 type="password"
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
-                placeholder="API 키 입력"
+                placeholder="AIzaSy... 형식의 API 키"
                 className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-0 placeholder:text-gray-600" 
               />
               <p className="text-[12px] text-gray-400 font-medium px-1">Google AI Studio에서 발급받은 키 입력</p>
               {geminiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidGemini ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
                   {isValidGemini ? <CheckCircle2 className="h-5 w-5 fill-white" /> : <AlertCircle className="h-5 w-5" />}
-                  <span className="text-[13px] font-bold">{isValidGemini ? '올바른 형식의 API 키입니다.' : 'API 키 형식을 확인해 주세요.'}</span>
+                  <span className="text-[13px] font-bold">{isValidGemini ? '✅ 올바른 형식의 API 키입니다.' : '⚠️ 올바른 형식의 Gemini API 키가 아닙니다.'}</span>
                 </div>
               )}
             </div>
@@ -179,14 +180,14 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 type="password"
                 value={openaiKey}
                 onChange={(e) => setOpenaiKey(e.target.value)}
-                placeholder="API 키 입력"
+                placeholder="sk-... 형식의 API 키"
                 className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-0 placeholder:text-gray-600" 
               />
               <p className="text-[12px] text-gray-400 font-medium px-1">OpenAI Platform에서 발급받은 키 입력</p>
               {openaiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidOpenAI ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
                   {isValidOpenAI ? <CheckCircle2 className="h-5 w-5 fill-white" /> : <AlertCircle className="h-5 w-5" />}
-                  <span className="text-[13px] font-bold">{isValidOpenAI ? '올바른 형식의 API 키입니다.' : 'API 키 형식을 확인해 주세요.'}</span>
+                  <span className="text-[13px] font-bold">{isValidOpenAI ? '✅ 올바른 형식의 API 키입니다.' : '⚠️ 올바른 형식의 OpenAI API 키가 아닙니다.'}</span>
                 </div>
               )}
             </div>
