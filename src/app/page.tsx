@@ -102,7 +102,6 @@ export default function LyricFlowApp() {
   const updateProject = (updates: Partial<Project>) => {
     if (!activeProject) return;
     
-    // Deep merge for 'data' object
     const updatedData = updates.data ? { ...activeProject.data, ...updates.data } : activeProject.data;
     
     const updated = { 
@@ -276,9 +275,6 @@ export default function LyricFlowApp() {
                   <DropdownMenuContent className="w-56 bg-[#0f172a] border-white/10 text-white p-2">
                     <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-widest px-2 py-2">설정 · 복구 · 초기화</DropdownMenuLabel>
                     <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem onClick={() => setHelpDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <HelpCircle className="h-4 w-4 text-blue-400" /> <span className="text-xs">도움말</span>
-                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
                     </DropdownMenuItem>
@@ -297,6 +293,10 @@ export default function LyricFlowApp() {
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setResetOrderDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Move className="h-4 w-4 text-indigo-400" /> <span className="text-xs">순서 초기화</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem onClick={() => setHelpDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
+                      <HelpCircle className="h-4 w-4 text-blue-400" /> <span className="text-xs">도움말</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
