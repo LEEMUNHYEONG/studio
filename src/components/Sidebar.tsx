@@ -17,6 +17,7 @@ import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit, ListFilte
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 interface SidebarProps {
   projects: Project[];
