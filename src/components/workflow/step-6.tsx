@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -29,7 +30,8 @@ import {
   Clock,
   Layout,
   Apple,
-  Monitor
+  Monitor,
+  Check
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { useToast } from '@/hooks/use-toast';
@@ -204,6 +206,37 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
             </TabsList>
 
             <div className="mt-8">
+              {/* 썸네일 문구 탭 */}
+              <TabsContent value="thumbnail" className="m-0 focus-visible:ring-0">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                    <ImageIcon className="h-5 w-5 text-primary" />
+                    <span className="font-bold text-lg">썸네일 문구 제안</span>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {project.marketing?.thumbnailIdeas ? (
+                      project.marketing.thumbnailIdeas.split('\n').filter(line => line.trim()).map((idea, index) => (
+                        <div key={index} className="flex flex-col items-start gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-all">
+                          <span className="text-sm font-bold text-foreground/90">{idea.replace(/^\d+\.\s*/, '')}</span>
+                          <Button 
+                            onClick={() => copyToClipboard(idea.replace(/^\d+\.\s*/, ''))}
+                            className="h-8 px-4 bg-[#10b981] hover:bg-[#059669] text-white font-bold rounded-lg gap-2 text-[11px] shadow-sm"
+                          >
+                            <Copy className="h-3 w-3" /> 복사
+                          </Button>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-20 opacity-30 gap-4">
+                        <Bot className="h-12 w-12" />
+                        <p className="text-center italic">AI 마케팅 자료 생성 버튼을 클릭하여 콘텐츠를 준비하세요.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </TabsContent>
+
               <TabsContent value="srt" className="m-0 focus-visible:ring-0">
                 <div className="space-y-10">
                   <div className="space-y-4">
@@ -496,7 +529,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
               </TabsContent>
 
               {tabs.map(tab => {
-                if (tab.id === 'mv' || tab.id === 'srt') return null;
+                if (tab.id === 'mv' || tab.id === 'srt' || tab.id === 'thumbnail') return null;
                 return (
                   <TabsContent key={tab.id} value={tab.id} className="m-0 focus-visible:ring-0">
                     <div className="p-8 space-y-6">
