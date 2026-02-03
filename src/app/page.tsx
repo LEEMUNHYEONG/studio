@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -16,6 +15,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
 import { ApiKeyDialog } from '@/components/ApiKeyDialog';
 import { InstructionDialog } from '@/components/InstructionDialog';
+import { BackupDialog } from '@/components/BackupDialog';
 import { 
   Music2, 
   Settings, 
@@ -54,6 +54,7 @@ export default function LyricFlowApp() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
   const [instructionDialogOpen, setInstructionDialogOpen] = useState(false);
+  const [backupDialogOpen, setBackupDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -213,7 +214,10 @@ export default function LyricFlowApp() {
                     >
                       <BookOpen className="h-4 w-4 text-blue-400" /> <span className="text-xs">지침서</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                    <DropdownMenuItem 
+                      className="gap-3 py-2.5 cursor-pointer focus:bg-white/5"
+                      onClick={() => setBackupDialogOpen(true)}
+                    >
                       <Download className="h-4 w-4 text-green-400" /> <span className="text-xs">백업</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/5" />
@@ -286,6 +290,7 @@ export default function LyricFlowApp() {
       </div>
       <ApiKeyDialog open={apiKeyDialogOpen} onOpenChange={setApiKeyDialogOpen} />
       <InstructionDialog open={instructionDialogOpen} onOpenChange={setInstructionDialogOpen} />
+      <BackupDialog open={backupDialogOpen} onOpenChange={setBackupDialogOpen} />
       <Toaster />
     </SidebarProvider>
   );
