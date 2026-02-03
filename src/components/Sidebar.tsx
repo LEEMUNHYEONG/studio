@@ -96,7 +96,7 @@ export function Sidebar({
             ) : (
               filteredProjects.map((project) => (
                 <SidebarMenuItem key={project.id} className="group/item">
-                  <div className={`rounded-xl transition-all border overflow-hidden ${
+                  <div className={`rounded-xl transition-all border overflow-hidden relative ${
                     activeProjectId === project.id 
                       ? 'bg-white text-black border-white shadow-xl shadow-white/5' 
                       : 'bg-[#1e293b]/40 border-white/5 hover:border-white/20 hover:bg-[#1e293b]/60'
@@ -107,11 +107,9 @@ export function Sidebar({
                       className={`h-auto py-4 px-4 flex flex-col items-start gap-1 w-full border-none shadow-none ${
                         activeProjectId === project.id ? 'hover:bg-white' : ''
                       }`}
+                      onClick={() => onSelectProject(project.id)}
                     >
-                      <div 
-                        className="cursor-pointer"
-                        onClick={() => onSelectProject(project.id)}
-                      >
+                      <div className="cursor-pointer">
                         <div className="flex items-center justify-between w-full">
                           <span className="font-black text-[15px] truncate max-w-[140px]">
                             {project.title || "제목 없는 노래"}
@@ -129,23 +127,25 @@ export function Sidebar({
                       </div>
                     </SidebarMenuButton>
                     
-                    <SidebarMenuAction className={`right-4 top-1/2 -translate-y-1/2 h-auto flex gap-1.5 pointer-events-auto ${activeProjectId === project.id ? 'opacity-100' : 'opacity-0 group-hover/item:opacity-100 transition-opacity'}`}>
-                       <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className={`h-7 w-7 p-0 rounded-lg ${activeProjectId === project.id ? 'bg-purple-100 hover:bg-purple-200' : 'bg-white/5 hover:bg-white/10'}`}
-                        onClick={(e) => { e.stopPropagation(); onDuplicateProject(project.id); }}
-                      >
-                        <Copy className={`h-3.5 w-3.5 ${activeProjectId === project.id ? 'text-purple-600' : 'text-muted-foreground'}`} />
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className={`h-7 w-7 p-0 rounded-lg ${activeProjectId === project.id ? 'bg-red-50 hover:bg-red-100' : 'bg-white/5 hover:bg-white/10'}`}
-                        onClick={(e) => { e.stopPropagation(); onDeleteProject(project.id); }}
-                      >
-                        <Trash2 className="h-3.5 w-3.5 text-red-500" />
-                      </Button>
+                    <SidebarMenuAction asChild className={`right-4 top-1/2 -translate-y-1/2 h-auto flex gap-1.5 pointer-events-auto ${activeProjectId === project.id ? 'opacity-100' : 'opacity-0 group-hover/item:opacity-100 transition-opacity'}`}>
+                      <div className="flex gap-1.5">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className={`h-7 w-7 p-0 rounded-lg ${activeProjectId === project.id ? 'bg-purple-100 hover:bg-purple-200' : 'bg-white/5 hover:bg-white/10'}`}
+                          onClick={(e) => { e.stopPropagation(); onDuplicateProject(project.id); }}
+                        >
+                          <Copy className={`h-3.5 w-3.5 ${activeProjectId === project.id ? 'text-purple-600' : 'text-muted-foreground'}`} />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className={`h-7 w-7 p-0 rounded-lg ${activeProjectId === project.id ? 'bg-red-50 hover:bg-red-100' : 'bg-white/5 hover:bg-white/10'}`}
+                          onClick={(e) => { e.stopPropagation(); onDeleteProject(project.id); }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-red-500" />
+                        </Button>
+                      </div>
                     </SidebarMenuAction>
                   </div>
                 </SidebarMenuItem>
