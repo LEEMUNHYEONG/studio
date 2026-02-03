@@ -28,6 +28,13 @@ export interface Project {
   sunoLyrics?: string;
   tempo?: string;
   step2Tags?: string;
+  soundSetting?: string;
+  performanceLocations?: string[];
+  vocalStyles?: string[];
+  partVocalStyles?: { part: string; style: string }[];
+  selectedInstruments?: string[];
+  sunoStylePromptFull?: string;
+  sunoStylePromptTranslation?: string;
 
   // Step 3: Analysis
   analysis?: string;

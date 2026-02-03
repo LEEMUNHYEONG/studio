@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -115,7 +114,7 @@ export default function LyricFlowApp() {
     
     switch (activeProject.currentStep) {
       case 1: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
-      case 2: return <Step2 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 3 })} />;
+      case 2: return <Step2 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 3 })} onPrev={() => updateProject({ currentStep: 1 })} />;
       case 3: return <Step3 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 4 })} />;
       case 4: return <Step4 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 5 })} />;
       case 5: return <Step5 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 6 })} />;
@@ -195,7 +194,7 @@ export default function LyricFlowApp() {
             </div>
           </div>
 
-          <main className="flex-1 overflow-y-auto p-10 max-w-7xl mx-auto w-full scrollbar-hide">
+          <main className="flex-1 overflow-y-auto p-10 max-w-full mx-auto w-full scrollbar-hide">
             {activeProject ? renderStep() : (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
                 <div className="h-24 w-24 bg-secondary/30 rounded-3xl flex items-center justify-center border border-white/5 shadow-2xl">
