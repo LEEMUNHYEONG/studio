@@ -3,6 +3,8 @@ import { Project, AppSettings } from './types';
 
 const PROJECTS_KEY = 'lyricflow_projects';
 const SETTINGS_KEY = 'lyricflow_settings';
+const OPENAI_KEY = 'openai_api_key';
+const GEMINI_KEY = 'gemini_api_key';
 
 export const DEFAULT_INSTRUCTION = `🎧 뮤직모리(Music Mori) 음악 제작 프로그램 통합 지침서
 
@@ -84,5 +86,18 @@ export const storage = {
 
   saveSettings: (settings: AppSettings) => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  },
+
+  getApiKeys: () => {
+    if (typeof window === 'undefined') return { openai: '', gemini: '' };
+    return {
+      openai: localStorage.getItem(OPENAI_KEY) || '',
+      gemini: localStorage.getItem(GEMINI_KEY) || '',
+    };
+  },
+
+  saveApiKeys: (keys: { openai?: string; gemini?: string }) => {
+    if (keys.openai !== undefined) localStorage.setItem(OPENAI_KEY, keys.openai);
+    if (keys.gemini !== undefined) localStorage.setItem(GEMINI_KEY, keys.gemini);
   }
 };

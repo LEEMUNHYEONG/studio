@@ -10,9 +10,7 @@ import {
   SidebarGroup, 
   SidebarGroupLabel, 
   SidebarMenu, 
-  SidebarMenuItem, 
-  SidebarMenuButton,
-  SidebarMenuAction,
+  SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
 import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit } from 'lucide-react';
@@ -96,42 +94,38 @@ export function Sidebar({
             ) : (
               filteredProjects.map((project) => (
                 <SidebarMenuItem key={project.id} className="group/item list-none">
-                  <div className={`rounded-xl transition-all border overflow-hidden relative group/card ${
+                  <div className={`rounded-xl transition-all border overflow-hidden relative group/card flex flex-col ${
                     activeProjectId === project.id 
                       ? 'bg-white text-black border-white shadow-xl shadow-white/5' 
                       : 'bg-[#1e293b]/40 border-white/5 hover:border-white/20 hover:bg-[#1e293b]/60'
                   }`}>
-                    {/* 프로젝트 선택 영역 (asChild를 사용하여 button 중첩 방지) */}
-                    <SidebarMenuButton 
-                      asChild
-                      isActive={activeProjectId === project.id}
-                      className={`h-auto py-4 px-4 flex flex-col items-start gap-1 w-full border-none shadow-none focus-visible:ring-0 ${
-                        activeProjectId === project.id ? 'hover:bg-white text-black' : 'text-white'
-                      }`}
+                    {/* 프로젝트 선택 영역 - button 대신 div 사용 및 onClick 처리 */}
+                    <div 
+                      onClick={() => onSelectProject(project.id)}
+                      className="cursor-pointer w-full py-4 px-4 flex flex-col items-start gap-1 pr-16"
                     >
-                      <div className="cursor-pointer w-full pr-16" onClick={() => onSelectProject(project.id)}>
-                        <div className="flex items-center justify-between w-full">
-                          <span className="font-black text-[15px] truncate max-w-[140px]">
-                            {project.title || "제목 없는 노래"}
-                          </span>
+                      <div className="flex items-center justify-between w-full">
+                        <span className="font-black text-[15px] truncate max-w-[140px]">
+                          {project.title || "제목 없는 노래"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${activeProjectId === project.id ? 'bg-black/5 text-black/60' : 'bg-white/5 text-muted-foreground/60'}`}>
+                          {project.title ? 'Music Creator' : 'Empty'}
                         </div>
-                        <div className="flex items-center gap-2 mt-1">
-                          <div className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${activeProjectId === project.id ? 'bg-black/5 text-black/60' : 'bg-white/5 text-muted-foreground/60'}`}>
-                            {project.title ? 'Music Creator' : 'Empty'}
-                          </div>
-                          <div className="flex items-center gap-1 text-[10px] opacity-40 font-bold">
-                            <Edit className="h-2.5 w-2.5" />
-                            {new Date(project.updatedAt).toLocaleDateString()}
-                          </div>
+                        <div className="flex items-center gap-1 text-[10px] opacity-40 font-bold">
+                          <Edit className="h-2.5 w-2.5" />
+                          {new Date(project.updatedAt).toLocaleDateString()}
                         </div>
                       </div>
-                    </SidebarMenuButton>
+                    </div>
                     
-                    {/* 복제/삭제 액션 영역 */}
+                    {/* 복제/삭제 액션 영역 - 독립적인 div 레이어 */}
                     <div className={`absolute right-4 top-1/2 -translate-y-1/2 flex gap-1.5 z-20 ${activeProjectId === project.id ? 'opacity-100' : 'opacity-0 group-hover/card:opacity-100 transition-opacity'}`}>
                       <Button 
                         variant="ghost" 
                         size="icon" 
+                        type="button"
                         className={`h-7 w-7 p-0 rounded-lg ${activeProjectId === project.id ? 'bg-purple-100 hover:bg-purple-200' : 'bg-white/5 hover:bg-white/10'}`}
                         onClick={(e) => { e.stopPropagation(); onDuplicateProject(project.id); }}
                       >
@@ -140,6 +134,7 @@ export function Sidebar({
                       <Button 
                         variant="ghost" 
                         size="icon" 
+                        type="button"
                         className={`h-7 w-7 p-0 rounded-lg ${activeProjectId === project.id ? 'bg-red-50 hover:bg-red-100' : 'bg-white/5 hover:bg-white/10'}`}
                         onClick={(e) => { e.stopPropagation(); onDeleteProject(project.id); }}
                       >
