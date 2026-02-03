@@ -83,6 +83,12 @@ export interface Project {
     hairStyle?: string;
     otherDescription?: string;
   };
+
+  // SRT Settings
+  srtSettings?: {
+    displayTime?: string;
+    linesPerSubtitle?: string;
+  };
 }
 
 export interface AppSettings {

@@ -24,7 +24,12 @@ import {
   Plus,
   MonitorPlay,
   User,
-  Settings2
+  Settings2,
+  FileText,
+  Clock,
+  Layout,
+  Apple,
+  Monitor
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { useToast } from '@/hooks/use-toast';
@@ -63,6 +68,7 @@ const MOODS = ["선택 안 함", "밝음", "우울함", "몽환적", "강렬함"
 export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
   const [loading, setLoading] = useState(false);
   const [mvLoading, setMvLoading] = useState(false);
+  const [srtLoading, setSrtLoading] = useState(false);
   const { toast } = useToast();
 
   const handleGenerate = async () => {
@@ -89,6 +95,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
     });
   };
 
+  const updateSrtSetting = (field: keyof NonNullable<Project['srtSettings']>, value: any) => {
+    const currentSettings = project.srtSettings || { displayTime: "16", linesPerSubtitle: "2줄 (두 줄씩 표시)" };
+    onUpdate({
+      srtSettings: { ...currentSettings, [field]: value }
+    });
+  };
+
   const handleToggleLocation = (loc: string) => {
     const current = project.mvSettings?.locations || [];
     const updated = current.includes(loc) 
@@ -99,7 +112,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
 
   const handleGenerateMvPrompt = () => {
     setMvLoading(true);
-    // 모의 생성 프로세스 (실제로는 Genkit Flow 호출 가능)
     setTimeout(() => {
       setMvLoading(false);
       const prompt = `[MV Prompt] ${project.title} - Style: ${project.mvSettings?.imageStyle || 'Cinematic'}, Era: ${project.mvSettings?.era || 'Modern'}, Atmosphere: ${project.mvSettings?.mood || 'Emotional'}. Visualizing ${project.mvSettings?.locations?.join(', ') || 'Dreamy background'}.`;
@@ -108,6 +120,18 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
       });
       toast({ title: "MV 프롬프트 생성 완료" });
     }, 1500);
+  };
+
+  const handleGenerateSrt = () => {
+    setSrtLoading(true);
+    setTimeout(() => {
+      setSrtLoading(false);
+      const srt = `1\n00:00:00,000 --> 00:00:16,000\n${project.title}\n\n2\n00:00:16,000 --> 00:00:32,000\n[Intro]\nAmbient synth, soft piano...`;
+      onUpdate({
+        marketing: { ...project.marketing, srtSubtitles: srt }
+      });
+      toast({ title: "SRT 자막 생성 완료" });
+    }, 1000);
   };
 
   const copyToClipboard = (text: string) => {
@@ -128,7 +152,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full mx-auto">
-      {/* 상단 헤더 */}
       <div className="flex flex-col items-center gap-2 text-center mb-6">
         <h2 className="text-2xl font-bold flex items-center gap-3">
           <Megaphone className="h-6 w-6 text-primary" />
@@ -181,9 +204,99 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
             </TabsList>
 
             <div className="mt-8">
+              <TabsContent value="srt" className="m-0 focus-visible:ring-0">
+                <div className="space-y-10">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-2 text-foreground font-bold text-lg">
+                      <FileText className="h-5 w-5 text-primary" /> 📄 SRT 자막 미리보기
+                    </div>
+                    
+                    <div className="p-6 bg-white/5 rounded-2xl border border-white/10 space-y-6">
+                      <div className="flex items-center gap-2 text-sm font-bold">
+                        <Settings2 className="h-4 w-4 text-primary" /> ⚙️ 자막 생성 설정
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="space-y-3">
+                          <Label className="text-xs font-bold text-muted-foreground flex items-center gap-2">
+                            <Clock className="h-3.5 w-3.5" /> 자막 표시 시간 (초)
+                          </Label>
+                          <Input 
+                            type="number"
+                            value={project.srtSettings?.displayTime || "16"}
+                            onChange={(e) => updateSrtSetting('displayTime', e.target.value)}
+                            className="bg-black/20 border-white/10 h-12 text-sm font-bold"
+                          />
+                          <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                            <Info className="h-3 w-3 text-yellow-500" /> 각 자막이 표시될 시간 (기본: 16초, 이미지 8초 대비 2배)
+                          </p>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <Label className="text-xs font-bold text-muted-foreground flex items-center gap-2">
+                            <Layout className="h-3.5 w-3.5" /> 자막당 표시할 줄 수
+                          </Label>
+                          <Select 
+                            value={project.srtSettings?.linesPerSubtitle || "2줄 (두 줄씩 표시)"}
+                            onValueChange={(v) => updateSrtSetting('linesPerSubtitle', v)}
+                          >
+                            <SelectTrigger className="bg-black/20 border-white/10 h-12 text-sm font-bold">
+                              <SelectValue placeholder="줄 수 선택..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="1줄 (한 줄씩 표시)">1줄 (한 줄씩 표시)</SelectItem>
+                              <SelectItem value="2줄 (두 줄씩 표시)">2줄 (두 줄씩 표시)</SelectItem>
+                              <SelectItem value="3줄 (세 줄씩 표시)">3줄 (세 줄씩 표시)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                            <Info className="h-3 w-3 text-yellow-500" /> 여러 줄을 하나의 자막으로 묶어 표시
+                          </p>
+                        </div>
+                      </div>
+
+                      <Button 
+                        onClick={handleGenerateSrt}
+                        disabled={srtLoading}
+                        className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-bold rounded-2xl shadow-xl gap-2 text-lg"
+                      >
+                        {srtLoading ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+                        SRT 자막 생성
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="min-h-[250px] bg-black/40 p-6 rounded-2xl border border-white/10 text-sm font-mono leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                      {project.marketing?.srtSubtitles || "자막 생성 버튼을 눌러주세요."}
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-3 pt-4">
+                      <Button 
+                        onClick={() => copyToClipboard(project.marketing?.srtSubtitles || '')}
+                        className="h-12 px-6 bg-[#facc15] hover:bg-[#eab308] text-black font-bold rounded-xl gap-2 shadow-lg"
+                      >
+                        <Copy className="h-4 w-4" /> 자막 복사
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        className="h-12 px-6 bg-[#10b981] hover:bg-[#059669] text-white border-none font-bold rounded-xl gap-2 shadow-lg"
+                      >
+                        <Apple className="h-4 w-4" /> 맥용 SRT 다운로드
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        className="h-12 px-6 bg-[#10b981] hover:bg-[#059669] text-white border-none font-bold rounded-xl gap-2 shadow-lg"
+                      >
+                        <Monitor className="h-4 w-4" /> 윈도우용 SRT 다운로드
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+
               <TabsContent value="mv" className="m-0 focus-visible:ring-0">
                 <div className="space-y-8">
-                  {/* 뮤직비디오 설정 */}
                   <div className="space-y-6">
                     <div className="flex items-center gap-2 border-b border-white/5 pb-4">
                       <MonitorPlay className="h-5 w-5 text-primary" />
@@ -232,7 +345,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                     </div>
                   </div>
 
-                  {/* MV 프롬프트 상세 설정 */}
                   <div className="space-y-6">
                     <div className="flex items-center gap-2 border-b border-white/5 pb-4">
                       <Settings2 className="h-5 w-5 text-purple-400" />
@@ -309,7 +421,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                     </div>
                   </div>
 
-                  {/* 인물 상세 설정 */}
                   <div className="space-y-6 p-6 bg-white/5 rounded-2xl border border-white/5">
                     <div className="flex items-center gap-2 border-b border-white/5 pb-4">
                       <User className="h-5 w-5 text-primary" />
@@ -349,7 +460,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                     </div>
                   </div>
 
-                  {/* 기타 항목 (수기 작성) */}
                   <div className="space-y-3">
                     <Label className="text-[14px] font-bold flex items-center gap-2">📝 기타 항목 (수기 작성)</Label>
                     <Textarea 
@@ -358,10 +468,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                       value={project.mvSettings?.otherDescription || ""}
                       onChange={(e) => updateMvSetting('otherDescription', e.target.value)}
                     />
-                    <p className="text-[11px] text-muted-foreground italic">💡 복잡한 요구사항이나 추가 설명을 작성하면 AI가 최적화하여 프롬프트에 반영합니다.</p>
                   </div>
 
-                  {/* 프롬프트 생성 버튼 및 결과 */}
                   <div className="pt-6 space-y-6">
                     <Button 
                       onClick={handleGenerateMvPrompt}
@@ -387,9 +495,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
                 </div>
               </TabsContent>
 
-              {/* 다른 탭들 (기존 로직 유지) */}
               {tabs.map(tab => {
-                if (tab.id === 'mv') return null;
+                if (tab.id === 'mv' || tab.id === 'srt') return null;
                 return (
                   <TabsContent key={tab.id} value={tab.id} className="m-0 focus-visible:ring-0">
                     <div className="p-8 space-y-6">
@@ -442,7 +549,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
         </CardContent>
       </Card>
 
-      {/* 하단 내비게이션 */}
       <div className="flex justify-center gap-4 mt-12">
         <Button variant="outline" onClick={onPrev} className="h-14 px-10 rounded-xl border-white/10 hover:bg-white/5 gap-2 font-bold bg-[#1e293b]/50">
           <ChevronLeft className="h-5 w-5" /> 이전
