@@ -12,7 +12,6 @@ import {
   SidebarMenu, 
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuAction,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
 import { LayoutGrid, Save, X, Search, ChevronDown, Copy, Trash2, Edit, ListFilter } from 'lucide-react';
@@ -63,7 +62,6 @@ export function Sidebar({
             <LayoutGrid className="h-4 w-4 text-muted-foreground" />
             <span className="font-bold text-sm tracking-tight">저장된 프로젝트</span>
           </div>
-          <X className="h-4 w-4 text-muted-foreground cursor-pointer hover:text-white" />
         </div>
         
         <Button onClick={onNewProject} className="w-full h-10 bg-[#a855f7] hover:bg-[#9333ea] text-white font-bold text-xs rounded-xl shadow-lg" variant="default">
@@ -109,18 +107,18 @@ export function Sidebar({
             ) : (
               filteredProjects.map((project) => (
                 <SidebarMenuItem key={project.id} className="group/item">
-                  <div className={`rounded-xl transition-all border overflow-hidden relative flex flex-col ${
+                  <div className={`rounded-xl transition-all border overflow-hidden relative ${
                     activeProjectId === project.id 
                       ? 'bg-white text-black border-white shadow-xl' 
                       : 'bg-[#1e293b]/40 border-white/5 hover:bg-[#1e293b]/60'
                   }`}>
+                    {/* 하이드레이션 오류 방지를 위해 asChild 사용 및 내부 div 구조로 변경 */}
                     <SidebarMenuButton 
                       asChild
                       isActive={activeProjectId === project.id}
-                      onClick={() => onSelectProject(project.id)}
-                      className="h-auto py-4 px-4 flex flex-col items-start gap-1 pr-16 bg-transparent hover:bg-transparent"
+                      className="h-auto py-4 px-4 flex-col items-start gap-1 pr-16 hover:bg-transparent"
                     >
-                      <div>
+                      <div onClick={() => onSelectProject(project.id)} className="cursor-pointer w-full">
                         <span className="font-black text-[15px] truncate max-w-[140px] block">{project.title || "제목 없는 노래"}</span>
                         <div className="flex items-center gap-2 mt-1">
                           <Badge variant="outline" className={`text-[9px] h-4 px-1.5 font-bold ${activeProjectId === project.id ? 'border-black/20 text-black/60' : 'border-white/10 text-muted-foreground/60'}`}>

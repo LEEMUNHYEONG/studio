@@ -76,19 +76,40 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       openai: { success: false, tested: false, error: undefined as string | undefined }
     };
 
-    if (geminiKey) {
-      const res = await testGeminiKey(geminiKey);
-      results.gemini = { success: res.success, tested: true, error: res.error };
-    }
+    try {
+      if (geminiKey) {
+        const res = await testGeminiKey(geminiKey);
+        results.gemini = { success: res.success, tested: true, error: res.error };
+      }
 
-    if (openaiKey) {
-      const res = await testOpenAIKey(openaiKey);
-      results.openai = { success: res.success, tested: true, error: res.error };
-    }
+      if (openaiKey) {
+        const res = await testOpenAIKey(openaiKey);
+        results.openai = { success: res.success, tested: true, error: res.error };
+      }
 
-    setTestResults(results);
-    setTesting(false);
-    setTestModalOpen(true);
+      setTestResults(results);
+      
+      const someFailed = (results.gemini.tested && !results.gemini.success) || 
+                         (results.openai.tested && !results.openai.success);
+      
+      if (someFailed) {
+        toast({
+          variant: "destructive",
+          title: "연결 테스트 실패",
+          description: "일부 키의 연결을 확인해 주세요."
+        });
+      }
+
+      setTestModalOpen(true);
+    } catch (e) {
+      toast({
+        variant: "destructive",
+        title: "테스트 중 오류 발생",
+        description: "API 호출 중 예외가 발생했습니다."
+      });
+    } finally {
+      setTesting(false);
+    }
   };
 
   const isValidGemini = geminiKey.length > 20;

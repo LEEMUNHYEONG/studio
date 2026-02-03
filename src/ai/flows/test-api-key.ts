@@ -18,15 +18,20 @@ export async function testGeminiKey(apiKey: string) {
   });
 
   try {
+    // 1.5-flash 모델을 사용하여 짧은 응답을 테스트합니다.
     await testAi.generate({
       model: 'googleai/gemini-1.5-flash',
-      prompt: 'API 연결 확인용 메시지입니다. 짧게 OK라고 답해주세요.',
-      config: { maxOutputTokens: 10 }
+      prompt: 'Connection test. Reply "OK".',
+      config: { maxOutputTokens: 5 }
     });
     return { success: true };
   } catch (error: any) {
     console.error('Gemini Test Error:', error);
-    return { success: false, error: error.message || '연결 실패' };
+    // 에러 메시지 상세화
+    let errorMsg = '연결 실패';
+    if (error.message?.includes('403')) errorMsg = '권한 없음 (403)';
+    else if (error.message?.includes('401')) errorMsg = '잘못된 키 (401)';
+    return { success: false, error: error.message || errorMsg };
   }
 }
 
@@ -38,14 +43,19 @@ export async function testOpenAIKey(apiKey: string) {
   });
 
   try {
+    // gpt-4o-mini 모델을 사용하여 테스트합니다.
     await testAi.generate({
       model: 'openai/gpt-4o-mini',
-      prompt: 'API 연결 확인용 메시지입니다. 짧게 OK라고 답해주세요.',
-      config: { maxOutputTokens: 10 }
+      prompt: 'Connection test. Reply "OK".',
+      config: { maxOutputTokens: 5 }
     });
     return { success: true };
   } catch (error: any) {
     console.error('OpenAI Test Error:', error);
-    return { success: false, error: error.message || '연결 실패' };
+    // 에러 메시지 상세화
+    let errorMsg = '연결 실패';
+    if (error.message?.includes('401')) errorMsg = '잘못된 키 (401)';
+    else if (error.message?.includes('429')) errorMsg = '한도 초과 (429)';
+    return { success: false, error: error.message || errorMsg };
   }
 }
