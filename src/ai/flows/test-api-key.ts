@@ -13,49 +13,57 @@ export async function testGeminiKey(apiKey: string) {
   if (!apiKey) return { success: false, error: 'API 키가 입력되지 않았습니다.' };
   
   // 임시 인스턴스를 생성하여 입력된 키를 테스트합니다.
+  const googlePlugin = googleAI({ apiKey });
   const testAi = genkit({
-    plugins: [googleAI({ apiKey })],
+    plugins: [googlePlugin],
   });
 
   try {
-    // 1.5-flash 모델을 사용하여 짧은 응답을 테스트합니다.
+    // gemini-1.5-flash 모델을 사용하여 매우 짧은 응답을 테스트합니다.
     await testAi.generate({
-      model: 'googleai/gemini-1.5-flash',
-      prompt: 'Connection test. Reply "OK".',
-      config: { maxOutputTokens: 5 }
+      model: googlePlugin.model('gemini-1.5-flash'),
+      prompt: 'hi',
+      config: { maxOutputTokens: 1 }
     });
     return { success: true };
   } catch (error: any) {
     console.error('Gemini Test Error:', error);
-    // 에러 메시지 상세화
     let errorMsg = '연결 실패';
-    if (error.message?.includes('403')) errorMsg = '권한 없음 (403)';
-    else if (error.message?.includes('401')) errorMsg = '잘못된 키 (401)';
-    return { success: false, error: error.message || errorMsg };
+    const message = error.message || '';
+    
+    if (message.includes('403')) errorMsg = '권한 없음 (API 키가 유효하지 않거나 모델 접근 권한이 없습니다.)';
+    else if (message.includes('401')) errorMsg = '잘못된 API 키 (인증에 실패했습니다.)';
+    else if (message.includes('429')) errorMsg = '할당량 초과 (무료 티어 한도에 도달했습니다.)';
+    else if (message.includes('NOT_FOUND')) errorMsg = '모델을 찾을 수 없음';
+    
+    return { success: false, error: errorMsg };
   }
 }
 
 export async function testOpenAIKey(apiKey: string) {
   if (!apiKey) return { success: false, error: 'API 키가 입력되지 않았습니다.' };
 
+  const openaiPlugin = openAI({ apiKey });
   const testAi = genkit({
-    plugins: [openAI({ apiKey })],
+    plugins: [openaiPlugin],
   });
 
   try {
     // gpt-4o-mini 모델을 사용하여 테스트합니다.
     await testAi.generate({
-      model: 'openai/gpt-4o-mini',
-      prompt: 'Connection test. Reply "OK".',
-      config: { maxOutputTokens: 5 }
+      model: openaiPlugin.model('gpt-4o-mini'),
+      prompt: 'hi',
+      config: { maxOutputTokens: 1 }
     });
     return { success: true };
   } catch (error: any) {
     console.error('OpenAI Test Error:', error);
-    // 에러 메시지 상세화
     let errorMsg = '연결 실패';
-    if (error.message?.includes('401')) errorMsg = '잘못된 키 (401)';
-    else if (error.message?.includes('429')) errorMsg = '한도 초과 (429)';
-    return { success: false, error: error.message || errorMsg };
+    const message = error.message || '';
+    
+    if (message.includes('401')) errorMsg = '잘못된 키 (API 키를 확인해 주세요.)';
+    else if (message.includes('429')) errorMsg = '한도 초과 (계정 잔액 또는 할당량을 확인해 주세요.)';
+    
+    return { success: false, error: errorMsg };
   }
 }
