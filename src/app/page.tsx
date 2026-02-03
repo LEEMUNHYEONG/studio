@@ -14,6 +14,7 @@ import { Step6 } from '@/components/workflow/step-6';
 import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Music2 } from 'lucide-react';
 
 export default function LyricFlowApp() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -33,7 +34,7 @@ export default function LyricFlowApp() {
   const handleNewProject = () => {
     const newProject: Project = {
       id: crypto.randomUUID(),
-      title: "New Song Project",
+      title: "새 노래 프로젝트",
       createdAt: Date.now(),
       updatedAt: Date.now(),
       currentStep: 1,
@@ -63,7 +64,7 @@ export default function LyricFlowApp() {
     if (activeProject?.id === id) {
       setActiveProject(updated.length > 0 ? updated[0] : null);
     }
-    toast({ title: "Project Deleted" });
+    toast({ title: "프로젝트 삭제됨" });
   };
 
   const handleDuplicateProject = (id: string) => {
@@ -72,14 +73,14 @@ export default function LyricFlowApp() {
       const duplicated: Project = {
         ...source,
         id: crypto.randomUUID(),
-        title: `${source.title} (Copy)`,
+        title: `${source.title} (복사본)`,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
       storage.saveProject(duplicated);
       setProjects(storage.getProjects());
       setActiveProject(duplicated);
-      toast({ title: "Project Duplicated" });
+      toast({ title: "프로젝트 복제됨" });
     }
   };
 
@@ -110,11 +111,10 @@ export default function LyricFlowApp() {
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden">
-          {/* Header/Nav */}
           <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-background/95 backdrop-blur px-6 gap-4">
             <div className="flex-1">
               <h1 className="text-xl font-bold truncate">
-                {activeProject?.title || "LyricFlow AI"}
+                {activeProject?.title || "리릭플로우 AI"}
               </h1>
             </div>
 
@@ -127,7 +127,7 @@ export default function LyricFlowApp() {
                 <TabsList className="bg-muted/50 border">
                   {[1, 2, 3, 4, 5, 6].map(num => (
                     <TabsTrigger key={num} value={num.toString()} className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                      Step {num}
+                      {num}단계
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -135,10 +135,8 @@ export default function LyricFlowApp() {
             )}
           </header>
 
-          {/* Workflow Content */}
           <main className="flex-1 overflow-y-auto p-6 md:p-8 lg:p-12 max-w-5xl mx-auto w-full">
             <div className="mb-8 block lg:hidden">
-               {/* Mobile Step indicator */}
                <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
                  {[1, 2, 3, 4, 5, 6].map(num => (
                    <button 
@@ -150,7 +148,7 @@ export default function LyricFlowApp() {
                         : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted'
                      }`}
                    >
-                     Step {num}
+                     {num}단계
                    </button>
                  ))}
                </div>
@@ -161,9 +159,9 @@ export default function LyricFlowApp() {
                 <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center">
                   <Music2 className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <h2 className="text-xl font-medium">Select a project to begin</h2>
+                <h2 className="text-xl font-medium">프로젝트를 선택하여 시작하세요</h2>
                 <p className="text-muted-foreground max-w-xs">
-                  Pick an existing project from the sidebar or create a new one to start your creative flow.
+                  사이드바에서 기존 프로젝트를 선택하거나 새 프로젝트를 만들어 창의적인 작업을 시작해 보세요.
                 </p>
               </div>
             )}
@@ -174,5 +172,3 @@ export default function LyricFlowApp() {
     </SidebarProvider>
   );
 }
-
-import { Music2 } from 'lucide-react';

@@ -25,27 +25,27 @@ export function Step4({ project, onUpdate, onNext }: Step4Props) {
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2">
             <PenTool className="h-5 w-5 text-primary" />
-            Step 4: Refine & Finalize Lyrics
+            4단계: 가사 수정 및 확정
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="bg-muted/30 p-4 rounded-lg border">
             <p className="text-sm text-muted-foreground italic">
-              Use the analysis from the previous step to perfect your lyrics. You can edit the lyrics below to create your final version.
+              이전 단계의 분석 내용을 참고하여 가사를 완벽하게 다듬어 보세요. 아래에서 가사를 편집하여 최종 버전을 만들 수 있습니다.
             </p>
           </div>
 
           <div className="flex justify-start gap-2">
             <Button variant="outline" size="sm" onClick={handleApplyBase}>
-              <RefreshCw className="mr-2 h-3 w-3" /> Start with original lyrics
+              <RefreshCw className="mr-2 h-3 w-3" /> 원본 가사로 시작하기
             </Button>
           </div>
 
           <div className="space-y-2">
-            <Label>Finalized Lyrics</Label>
+            <Label>최종 가사</Label>
             <Textarea 
               className="min-h-[450px] font-mono text-sm leading-relaxed" 
-              placeholder="Refine your lyrics here for the final output..."
+              placeholder="최종 출력을 위해 가사를 여기서 다듬으세요..."
               value={project.finalizedLyrics || ''}
               onChange={(e) => onUpdate({ finalizedLyrics: e.target.value })}
             />
@@ -53,7 +53,7 @@ export function Step4({ project, onUpdate, onNext }: Step4Props) {
 
           <div className="flex justify-end gap-2 pt-4">
             <Button onClick={onNext} className="bg-secondary text-secondary-foreground">
-              Review Final Output <ArrowRight className="ml-2 h-4 w-4" />
+              최종 결과 확인 <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </CardContent>

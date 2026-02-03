@@ -22,7 +22,7 @@ export function Step3({ project, onUpdate, onNext }: Step3Props) {
 
   const handleAnalyze = async () => {
     if (!project.originalLyrics) {
-      toast({ title: "No lyrics", description: "Please complete Step 1 first." });
+      toast({ title: "가사 없음", description: "1단계를 먼저 완료해 주세요." });
       return;
     }
 
@@ -33,9 +33,9 @@ export function Step3({ project, onUpdate, onNext }: Step3Props) {
         style: project.style || 'modern'
       });
       onUpdate({ analysis: result.analysis, feedbacks: result.feedbacks });
-      toast({ title: "Analysis Complete", description: "AI has reviewed your lyrics." });
+      toast({ title: "분석 완료", description: "AI가 가사를 검토했습니다." });
     } catch (error) {
-      toast({ variant: "destructive", title: "Analysis failed" });
+      toast({ variant: "destructive", title: "분석 실패" });
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export function Step3({ project, onUpdate, onNext }: Step3Props) {
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2">
             <Search className="h-5 w-5 text-primary" />
-            Step 3: AI Analysis & Feedback
+            3단계: AI 분석 및 피드백
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -56,26 +56,26 @@ export function Step3({ project, onUpdate, onNext }: Step3Props) {
             disabled={loading} 
             className="w-full bg-primary"
           >
-            {loading ? "Analyzing..." : "Analyze with Gemini AI"}
+            {loading ? "분석 중..." : "Gemini AI로 분석하기"}
             <Activity className="ml-2 h-4 w-4" />
           </Button>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
             <div className="space-y-2">
-              <Label>Structural Analysis</Label>
+              <Label>구조적 분석</Label>
               <Textarea 
                 readOnly
                 className="min-h-[300px] bg-muted/50" 
-                placeholder="Structural feedback will appear here..."
+                placeholder="구조적 피드백이 여기에 나타납니다..."
                 value={project.analysis || ''}
               />
             </div>
             <div className="space-y-2">
-              <Label>Specific Improvements</Label>
+              <Label>구체적인 개선 제안</Label>
               <Textarea 
                 readOnly
                 className="min-h-[300px] bg-muted/50 border-primary/20" 
-                placeholder="Detailed feedback and rhyme suggestions..."
+                placeholder="상세한 피드백과 라임 제안..."
                 value={project.feedbacks || ''}
               />
             </div>
@@ -83,7 +83,7 @@ export function Step3({ project, onUpdate, onNext }: Step3Props) {
 
           <div className="flex justify-end gap-2 pt-4">
             <Button onClick={onNext} className="bg-secondary text-secondary-foreground">
-              Refine Lyrics <ArrowRight className="ml-2 h-4 w-4" />
+              가사 수정 <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </CardContent>

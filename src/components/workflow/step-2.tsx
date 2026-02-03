@@ -23,7 +23,7 @@ export function Step2({ project, onUpdate, onNext }: Step2Props) {
 
   const handleConvert = async () => {
     if (!project.originalLyrics) {
-      toast({ title: "No lyrics", description: "Please complete Step 1 first." });
+      toast({ title: "가사 없음", description: "1단계를 먼저 완료해 주세요." });
       return;
     }
 
@@ -36,9 +36,9 @@ export function Step2({ project, onUpdate, onNext }: Step2Props) {
         tags: project.step2Tags || 'Emotional, Male Vocals'
       });
       onUpdate({ sunoLyrics: result.sunoPrompt });
-      toast({ title: "Suno Prompt Ready", description: "Lyrics converted for Suno AI." });
+      toast({ title: "Suno 프롬프트 준비됨", description: "Suno AI용 가사로 변환되었습니다." });
     } catch (error) {
-      toast({ variant: "destructive", title: "Conversion failed" });
+      toast({ variant: "destructive", title: "변환 실패" });
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ export function Step2({ project, onUpdate, onNext }: Step2Props) {
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(project.sunoLyrics || '');
-    toast({ title: "Copied!", description: "Suno prompt copied to clipboard." });
+    toast({ title: "복사됨!", description: "Suno 프롬프트가 클립보드에 복사되었습니다." });
   };
 
   return (
@@ -55,23 +55,23 @@ export function Step2({ project, onUpdate, onNext }: Step2Props) {
         <CardHeader>
           <CardTitle className="text-xl flex items-center gap-2">
             <Music className="h-5 w-5 text-primary" />
-            Step 2: Suno Prompt Conversion
+            2단계: Suno 프롬프트 변환
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Tempo / BPM</Label>
+              <Label>템포 / BPM</Label>
               <Input 
-                placeholder="e.g., 128 BPM, Fast, Slow..." 
+                placeholder="예: 128 BPM, 빠르게, 느리게..." 
                 value={project.tempo || ''} 
                 onChange={(e) => onUpdate({ tempo: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Music Tags</Label>
+              <Label>음악 태그</Label>
               <Input 
-                placeholder="Acoustic, Synthesizer, Female Vocals..." 
+                placeholder="어쿠스틱, 신시사이저, 여성 보컬..." 
                 value={project.step2Tags || ''} 
                 onChange={(e) => onUpdate({ step2Tags: e.target.value })}
               />
@@ -83,20 +83,20 @@ export function Step2({ project, onUpdate, onNext }: Step2Props) {
             disabled={loading} 
             className="w-full bg-primary"
           >
-            {loading ? "Converting..." : "Convert to Suno Prompt"}
+            {loading ? "변환 중..." : "Suno 프롬프트로 변환하기"}
             <Wand2 className="ml-2 h-4 w-4" />
           </Button>
 
           <div className="space-y-2 pt-4">
             <div className="flex justify-between items-center">
-              <Label>Suno-Ready Lyrics & Style</Label>
+              <Label>Suno용 가사 및 스타일</Label>
               <Button variant="ghost" size="sm" onClick={copyToClipboard}>
-                <Copy className="h-4 w-4 mr-1" /> Copy
+                <Copy className="h-4 w-4 mr-1" /> 복사
               </Button>
             </div>
             <Textarea 
               className="min-h-[400px] font-mono text-sm" 
-              placeholder="Conversion results will appear here..."
+              placeholder="변환 결과가 여기에 나타납니다..."
               value={project.sunoLyrics || ''}
               onChange={(e) => onUpdate({ sunoLyrics: e.target.value })}
             />
@@ -104,7 +104,7 @@ export function Step2({ project, onUpdate, onNext }: Step2Props) {
 
           <div className="flex justify-end gap-2 pt-4">
             <Button onClick={onNext} className="bg-secondary text-secondary-foreground">
-              Analyze Lyrics <ArrowRight className="ml-2 h-4 w-4" />
+              가사 분석 <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </CardContent>

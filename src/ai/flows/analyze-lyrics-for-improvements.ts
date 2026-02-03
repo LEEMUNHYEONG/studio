@@ -1,27 +1,23 @@
 'use server';
 
 /**
- * @fileOverview Analyzes song lyrics and suggests improvements based on themes, rhyme schemes, and emotional impact.
- *
- * - analyzeLyricsForImprovements - A function that handles the lyrics analysis and improvement suggestion process.
- * - AnalyzeLyricsForImprovementsInput - The input type for the analyzeLyricsForImprovements function.
- * - AnalyzeLyricsForImprovementsOutput - The return type for the analyzeLyricsForImprovements function.
+ * @fileOverview 노래 가사를 분석하고 주제, 라임 구성, 감정적 영향을 기반으로 개선 사항을 제안합니다.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AnalyzeLyricsForImprovementsInputSchema = z.object({
-  lyrics: z.string().describe('The lyrics of the song to be analyzed.'),
-  style: z.string().describe('The style of the song lyrics.'),
+  lyrics: z.string().describe('분석할 노래 가사.'),
+  style: z.string().describe('노래 가사의 스타일.'),
 });
 export type AnalyzeLyricsForImprovementsInput = z.infer<
   typeof AnalyzeLyricsForImprovementsInputSchema
 >;
 
 const AnalyzeLyricsForImprovementsOutputSchema = z.object({
-  analysis: z.string().describe('The AI analysis of the lyrics.'),
-  feedbacks: z.string().describe('Suggestions for improving the lyrics.'),
+  analysis: z.string().describe('가사에 대한 AI 분석 결과.'),
+  feedbacks: z.string().describe('가사 개선을 위한 구체적인 제안.'),
 });
 export type AnalyzeLyricsForImprovementsOutput = z.infer<
   typeof AnalyzeLyricsForImprovementsOutputSchema
@@ -37,14 +33,13 @@ const prompt = ai.definePrompt({
   name: 'analyzeLyricsForImprovementsPrompt',
   input: {schema: AnalyzeLyricsForImprovementsInputSchema},
   output: {schema: AnalyzeLyricsForImprovementsOutputSchema},
-  prompt: `You are an AI expert in song lyric analysis and improvement.
-  Analyze the following lyrics and suggest improvements based on themes, rhyme schemes, and emotional impact.
+  prompt: `당신은 노래 가사 분석 및 개선 전문 AI입니다. 다음 가사를 분석하고 주제, 라임 구성, 감정적 영향을 바탕으로 한국어로 개선 사항을 제안해 주세요.
 
-  Lyrics: {{{lyrics}}}
-  Style: {{{style}}}
+가사: {{{lyrics}}}
+스타일: {{{style}}}
 
-  Provide detailed analysis and specific feedback to enhance the quality of the song.
-  `,
+노래의 품질을 높이기 위한 상세한 분석과 구체적인 피드백을 한국어로 제공하세요. 구조적 개선점과 단어 선택에 대한 조언을 포함하세요.
+`,
 });
 
 const analyzeLyricsForImprovementsFlow = ai.defineFlow(

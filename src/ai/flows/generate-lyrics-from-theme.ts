@@ -1,27 +1,23 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for generating song lyrics based on a theme, genre, and style.
- *
- * - generateLyricsFromTheme - A function that takes a theme, genre, and style as input and returns generated lyrics.
- * - GenerateLyricsFromThemeInput - The input type for the generateLyricsFromTheme function.
- * - GenerateLyricsFromThemeOutput - The return type for the generateLyricsFromTheme function.
+ * @fileOverview 주제, 장르 및 스타일을 기반으로 노래 가사를 생성하는 Genkit 플로우를 정의합니다.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateLyricsFromThemeInputSchema = z.object({
-  theme: z.string().describe('The theme of the song.'),
-  genre: z.string().describe('The genre of the song.'),
-  style: z.string().describe('The style of the song.'),
+  theme: z.string().describe('노래의 주제.'),
+  genre: z.string().describe('노래의 장르.'),
+  style: z.string().describe('노래의 스타일.'),
 });
 
 export type GenerateLyricsFromThemeInput = z.infer<typeof GenerateLyricsFromThemeInputSchema>;
 
 const GenerateLyricsFromThemeOutputSchema = z.object({
-  lyrics: z.string().describe('The generated lyrics for the song.'),
-  progress: z.string().describe('A short summary of the lyrics generation.'),
+  lyrics: z.string().describe('생성된 노래 가사.'),
+  progress: z.string().describe('가사 생성에 대한 짧은 요약.'),
 });
 
 export type GenerateLyricsFromThemeOutput = z.infer<typeof GenerateLyricsFromThemeOutputSchema>;
@@ -34,13 +30,13 @@ const generateLyricsPrompt = ai.definePrompt({
   name: 'generateLyricsPrompt',
   input: {schema: GenerateLyricsFromThemeInputSchema},
   output: {schema: GenerateLyricsFromThemeOutputSchema},
-  prompt: `You are an AI lyricist. Generate song lyrics based on the following criteria:
+  prompt: `당신은 전문 AI 작사가입니다. 다음 기준에 따라 노래 가사를 한국어로 작성해 주세요:
 
-Theme: {{{theme}}}
-Genre: {{{genre}}}
-Style: {{{style}}}
+주제: {{{theme}}}
+장르: {{{genre}}}
+스타일: {{{style}}}
 
-Write lyrics appropriate for the theme, genre and style provided. Add a progress field that contains a one sentence description of the generated lyrics.
+제공된 주제, 장르, 스타일에 적합한 가사를 작성하세요. 가사 구조(절, 후렴, 브릿지 등)를 명확히 하고, 정서적인 깊이가 있는 한국어 표현을 사용하세요. progress 필드에는 생성된 가사에 대한 한 문장 요약을 포함하세요.
 `,
 });
 

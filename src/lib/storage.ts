@@ -39,7 +39,7 @@ export const storage = {
     const stored = localStorage.getItem(SETTINGS_KEY);
     return stored ? JSON.parse(stored) : {
       theme: 'light',
-      instructionBase: 'Generate creative and emotional song lyrics that follow standard song structures (Verse-Chorus-Bridge).',
+      instructionBase: '표준적인 노래 구조(절-후렴-브릿지)를 따르는 창의적이고 감성적인 노래 가사를 생성하세요.',
     };
   },
 

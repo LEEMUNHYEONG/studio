@@ -1,21 +1,17 @@
 'use server';
 
 /**
- * @fileOverview Converts lyrics into a detailed prompt including musical style for Suno.
- *
- * - convertLyricsToSunoPrompt - A function that converts lyrics to a Suno prompt.
- * - ConvertLyricsToSunoPromptInput - The input type for the convertLyricsToSunoPrompt function.
- * - ConvertLyricsToSunoPromptOutput - The return type for the convertLyricsToSunoPrompt function.
+ * @fileOverview 가사를 Suno를 위한 상세 프롬프트(음악 스타일 포함)로 변환합니다.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ConvertLyricsToSunoPromptInputSchema = z.object({
-  lyrics: z.string().describe('The lyrics to convert into a Suno prompt.'),
-  stylePrompt: z.string().describe('The desired musical style for the song.'),
-  tempo: z.string().describe('The tempo of the song.'),
-  tags: z.string().describe('The tags for the song.'),
+  lyrics: z.string().describe('Suno 프롬프트로 변환할 가사.'),
+  stylePrompt: z.string().describe('노래의 원하는 음악 스타일.'),
+  tempo: z.string().describe('노래의 템포.'),
+  tags: z.string().describe('노래의 태그.'),
 });
 export type ConvertLyricsToSunoPromptInput = z.infer<
   typeof ConvertLyricsToSunoPromptInputSchema
@@ -24,7 +20,7 @@ export type ConvertLyricsToSunoPromptInput = z.infer<
 const ConvertLyricsToSunoPromptOutputSchema = z.object({
   sunoPrompt: z
     .string()
-    .describe('The detailed Suno prompt including lyrics and style.'),
+    .describe('가사와 스타일을 포함한 상세한 Suno 프롬프트.'),
 });
 export type ConvertLyricsToSunoPromptOutput = z.infer<
   typeof ConvertLyricsToSunoPromptOutputSchema
@@ -40,7 +36,14 @@ const prompt = ai.definePrompt({
   name: 'convertToSunoPrompt',
   input: {schema: ConvertLyricsToSunoPromptInputSchema},
   output: {schema: ConvertLyricsToSunoPromptOutputSchema},
-  prompt: `Convert the following lyrics into a detailed prompt for Suno, including the specified musical style, tempo and tags.\n\nLyrics: {{{lyrics}}}\nStyle: {{{stylePrompt}}}\nTempo: {{{tempo}}}\nTags: {{{tags}}}\n\nSuno Prompt:`, // Removed Handlebars helper and unnecessary double curly braces
+  prompt: `다음 가사를 Suno AI를 위한 상세한 프롬프트로 변환하세요. 지정된 음악 스타일, 템포 및 태그를 포함해야 합니다. 프롬프트는 Suno의 형식에 맞춰 구조화하세요.
+
+가사: {{{lyrics}}}
+스타일: {{{stylePrompt}}}
+템포: {{{tempo}}}
+태그: {{{tags}}}
+
+Suno 프롬프트:`,
 });
 
 const convertLyricsToSunoPromptFlow = ai.defineFlow(
