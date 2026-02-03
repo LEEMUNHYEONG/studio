@@ -223,15 +223,14 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       <AlertDialog open={testModalOpen} onOpenChange={setTestModalOpen}>
         <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[24px] max-w-[400px] p-8 shadow-2xl">
           <AlertDialogHeader className="space-y-4">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs text-gray-400 font-bold">이 페이지 내용:</span>
+            <div className="flex flex-col gap-1 text-left">
+              <span className="text-xs text-gray-400 font-bold uppercase tracking-widest">이 페이지 내용:</span>
               <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2">
                 📡 API 연결 테스트 결과
               </AlertDialogTitle>
             </div>
-            {/* asChild를 사용하여 p 태그 내 div 중첩으로 인한 하이드레이션 오류 해결 */}
             <AlertDialogDescription asChild>
-              <div className="text-sm text-white space-y-6 pt-4">
+              <div className="text-sm text-white space-y-6 pt-4 text-left">
                 <div className="space-y-3 font-bold text-[14px]">
                   {testResults.openai.tested && (
                     <div className="flex items-center gap-3">

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -29,9 +30,11 @@ export function ResetOrderDialog({ open, onOpenChange, onConfirm }: ResetOrderDi
           </button>
         </div>
         <AlertDialogHeader className="space-y-3">
-          <AlertDialogTitle className="text-lg font-bold">이 페이지 내용:</AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-gray-300 space-y-4">
-            <p className="font-semibold text-white">단계 순서를 기본값(1-6)으로 초기화하시겠습니까?</p>
+          <AlertDialogTitle className="text-lg font-bold text-left">이 페이지 내용:</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div className="text-sm text-gray-300 space-y-4 text-left">
+              <p className="font-semibold text-white">단계 순서를 기본값(1-6)으로 초기화하시겠습니까?</p>
+            </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-8 flex gap-3">

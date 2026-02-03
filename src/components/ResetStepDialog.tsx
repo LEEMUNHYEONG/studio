@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -29,10 +30,12 @@ export function ResetStepDialog({ open, onOpenChange, onConfirm }: ResetStepDial
           </button>
         </div>
         <AlertDialogHeader className="space-y-3">
-          <AlertDialogTitle className="text-lg font-bold">이 페이지 내용:</AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-gray-300 space-y-4">
-            <p className="font-semibold text-white">현재 단계의 모든 데이터를 초기화하시겠습니까?</p>
-            <p className="text-[13px] opacity-80">이 작업은 되돌릴 수 없습니다.</p>
+          <AlertDialogTitle className="text-lg font-bold text-left">이 페이지 내용:</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div className="text-sm text-gray-300 space-y-4 text-left">
+              <p className="font-semibold text-white">현재 단계의 모든 데이터를 초기화하시겠습니까?</p>
+              <p className="text-[13px] opacity-80">이 작업은 되돌릴 수 없습니다.</p>
+            </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-8 flex gap-3">

@@ -68,10 +68,9 @@ export function BackupDialog({ open, onOpenChange }: BackupDialogProps) {
           </button>
         </div>
         <AlertDialogHeader className="space-y-3">
-          <AlertDialogTitle className="text-lg font-bold">이 페이지 내용:</AlertDialogTitle>
-          {/* asChild를 사용하여 하이드레이션 오류 해결 */}
+          <AlertDialogTitle className="text-lg font-bold text-left">이 페이지 내용:</AlertDialogTitle>
           <AlertDialogDescription asChild>
-            <div className="text-sm text-gray-300 space-y-4">
+            <div className="text-sm text-gray-300 space-y-4 text-left">
               <p className="font-semibold text-white">백업 방식을 선택하세요:</p>
               <div className="space-y-2 mt-4 text-[13px]">
                 <p>• 확인: 전체 프로그램 백업 (프로젝트 + 설정)</p>

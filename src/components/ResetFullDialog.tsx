@@ -31,7 +31,6 @@ export function ResetFullDialog({ open, onOpenChange, onConfirm }: ResetFullDial
         </div>
         <AlertDialogHeader className="space-y-3">
           <AlertDialogTitle className="text-lg font-bold text-left">이 페이지 내용:</AlertDialogTitle>
-          {/* asChild를 사용하여 하이드레이션 오류 해결 */}
           <AlertDialogDescription asChild>
             <div className="text-sm text-gray-300 space-y-4 text-left">
               <p className="font-semibold text-white">모든 단계의 데이터를 초기화하시겠습니까?</p>
