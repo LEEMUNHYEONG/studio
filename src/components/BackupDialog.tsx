@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -68,11 +69,14 @@ export function BackupDialog({ open, onOpenChange }: BackupDialogProps) {
         </div>
         <AlertDialogHeader className="space-y-3">
           <AlertDialogTitle className="text-lg font-bold">이 페이지 내용:</AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-gray-300 space-y-4">
-            <p className="font-semibold text-white">백업 방식을 선택하세요:</p>
-            <div className="space-y-2 mt-4 text-[13px]">
-              <p>• 확인: 전체 프로그램 백업 (프로젝트 + 설정)</p>
-              <p>• 취소: 프로젝트만 백업</p>
+          {/* asChild를 사용하여 하이드레이션 오류 해결 */}
+          <AlertDialogDescription asChild>
+            <div className="text-sm text-gray-300 space-y-4">
+              <p className="font-semibold text-white">백업 방식을 선택하세요:</p>
+              <div className="space-y-2 mt-4 text-[13px]">
+                <p>• 확인: 전체 프로그램 백업 (프로젝트 + 설정)</p>
+                <p>• 취소: 프로젝트만 백업</p>
+              </div>
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>

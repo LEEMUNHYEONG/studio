@@ -134,7 +134,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
-            <div className="p-6 bg-[#f5f3ff] rounded-[24px] border border-[#e9e2ff] space-y-4">
+            <div className="p-6 bg-[#f5f3ff] rounded-[24px] border border-[#ddd6fe] space-y-4">
               <h4 className="text-[16px] font-bold text-[#a78bfa]">API 키 안내</h4>
               <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
                 <li className="flex items-start gap-2">
@@ -229,7 +229,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 📡 API 연결 테스트 결과
               </AlertDialogTitle>
             </div>
-            {/* 하이드레이션 오류 해결: asChild를 사용하여 p 내부 div 중첩 방지 */}
+            {/* asChild를 사용하여 p 태그 내 div 중첩으로 인한 하이드레이션 오류 해결 */}
             <AlertDialogDescription asChild>
               <div className="text-sm text-white space-y-6 pt-4">
                 <div className="space-y-3 font-bold text-[14px]">
