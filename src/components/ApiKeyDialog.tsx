@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -6,12 +7,13 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { X, CheckCircle2, ExternalLink } from 'lucide-react';
+import { X, CheckCircle2 } from 'lucide-react';
 
 interface ApiKeyDialogProps {
   open: boolean;
@@ -26,7 +28,12 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-0 overflow-hidden border-none bg-[#0f172a] text-white rounded-2xl">
         <DialogHeader className="p-6 bg-[#1e293b] flex flex-row items-center justify-between">
-          <DialogTitle className="text-lg font-bold">API 키 설정</DialogTitle>
+          <div>
+            <DialogTitle className="text-lg font-bold">API 키 설정</DialogTitle>
+            <DialogDescription className="sr-only">
+              Google Gemini 및 OpenAI API 키를 설정하는 화면입니다.
+            </DialogDescription>
+          </div>
           <button onClick={() => onOpenChange(false)} className="text-muted-foreground hover:text-white transition-colors">
             <X className="h-5 w-5" />
           </button>
