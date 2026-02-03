@@ -20,6 +20,7 @@ import { BackupDialog } from '@/components/BackupDialog';
 import { ResetStepDialog } from '@/components/ResetStepDialog';
 import { ResetFullDialog } from '@/components/ResetFullDialog';
 import { ResetOrderDialog } from '@/components/ResetOrderDialog';
+import { HelpDialog } from '@/components/HelpDialog';
 import { 
   Music2, 
   Settings, 
@@ -61,6 +62,7 @@ export default function LyricFlowApp() {
   const [resetStepDialogOpen, setResetStepDialogOpen] = useState(false);
   const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
   const [resetOrderDialogOpen, setResetOrderDialogOpen] = useState(false);
+  const [helpDialogOpen, setHelpDialogOpen] = useState(false);
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const [searchTerm, setSearchTerm] = useState("");
   const { toast } = useToast();
@@ -141,7 +143,6 @@ export default function LyricFlowApp() {
     if (!activeProject) return;
     const step = activeProject.currentStep;
     const updates: Partial<Project> = {};
-    // 단계별 초기화 로직 (설계도 기반)
     if (step === 1) {
       updates.title = ""; updates.originalLyrics = ""; updates.selectedThemes = []; updates.selectedGenres = [];
     } else if (step === 2) {
@@ -253,11 +254,14 @@ export default function LyricFlowApp() {
                   <DropdownMenuContent className="w-56 bg-[#0f172a] border-white/10 text-white p-2">
                     <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-widest px-2 py-2">설정 · 복구 · 초기화</DropdownMenuLabel>
                     <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setHelpDialogOpen(true)}>
+                      <HelpCircle className="h-4 w-4 text-blue-400" /> <span className="text-xs">도움말</span>
+                    </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setApiKeyDialogOpen(true)}>
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setInstructionDialogOpen(true)}>
-                      <BookOpen className="h-4 w-4 text-blue-400" /> <span className="text-xs">지침서</span>
+                      <BookOpen className="h-4 w-4 text-emerald-400" /> <span className="text-xs">지침서</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5" onClick={() => setBackupDialogOpen(true)}>
                       <Download className="h-4 w-4 text-green-400" /> <span className="text-xs">백업</span>
@@ -325,6 +329,7 @@ export default function LyricFlowApp() {
           </main>
         </SidebarInset>
       </div>
+      <HelpDialog open={helpDialogOpen} onOpenChange={setHelpDialogOpen} />
       <ApiKeyDialog open={apiKeyDialogOpen} onOpenChange={setApiKeyDialogOpen} />
       <InstructionDialog open={instructionDialogOpen} onOpenChange={setInstructionDialogOpen} />
       <BackupDialog open={backupDialogOpen} onOpenChange={setBackupDialogOpen} />
