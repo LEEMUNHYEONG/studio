@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ApiKeyDialog } from '@/components/ApiKeyDialog';
 import { InstructionDialog } from '@/components/InstructionDialog';
 import { BackupDialog } from '@/components/BackupDialog';
+import { ResetStepDialog } from '@/components/ResetStepDialog';
 import { 
   Music2, 
   Settings, 
@@ -55,6 +56,7 @@ export default function LyricFlowApp() {
   const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
   const [instructionDialogOpen, setInstructionDialogOpen] = useState(false);
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
+  const [resetStepDialogOpen, setResetStepDialogOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -119,6 +121,55 @@ export default function LyricFlowApp() {
       setActiveProject(duplicated);
       toast({ title: "프로젝트 복제됨" });
     }
+  };
+
+  const handleResetStep = () => {
+    if (!activeProject) return;
+
+    const step = activeProject.currentStep;
+    const updates: Partial<Project> = {};
+
+    if (step === 1) {
+      updates.title = "";
+      updates.originalLyrics = "";
+      updates.referenceLyrics = "";
+      updates.sunoStylePrompt = "";
+      updates.selectedEras = [];
+      updates.selectedThemes = [];
+      updates.selectedPerspectives = [];
+      updates.selectedTimeframes = [];
+      updates.selectedElements = [];
+      updates.selectedLocations = [];
+      updates.selectedGenres = [];
+      updates.selectedMoods = [];
+      updates.lyricLength = undefined;
+      updates.additionalKeywords = "";
+    } else if (step === 2) {
+      updates.sunoLyrics = "";
+      updates.tempo = undefined;
+      updates.soundSetting = undefined;
+      updates.performanceLocations = [];
+      updates.vocalStyles = [];
+      updates.partVocalStyles = [];
+      updates.selectedInstruments = [];
+      updates.sunoStylePromptFull = "";
+      updates.sunoStylePromptTranslation = "";
+    } else if (step === 3) {
+      updates.analysisResults = undefined;
+    } else if (step === 4) {
+      updates.selectedImprovementIds = [];
+      updates.finalizedLyrics = "";
+      updates.finalizedStylePrompt = "";
+    } else if (step === 6) {
+      updates.marketing = undefined;
+      updates.marketingChecklist = [];
+      updates.mvSettings = undefined;
+      updates.srtSettings = undefined;
+    }
+
+    updateProject(updates);
+    setResetStepDialogOpen(false);
+    toast({ title: `${step}단계 초기화 완료` });
   };
 
   const steps = [
@@ -221,7 +272,10 @@ export default function LyricFlowApp() {
                       <Download className="h-4 w-4 text-green-400" /> <span className="text-xs">백업</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
+                    <DropdownMenuItem 
+                      className="gap-3 py-2.5 cursor-pointer focus:bg-white/5"
+                      onClick={() => setResetStepDialogOpen(true)}
+                    >
                       <RotateCcw className="h-4 w-4 text-orange-400" /> <span className="text-xs">단계 초기화</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="gap-3 py-2.5 cursor-pointer focus:bg-white/5">
@@ -291,6 +345,7 @@ export default function LyricFlowApp() {
       <ApiKeyDialog open={apiKeyDialogOpen} onOpenChange={setApiKeyDialogOpen} />
       <InstructionDialog open={instructionDialogOpen} onOpenChange={setInstructionDialogOpen} />
       <BackupDialog open={backupDialogOpen} onOpenChange={setBackupDialogOpen} />
+      <ResetStepDialog open={resetStepDialogOpen} onOpenChange={setResetStepDialogOpen} onConfirm={handleResetStep} />
       <Toaster />
     </SidebarProvider>
   );
