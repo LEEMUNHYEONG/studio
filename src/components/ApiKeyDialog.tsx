@@ -229,34 +229,37 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 📡 API 연결 테스트 결과
               </AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-white space-y-6 pt-4">
-              <div className="space-y-3 font-bold text-[14px]">
-                {testResults.openai.tested && (
-                  <div className="flex items-center gap-3">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
-                      {testResults.openai.success ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
+            {/* p 태그 내부의 div 하이드레이션 오류 해결을 위해 asChild 사용 */}
+            <AlertDialogDescription asChild>
+              <div className="text-sm text-white space-y-6 pt-4">
+                <div className="space-y-3 font-bold text-[14px]">
+                  {testResults.openai.tested && (
+                    <div className="flex items-center gap-3">
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
+                        {testResults.openai.success ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
+                      </div>
+                      <span>ChatGPT API: {testResults.openai.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
-                    <span>ChatGPT API: {testResults.openai.success ? '연결 성공' : '연결 실패'}</span>
-                  </div>
-                )}
-                {testResults.gemini.tested && (
-                  <div className="flex items-center gap-3">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${testResults.gemini.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
-                      {testResults.gemini.success ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
+                  )}
+                  {testResults.gemini.tested && (
+                    <div className="flex items-center gap-3">
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${testResults.gemini.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
+                        {testResults.gemini.success ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
+                      </div>
+                      <span>Gemini API: {testResults.gemini.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
-                    <span>Gemini API: {testResults.gemini.success ? '연결 성공' : '연결 실패'}</span>
+                  )}
+                </div>
+                
+                {allSuccess && (
+                  <div className="flex items-center gap-3 font-bold text-[14px] pt-2 text-[#22c55e]">
+                    <div className="w-5 h-5 rounded-full bg-[#22c55e] flex items-center justify-center">
+                      <Check className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <span>모든 API가 정상적으로 연결되었습니다.</span>
                   </div>
                 )}
               </div>
-              
-              {allSuccess && (
-                <div className="flex items-center gap-3 font-bold text-[14px] pt-2 text-[#22c55e]">
-                  <div className="w-5 h-5 rounded-full bg-[#22c55e] flex items-center justify-center">
-                    <Check className="h-3.5 w-3.5 text-white" />
-                  </div>
-                  <span>모든 API가 정상적으로 연결되었습니다.</span>
-                </div>
-              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8">
