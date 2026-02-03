@@ -49,8 +49,8 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   useEffect(() => {
     if (open) {
       const keys = storage.getApiKeys();
-      setGeminiKey(keys.gemini);
-      setOpenaiKey(keys.openai);
+      setGeminiKey(keys.gemini || "");
+      setOpenaiKey(keys.openai || "");
     }
   }, [open]);
 
