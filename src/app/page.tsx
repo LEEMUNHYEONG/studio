@@ -115,10 +115,10 @@ export default function LyricFlowApp() {
     switch (activeProject.currentStep) {
       case 1: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
       case 2: return <Step2 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 3 })} onPrev={() => updateProject({ currentStep: 1 })} />;
-      case 3: return <Step3 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 4 })} />;
-      case 4: return <Step4 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 5 })} />;
-      case 5: return <Step5 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 6 })} />;
-      case 6: return <Step6 project={activeProject} onUpdate={updateProject} />;
+      case 3: return <Step3 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 4 })} onPrev={() => updateProject({ currentStep: 2 })} />;
+      case 4: return <Step4 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 5 })} onPrev={() => updateProject({ currentStep: 3 })} />;
+      case 5: return <Step5 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 6 })} onPrev={() => updateProject({ currentStep: 4 })} />;
+      case 6: return <Step6 project={activeProject} onUpdate={updateProject} onPrev={() => updateProject({ currentStep: 5 })} onRestart={handleNewProject} />;
       default: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
     }
   };

@@ -60,6 +60,8 @@ export interface Project {
     hashtags?: string;
     thumbnailIdeas?: string;
     mvPrompts?: string;
+    srtSubtitles?: string;
+    uploadGuide?: string;
   };
 }
 
