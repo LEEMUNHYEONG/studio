@@ -67,13 +67,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
-  // 실시간 계산: ((분*60)+초)/간격 (올림) + 3(핵심이미지)
+  // 실시간 계산 로직: ceil((분*60+초) / 간격) + 3(핵심)
   const totalExpectedScenes = useMemo(() => {
-    const min = Number(mvSettings.durationMin) || 0;
-    const sec = Number(mvSettings.durationSec) || 0;
-    const interval = Number(mvSettings.interval) || 8;
+    const min = parseInt(mvSettings.durationMin || '0', 10);
+    const sec = parseInt(mvSettings.durationSec || '0', 10);
+    const interval = parseInt(mvSettings.interval || '8', 10);
     
-    if (interval <= 0) return 3;
+    if (isNaN(interval) || interval <= 0) return 3;
     
     const totalSeconds = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSeconds / interval);
@@ -170,7 +170,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
       });
       toast({ title: "MV 씬 설계 완료", description: `총 ${result.scenes.length + 3}개의 프롬프트가 생성되었습니다.` });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답 오류가 발생했습니다." });
+      console.error("MV Generation Error:", error);
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답 오류가 발생했습니다. AI 설정을 확인해 주세요." });
     } finally {
       setMvLoading(false);
     }
@@ -219,16 +220,26 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                     <p className="text-sm text-muted-foreground font-bold">가사의 흐름과 영상 길이를 고려한 지능형 씬 배치</p>
                   </div>
                 </div>
-                <Badge variant="outline" className="h-10 px-6 rounded-full border-[#a855f7]/30 text-[#a855f7] font-black uppercase tracking-widest">MV Director Mode</Badge>
+                <Badge variant="outline" className="h-10 px-6 rounded-full border-[#a855f7]/30 text-[#a855f7] font-black uppercase tracking-widest">Director AI</Badge>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-12 bg-white/5 p-10 rounded-[2.5rem] border border-white/5">
                 <div className="space-y-5">
                   <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest ml-2 opacity-60">노래 총 길이 (분:초)</Label>
                   <div className="flex items-center gap-4">
-                    <Input value={mvSettings.durationMin} onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} className="h-16 bg-black/40 text-center font-black text-2xl rounded-2xl border-white/10" />
+                    <Input 
+                      type="number"
+                      value={mvSettings.durationMin} 
+                      onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} 
+                      className="h-16 bg-black/40 text-center font-black text-2xl rounded-2xl border-white/10" 
+                    />
                     <span className="font-black text-2xl opacity-30">:</span>
-                    <Input value={mvSettings.durationSec} onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} className="h-16 bg-black/40 text-center font-black text-2xl rounded-2xl border-white/10" />
+                    <Input 
+                      type="number"
+                      value={mvSettings.durationSec} 
+                      onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} 
+                      className="h-16 bg-black/40 text-center font-black text-2xl rounded-2xl border-white/10" 
+                    />
                   </div>
                 </div>
                 <div className="space-y-5">
@@ -236,16 +247,16 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                   <Select value={mvSettings.interval} onValueChange={(val) => handleUpdateMvSettings({ interval: val })}>
                     <SelectTrigger className="h-16 bg-black/40 font-black text-xl border-white/10 rounded-2xl px-8"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-[#0f172a] border-white/10 text-white font-bold">
-                      {["4", "6", "8", "10", "12"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
+                      {["2", "4", "6", "8", "10", "12", "15"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-5">
                   <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest ml-2 opacity-60">예상 생성 씬 수 (총 장수)</Label>
                   <div className="h-16 bg-[#a855f7]/10 rounded-2xl flex items-center justify-center font-black text-[#a855f7] border-2 border-[#a855f7]/20 text-3xl shadow-lg">
-                    {totalExpectedScenes} <span className="text-base ml-2 opacity-60 uppercase">Images</span>
+                    {totalExpectedScenes} <span className="text-base ml-2 opacity-60 uppercase">장</span>
                   </div>
-                  <p className="text-[10px] text-center text-muted-foreground font-bold">타임라인 {totalExpectedScenes - 3}개 + 핵심 3개(썸네일, 배경, 인물)</p>
+                  <p className="text-[10px] text-center text-muted-foreground font-bold">가사 기반 {totalExpectedScenes - 3}장 + 핵심 3장 (썸네일, 배경, 인물)</p>
                 </div>
               </div>
 
@@ -299,7 +310,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
 
               <div className="space-y-6">
                 <div className="flex items-center gap-3 ml-2">
-                  <Label className="text-xs font-black text-muted-foreground uppercase opacity-50">인물 수 선택</Label>
+                  <Label className="text-xs font-black text-muted-foreground uppercase opacity-50">인물 수 설정</Label>
                   <Select value={mvSettings.characterCount} onValueChange={handleCharacterCountChange}>
                     <SelectTrigger className="w-32 h-10 bg-black/40 font-bold border-white/10"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-[#0f172a] text-white">
@@ -398,14 +409,14 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                           <Label className="text-[11px] font-black text-muted-foreground uppercase opacity-40">Midjourney Prompt (EN)</Label>
                           <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn || '')} className="h-8 w-8 p-0 bg-white/5 rounded-lg"><Copy className="h-4 w-4" /></Button>
                         </div>
-                        <div className="bg-black/40 p-6 rounded-[1.5rem] text-[11px] font-mono text-muted-foreground min-h-[120px] shadow-inner break-words">{scene.promptEn}</div>
+                        <div className="bg-black/40 p-6 rounded-[1.5rem] text-[11px] font-mono text-muted-foreground min-h-[120px] shadow-inner break-words">{scene.promptEn || "프롬프트 생성 중..."}</div>
                       </div>
                       <div className="space-y-4">
                         <div className="flex justify-between items-center">
                           <Label className="text-[11px] font-black text-muted-foreground uppercase opacity-40">상세 해석 (KO)</Label>
                           <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo || '')} className="h-8 w-8 p-0 bg-white/5 rounded-lg"><Copy className="h-4 w-4" /></Button>
                         </div>
-                        <div className="bg-black/40 p-6 rounded-[1.5rem] text-sm font-bold text-purple-200/70 min-h-[120px] shadow-inner">{scene.promptKo}</div>
+                        <div className="bg-black/40 p-6 rounded-[1.5rem] text-sm font-bold text-purple-200/70 min-h-[120px] shadow-inner">{scene.promptKo || "해석 생성 중..."}</div>
                       </div>
                     </div>
                   </div>

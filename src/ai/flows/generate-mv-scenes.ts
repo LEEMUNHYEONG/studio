@@ -1,13 +1,18 @@
 'use server';
 
+/**
+ * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 AI 플로우입니다.
+ * 타임아웃을 방지하기 위해 생성 로직과 프롬프트를 대폭 최적화했습니다.
+ */
+
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const MVSceneSchema = z.object({
   time: z.string().describe('씬 시작 시간 (MM:SS)'),
   scene: z.string().describe('장면 요약 (한글)'),
-  promptKo: z.string().describe('미드저니용 한글 상세 프롬프트 (60단어 이상)'),
-  promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (60단어 이상)'),
+  promptKo: z.string().describe('미드저니용 한글 상세 프롬프트'),
+  promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (반드시 영문으로 60단어 이상 작성)'),
 });
 
 const GenerateMVScenesOutputSchema = z.object({
@@ -40,7 +45,8 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 전문 MV 감독이자 미드저니 전문가입니다. 가사를 분석하여 뮤직비디오용 이미지 생성 프롬프트를 생성하세요. 
 
-중요: 출력은 반드시 순수 JSON 객체여야 하며, 'promptEn' 필드는 절대 공백이어서는 안 됩니다.
+중요: 출력은 반드시 순수 JSON 객체여야 하며, 타임아웃 방지를 위해 핵심 데이터 위주로 신속하게 응답하세요.
+'promptEn' 필드는 절대 공백이어서는 안 되며, 미드저니 최적화 상세 영문 프롬프트(60단어 내외)를 작성하세요.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -65,9 +71,9 @@ export async function generateMVScenes(input: any) {
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   
   const cleanLyrics = extractLyricsOnly(input.lyrics);
-  const min = Number(input.settings.durationMin) || 0;
-  const sec = Number(input.settings.durationSec) || 0;
-  const interval = Number(input.settings.interval) || 8;
+  const min = parseInt(input.settings.durationMin || '0', 10);
+  const sec = parseInt(input.settings.durationSec || '0', 10);
+  const interval = parseInt(input.settings.interval || '8', 10);
   const totalSeconds = (min * 60) + sec;
   const baseSceneCount = Math.ceil(totalSeconds / interval);
 
@@ -98,6 +104,6 @@ export async function generateMVScenes(input: any) {
     return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
-    throw new Error(error.message || "서버 응답 오류가 발생했습니다.");
+    throw new Error(error.message || "서버 응답 오류가 발생했습니다. (타임아웃 가능성)");
   }
 }
