@@ -20,7 +20,9 @@ import {
   CheckCircle2,
   Save,
   Info,
-  ChevronUp
+  ChevronUp,
+  ChevronRight,
+  Wand2
 } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
@@ -174,33 +176,28 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
 
   return (
     <div className="space-y-10 animate-in fade-in duration-500 pb-24 max-w-7xl mx-auto">
-      <div className="flex flex-col items-center gap-3 text-center mb-4">
-        <div className="flex items-center gap-3">
-          <PenTool className="h-6 w-6 text-orange-400" />
-          <h2 className="text-2xl font-bold tracking-tight">가사 작성</h2>
+      <div className="flex flex-col items-center gap-3 text-center mb-8">
+        <div className="p-3 bg-purple-500/10 rounded-full mb-2">
+          <Wand2 className="h-8 w-8 text-[#a855f7]" />
         </div>
-        <p className="text-sm text-muted-foreground font-medium opacity-60">직접 작성하거나 AI가 생성해드립니다</p>
+        <h2 className="text-3xl font-bold tracking-tight">1단계: 가사 작성</h2>
+        <p className="text-sm text-muted-foreground font-medium opacity-60">직접 작성하거나 AI를 활용하여 창의적인 가사를 완성하세요</p>
       </div>
 
-      <div className="flex justify-between items-center max-w-5xl mx-auto mb-4">
-        <div className="flex gap-2 p-1.5 bg-[#1e293b]/50 rounded-2xl border border-white/5 shadow-inner">
-          <Button 
-            variant={project.data.isManualEntry ? "default" : "ghost"} 
-            className={`h-10 px-6 rounded-xl text-xs font-bold transition-all gap-2 ${project.data.isManualEntry ? 'bg-[#ff9d00] text-black shadow-lg hover:bg-[#ff9d00]/90' : 'text-muted-foreground hover:bg-white/5'}`}
-            onClick={() => onUpdate({ data: { ...project.data, isManualEntry: true } })}
-          >
-            <PenTool className="h-3.5 w-3.5" /> 직접 작성
-          </Button>
-          <Button 
-            variant={!project.data.isManualEntry ? "default" : "ghost"} 
-            className={`h-10 px-6 rounded-xl text-xs font-bold transition-all gap-2 ${!project.data.isManualEntry ? 'bg-[#a855f7] text-white shadow-lg' : 'text-muted-foreground hover:bg-white/5'}`}
-            onClick={() => onUpdate({ data: { ...project.data, isManualEntry: false } })}
-          >
-            <Sparkles className="h-3.5 w-3.5" /> AI 생성
-          </Button>
-        </div>
-        <Button size="sm" className="bg-[#10b981] hover:bg-[#059669] text-white font-bold h-9 rounded-lg gap-2" onClick={handleManualNext}>
-          <Save className="h-3.5 w-3.5" /> 저장
+      <div className="flex gap-2 p-1.5 bg-[#1e293b]/50 rounded-2xl border border-white/5 w-fit mx-auto mb-10 shadow-inner">
+        <Button 
+          variant={project.data.isManualEntry ? "default" : "ghost"} 
+          className={`h-11 px-8 rounded-xl text-xs font-bold transition-all gap-2 ${project.data.isManualEntry ? 'bg-[#ff9d00] text-black shadow-lg hover:bg-[#ff9d00]/90' : 'text-muted-foreground hover:bg-white/5'}`}
+          onClick={() => onUpdate({ data: { ...project.data, isManualEntry: true } })}
+        >
+          <PenTool className="h-4 w-4" /> 직접 작성
+        </Button>
+        <Button 
+          variant={!project.data.isManualEntry ? "default" : "ghost"} 
+          className={`h-11 px-8 rounded-xl text-xs font-bold transition-all gap-2 ${!project.data.isManualEntry ? 'bg-[#a855f7] text-white shadow-lg' : 'text-muted-foreground hover:bg-white/5'}`}
+          onClick={() => onUpdate({ data: { ...project.data, isManualEntry: false } })}
+        >
+          <Sparkles className="h-4 w-4" /> AI 생성
         </Button>
       </div>
 
@@ -210,38 +207,39 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
           {project.data.isManualEntry ? (
             <div className="space-y-10">
               <div className="space-y-4">
-                <Label className="text-[13px] font-bold text-muted-foreground flex items-center gap-2">
+                <Label className="text-[14px] font-bold text-muted-foreground flex items-center gap-2">
                   곡 제목 (한글/영어)
                 </Label>
                 <Input 
                   placeholder="예: 별빛 아래서 (Under the Starlight)" 
-                  className="h-12 bg-black/30 border-white/5 text-sm rounded-xl focus:ring-[#ff9d00] px-6"
+                  className="h-14 bg-black/30 border-white/5 text-sm rounded-xl focus:ring-[#ff9d00] px-6"
                   value={project.title} 
                   onChange={(e) => onUpdate({ title: e.target.value })}
                 />
               </div>
               <div className="space-y-4">
-                <Label className="text-[13px] font-bold text-muted-foreground flex items-center gap-2">
+                <Label className="text-[14px] font-bold text-muted-foreground flex items-center gap-2">
                   가사 내용 <span className="text-[11px] font-medium opacity-50">(지시어 포함 가능)</span>
                 </Label>
                 <Textarea 
                   placeholder={`[Verse 1]\n너의 눈을 보며 말해\n이 밤이 영원하길 바래`}
-                  className="min-h-[300px] bg-black/30 border-white/5 rounded-2xl font-mono text-sm leading-relaxed text-purple-100 p-8 shadow-inner"
+                  className="min-h-[350px] bg-black/30 border-white/5 rounded-2xl font-mono text-sm leading-relaxed text-purple-100 p-8 shadow-inner"
                   value={project.data.originalLyrics || ''}
                   onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value, sunoLyrics: e.target.value } })}
                 />
               </div>
-              <div className="space-y-6">
+              
+              <div className="space-y-6 pt-4 border-t border-white/5">
                 <div className="flex items-center gap-2">
-                  <Music2 className="h-4 w-4 text-[#a855f7]" />
-                  <Label className="text-[13px] font-bold text-muted-foreground">수노 스타일 프롬프트 (선택사항)</Label>
+                  <Music2 className="h-5 w-5 text-[#ff9d00]" />
+                  <Label className="text-[14px] font-bold text-muted-foreground">수노 스타일 프롬프트 (선택사항)</Label>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {["발라드", "팝", "R&B", "K-Pop", "어쿠스틱"].map(tag => (
+                  {["발라드", "팝", "R&B", "K-Pop", "어쿠스틱", "재즈", "힙합", "록"].map(tag => (
                     <Badge 
                       key={tag} 
                       variant="secondary" 
-                      className="cursor-pointer bg-[#1e293b] text-white/70 hover:bg-white/10 h-7 px-3 rounded-lg text-[10px] border-none"
+                      className="cursor-pointer bg-[#1e293b] text-white/70 hover:bg-white/10 h-8 px-4 rounded-lg text-[11px] border-none font-bold"
                       onClick={() => addStyleTag(tag)}
                     >
                       {tag}
@@ -249,13 +247,9 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                   ))}
                 </div>
                 <div className="space-y-3">
-                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
-                    전체 노래에 대한 스타일 프롬프트를 작성하세요. 장르, 분위기, 박자, 보컬, 악기 등을 포함할 수 있습니다.<br/>
-                    예시: K-Pop Ballad, emotional, 72 BPM, soft and warm vocals, piano and strings
-                  </p>
                   <Textarea 
-                    placeholder="스타일 프롬프트를 입력하세요..."
-                    className="min-h-[100px] bg-black/30 border-white/5 rounded-xl text-xs p-5"
+                    placeholder="2단계에서 사용될 곡의 스타일 프롬프트를 입력하세요 (예: K-Pop Ballad, emotional, 72 BPM...)"
+                    className="min-h-[100px] bg-black/30 border-white/5 rounded-xl text-xs p-5 focus:ring-[#ff9d00]"
                     value={project.data.manualStylePrompt || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
                   />
@@ -268,7 +262,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
 
               <Collapsible open={isReferenceOpen} onOpenChange={setIsReferenceOpen} className="w-full">
                 <CollapsibleTrigger asChild>
-                  <Button variant="ghost" className="w-full flex justify-between items-center h-12 bg-black/20 hover:bg-black/30 rounded-xl px-6 border border-white/5 group">
+                  <Button variant="ghost" className="w-full flex justify-between items-center h-14 bg-black/20 hover:bg-black/30 rounded-xl px-6 border border-white/5 group">
                     <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground group-hover:text-white">
                       <Palette className="h-4 w-4" /> 참고 가사 (선택사항)
                     </div>
@@ -281,7 +275,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                       <Label className="text-[11px] font-bold text-muted-foreground ml-2">참고 곡 제목</Label>
                       <Input 
                         placeholder="제목"
-                        className="h-10 bg-black/30 border-white/5 rounded-xl text-xs px-4"
+                        className="h-11 bg-black/30 border-white/5 rounded-xl text-xs px-4"
                         value={project.data.referenceLyrics?.title || ''}
                         onChange={(e) => onUpdate({ data: { ...project.data, referenceLyrics: { ...project.data.referenceLyrics, title: e.target.value } } })}
                       />
@@ -290,7 +284,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                       <Label className="text-[11px] font-bold text-muted-foreground ml-2">아티스트</Label>
                       <Input 
                         placeholder="가수"
-                        className="h-10 bg-black/30 border-white/5 rounded-xl text-xs px-4"
+                        className="h-11 bg-black/30 border-white/5 rounded-xl text-xs px-4"
                         value={project.data.referenceLyrics?.artist || ''}
                         onChange={(e) => onUpdate({ data: { ...project.data, referenceLyrics: { ...project.data.referenceLyrics, artist: e.target.value } } })}
                       />
@@ -300,7 +294,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                     <Label className="text-[11px] font-bold text-muted-foreground ml-2">참고 가사 내용</Label>
                     <Textarea 
                       placeholder="학습할 가사 내용을 입력하세요..."
-                      className="min-h-[150px] bg-black/30 border-white/5 rounded-xl font-mono text-xs p-5"
+                      className="min-h-[180px] bg-black/30 border-white/5 rounded-xl font-mono text-xs p-5"
                       value={project.data.referenceLyrics?.content || ''}
                       onChange={(e) => onUpdate({ data: { ...project.data, referenceLyrics: { ...project.data.referenceLyrics, content: e.target.value } } })}
                     />
@@ -330,6 +324,40 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                   </div>
                 ))}
               </div>
+              <div className="w-full space-y-4">
+                <div className="p-6 bg-black/20 rounded-3xl border border-white/5 space-y-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Palette className="h-4 w-4 text-[#a855f7]" />
+                    <Label className="text-xs font-bold text-muted-foreground uppercase">추가 옵션</Label>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[11px] font-bold text-muted-foreground ml-1">가사 길이</Label>
+                      <div className="flex gap-2">
+                        {['short', 'medium', 'long'].map(len => (
+                          <Button
+                            key={len}
+                            variant={project.data.lyricsLength === len ? "default" : "outline"}
+                            className={`h-9 flex-1 text-[10px] font-bold rounded-xl border-white/5 ${project.data.lyricsLength === len ? 'bg-[#a855f7]' : 'bg-black/20 hover:bg-white/5'}`}
+                            onClick={() => onUpdate({ data: { ...project.data, lyricsLength: len } })}
+                          >
+                            {len === 'short' ? '짧음' : len === 'medium' ? '보통' : '긺'}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[11px] font-bold text-muted-foreground ml-1">추가 키워드</Label>
+                      <Input 
+                        placeholder="예: 눈물, 여름밤, 자전거"
+                        className="h-9 bg-black/30 border-white/5 rounded-xl text-xs px-4"
+                        value={project.data.additionalKeywords || ''}
+                        onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div className="pt-6">
                 <Button 
                   onClick={handleGenerate} 
@@ -344,6 +372,15 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
           )}
         </CardContent>
       </Card>
+
+      <div className="flex justify-center pt-10 border-t border-white/10">
+        <Button 
+          onClick={handleManualNext}
+          className="h-14 px-20 rounded-2xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold text-lg shadow-xl shadow-blue-500/10 transition-all gap-2"
+        >
+          다음 단계로 <ChevronRight className="h-6 w-6" />
+        </Button>
+      </div>
     </div>
   );
 }
