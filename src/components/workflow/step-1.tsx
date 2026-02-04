@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Project } from '@/lib/types';
-import { ChevronDown, Sparkles, Check, ArrowLeft, Loader2 } from 'lucide-react';
+import { ChevronDown, Sparkles, Check, ArrowLeft, Loader2, Wand2 } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
@@ -86,15 +86,17 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   };
 
   const selectLyrics = (lyrics: string) => {
-    const titleMatch = lyrics.match(/^[^\n]+/);
-    const title = titleMatch ? titleMatch[0].replace(/[\[\]]/g, '').trim() : "제목 없는 노래";
+    // 가사 첫 줄에서 제목 추출 시도
+    const lines = lyrics.split('\n').filter(l => l.trim() !== '');
+    const titleLine = lines[0] || "";
+    const title = titleLine.replace(/[\[\]]/g, '').trim() || "제목 없는 노래";
     
     onUpdate({ 
       title: title,
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
-        sunoLyrics: lyrics 
+        sunoLyrics: lyrics // 2단계 자동 연동
       }
     });
     setShowOptions(false);
@@ -102,10 +104,14 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   };
 
   const handleManualNext = () => {
+    if (!project.data.originalLyrics?.trim()) {
+      toast({ variant: "destructive", title: "가사 누락", description: "가사를 입력하거나 AI로 생성해 주세요." });
+      return;
+    }
     onUpdate({
       data: { 
         ...project.data, 
-        sunoLyrics: project.data.originalLyrics || project.data.sunoLyrics 
+        sunoLyrics: project.data.originalLyrics 
       }
     });
     onNext();
@@ -114,32 +120,40 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   if (showOptions && project.data.lyricOptions) {
     return (
       <div className="space-y-8 animate-in slide-in-from-right duration-500 max-w-7xl mx-auto pb-20 text-left">
-        <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setShowOptions(false)} className="gap-2">
-            <ArrowLeft className="h-4 w-4" /> 뒤로가기
-          </Button>
-          <h2 className="text-xl font-bold">마음에 드는 가사를 선택하세요</h2>
-          <div className="w-24" />
+        <div className="flex flex-col items-center gap-4 text-center mb-8">
+          <Badge variant="outline" className="px-4 py-1 text-primary border-primary/30 bg-primary/5">AI 선택지 생성 완료</Badge>
+          <h2 className="text-3xl font-black tracking-tight">마음에 드는 가사를 선택하세요</h2>
+          <p className="text-muted-foreground text-sm">각 가사는 서로 다른 감성과 서사를 담고 있습니다.</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {project.data.lyricOptions.map((opt, i) => (
-            <Card key={i} className="bg-[#0f172a] border-white/10 hover:border-primary/50 transition-all cursor-pointer group" onClick={() => selectLyrics(opt)}>
-              <CardContent className="p-6 space-y-4">
-                <div className="flex justify-between items-start">
-                  <Badge className="bg-primary/20 text-primary">옵션 {i + 1}</Badge>
-                  <div className="h-8 w-8 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-primary transition-colors">
-                    <Check className="h-4 w-4 text-white opacity-0 group-hover:opacity-100" />
+            <Card key={i} className="bg-[#0f172a] border-white/5 hover:border-primary/50 transition-all cursor-pointer group shadow-xl relative overflow-hidden" onClick={() => selectLyrics(opt)}>
+              <div className="absolute top-0 left-0 w-1 h-full bg-primary/30 group-hover:bg-primary transition-colors"></div>
+              <CardContent className="p-8 space-y-6">
+                <div className="flex justify-between items-center">
+                  <Badge className="bg-[#a855f7] text-white font-bold px-3">Option {i + 1}</Badge>
+                  <div className="h-10 w-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[#a855f7] group-hover:border-[#a855f7] transition-all">
+                    <Check className="h-5 w-5 text-white opacity-40 group-hover:opacity-100" />
                   </div>
                 </div>
-                <ScrollArea className="h-[300px] w-full rounded-md border border-white/5 bg-black/20 p-4">
-                  <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed text-muted-foreground">
+                <ScrollArea className="h-[350px] w-full rounded-xl border border-white/5 bg-black/40 p-6">
+                  <pre className="text-[13px] font-mono whitespace-pre-wrap leading-relaxed text-muted-foreground group-hover:text-purple-100 transition-colors">
                     {opt}
                   </pre>
                 </ScrollArea>
+                <Button className="w-full h-12 bg-white/5 border border-white/10 group-hover:bg-primary group-hover:text-white transition-all font-bold text-xs uppercase tracking-widest">
+                  이 가사로 결정하기
+                </Button>
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        <div className="flex justify-center pt-10">
+          <Button variant="ghost" onClick={() => setShowOptions(false)} className="gap-2 text-muted-foreground hover:text-white">
+            <ArrowLeft className="h-4 w-4" /> 다시 태그 선택하기
+          </Button>
         </div>
       </div>
     );
@@ -148,41 +162,49 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-7xl mx-auto">
       <div className="flex flex-col items-center gap-2 text-center mb-8">
-        <h2 className="text-2xl font-bold">1단계: 가사 작성</h2>
-        <p className="text-sm text-muted-foreground">직접 작성하거나 AI로 가사를 생성하세요</p>
+        <h2 className="text-2xl font-black tracking-tight flex items-center gap-3">
+          <Wand2 className="h-6 w-6 text-[#a855f7]" />
+          1단계: 가사 작성
+        </h2>
+        <p className="text-sm text-muted-foreground font-medium">직접 작성하거나 AI 태그 조합으로 가사를 생성하세요</p>
       </div>
 
-      <div className="flex gap-2 p-1 bg-[#1e293b]/50 rounded-xl border border-white/5 w-fit mx-auto mb-10">
+      <div className="flex gap-2 p-1 bg-[#1e293b]/50 rounded-xl border border-white/5 w-fit mx-auto mb-10 shadow-inner">
         <Button 
           variant={project.data.isManualEntry ? "default" : "ghost"} 
-          className={`h-10 px-8 rounded-lg ${project.data.isManualEntry ? 'bg-[#facc15] text-black font-bold' : 'text-muted-foreground'}`}
+          className={`h-11 px-10 rounded-lg text-xs font-black transition-all ${project.data.isManualEntry ? 'bg-[#a855f7] text-white shadow-lg' : 'text-muted-foreground hover:bg-white/5'}`}
           onClick={() => onUpdate({ data: { ...project.data, isManualEntry: true } })}
         >✍️ 직접 작성</Button>
         <Button 
           variant={!project.data.isManualEntry ? "default" : "ghost"} 
-          className={`h-10 px-8 rounded-lg ${!project.data.isManualEntry ? 'bg-[#facc15] text-black font-bold' : 'text-muted-foreground'}`}
+          className={`h-11 px-10 rounded-lg text-xs font-black transition-all ${!project.data.isManualEntry ? 'bg-[#a855f7] text-white shadow-lg' : 'text-muted-foreground hover:bg-white/5'}`}
           onClick={() => onUpdate({ data: { ...project.data, isManualEntry: false } })}
         >🤖 AI 생성</Button>
       </div>
 
-      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden text-left">
+      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden text-left border-t-0">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#a855f7] via-[#6366f1] to-[#3b82f6]"></div>
         <CardContent className="p-8 space-y-10">
           {project.data.isManualEntry ? (
-            <div className="space-y-8">
+            <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-3">
-                <Label className="text-[15px] font-bold">곡 제목</Label>
+                <Label className="text-[14px] font-black text-muted-foreground flex items-center gap-2 uppercase tracking-tighter">
+                  <span className="w-1 h-4 bg-[#a855f7] rounded-full"></span> 곡 제목
+                </Label>
                 <Input 
-                  placeholder="제목을 입력하세요" 
-                  className="h-14 text-lg bg-black/20 border-white/10 rounded-xl"
+                  placeholder="제목을 입력하세요 (예: 봄날의 기억(Spring Memory))" 
+                  className="h-14 text-lg bg-black/20 border-white/10 rounded-xl focus:ring-[#a855f7] font-bold"
                   value={project.title} 
                   onChange={(e) => onUpdate({ title: e.target.value })}
                 />
               </div>
               <div className="space-y-3">
-                <Label className="text-[15px] font-bold">가사 내용</Label>
+                <Label className="text-[14px] font-black text-muted-foreground flex items-center gap-2 uppercase tracking-tighter">
+                  <span className="w-1 h-4 bg-[#a855f7] rounded-full"></span> 가사 내용
+                </Label>
                 <Textarea 
-                  placeholder="가사를 입력하세요"
-                  className="min-h-[400px] bg-black/20 border-white/10 rounded-xl font-mono leading-relaxed"
+                  placeholder="가사를 입력하세요. [Intro], [Chorus] 등의 태그를 포함하면 더 좋습니다."
+                  className="min-h-[450px] bg-black/20 border-white/10 rounded-xl font-mono leading-relaxed text-purple-100 scrollbar-hide focus:ring-[#a855f7]"
                   value={project.data.originalLyrics || ''}
                   onChange={(e) => {
                     const lyrics = e.target.value;
@@ -198,19 +220,19 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
               </div>
             </div>
           ) : (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <div key={key} className="space-y-3">
-                    <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{cat.label}</Label>
-                    <div className="flex flex-wrap gap-1.5">
+                  <div key={key} className="space-y-4 p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-white/10 transition-colors">
+                    <Label className="text-[11px] font-black text-[#a855f7] uppercase tracking-widest block border-b border-white/5 pb-2">{cat.label}</Label>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
                       {cat.items.map(item => {
                         const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
                         return (
                           <Badge 
                             key={item} 
                             variant={isSelected ? "default" : "secondary"}
-                            className={`cursor-pointer transition-all ${isSelected ? 'bg-primary shadow-lg scale-105' : 'bg-white/5 text-muted-foreground hover:bg-white/10'}`}
+                            className={`cursor-pointer transition-all h-7 px-3 text-[11px] font-bold rounded-lg ${isSelected ? 'bg-[#a855f7] text-white shadow-lg scale-105' : 'bg-black/20 text-muted-foreground hover:bg-white/10 hover:text-white border-none'}`}
                             onClick={() => handleToggleTag(key, item)}
                           >{item}</Badge>
                         );
@@ -219,16 +241,26 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                   </div>
                 ))}
               </div>
-              <Button onClick={handleGenerate} disabled={loading} className="w-full h-16 text-lg font-bold bg-white text-black hover:bg-white/90 rounded-2xl shadow-xl gap-3 transition-all">
-                {loading ? <Loader2 className="h-6 w-6 animate-spin text-purple-600" /> : <Sparkles className="h-6 w-6 text-purple-600" />}
-                {loading ? "AI가 가사를 짓는 중..." : "AI로 4가지 가사 생성"}
-              </Button>
+              
+              <div className="pt-4">
+                <Button 
+                  onClick={handleGenerate} 
+                  disabled={loading} 
+                  className="w-full h-16 text-lg font-black bg-white text-black hover:bg-gray-200 rounded-2xl shadow-2xl gap-3 transition-all transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70"
+                >
+                  {loading ? <Loader2 className="h-6 w-6 animate-spin text-[#a855f7]" /> : <Sparkles className="h-6 w-6 text-[#a855f7]" />}
+                  {loading ? "AI가 가사를 작곡하는 중..." : "AI로 4가지 가사 생성하기"}
+                </Button>
+                <p className="text-center text-[11px] text-muted-foreground mt-4 font-bold uppercase tracking-tighter opacity-50">
+                  OpenAI gpt-4o-mini 모델과 제작 지침서를 기반으로 생성됩니다
+                </p>
+              </div>
             </div>
           )}
 
-          <div className="flex justify-center pt-6">
-            <Button onClick={handleManualNext} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white shadow-lg transition-all">
-              다음 단계로 <ChevronDown className="h-4 w-4 ml-2" />
+          <div className="flex justify-center pt-8 border-t border-white/5">
+            <Button onClick={handleManualNext} className="h-14 px-20 text-base font-black rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white shadow-xl transition-all gap-2 group">
+              다음 단계로 이동 <ChevronDown className="h-5 w-5 opacity-50 group-hover:translate-y-1 transition-transform" />
             </Button>
           </div>
         </CardContent>

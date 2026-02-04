@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -107,7 +106,7 @@ export default function LyricFlowApp() {
       updatedAt: Date.now(),
       lastStep: 1,
       currentStep: 1,
-      data: { isManualEntry: true }
+      data: { isManualEntry: true, step1Tags: {}, lyricOptions: [] }
     };
     storage.saveProject(newProject);
     setProjects(storage.getProjects());
@@ -180,88 +179,87 @@ export default function LyricFlowApp() {
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex flex-col items-center pt-10 pb-6 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
+          <header className="flex flex-col items-center pt-10 pb-6 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10 shadow-2xl">
             <div className="flex items-center gap-3 text-4xl font-black tracking-tighter">
               <Music2 className="h-10 w-10 text-[#a855f7]" />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-200 to-gray-400">Music Creator</span>
             </div>
-            <p className="mt-3 text-[13px] font-bold text-muted-foreground/60 tracking-tight uppercase">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
+            <p className="mt-3 text-[13px] font-black text-muted-foreground/60 tracking-widest uppercase">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
             <div className="w-full flex justify-between items-center mt-8">
               <div className="flex items-center gap-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-8 px-3 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-bold text-white min-w-[120px]">
-                      {aiModel === 'ChatGPT' ? '🤖 ChatGPT' : '🔮 Gemini'} <ChevronDown className="h-3 w-3 opacity-50" />
+                    <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-black text-white min-w-[130px] rounded-xl hover:bg-white/5">
+                      {aiModel === 'ChatGPT' ? '🤖 ChatGPT (Lyrics)' : '🔮 Gemini (Analysis)'} <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white p-1 rounded-xl">
-                    <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer">
-                      <div className="w-3.5">{aiModel === 'Gemini' && <Check className="h-3.5 w-3.5" />}</div> 🔮 Gemini
+                  <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white p-1 rounded-xl shadow-2xl">
+                    <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer py-2 text-xs font-bold">
+                      <div className="w-4">{aiModel === 'Gemini' && <Check className="h-4 w-4 text-purple-400" />}</div> 🔮 Gemini (Analyst)
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer">
-                      <div className="w-3.5">{aiModel === 'ChatGPT' && <Check className="h-3.5 w-3.5" />}</div> 🤖 ChatGPT
+                    <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer py-2 text-xs font-bold">
+                      <div className="w-4">{aiModel === 'ChatGPT' && <Check className="h-4 w-4 text-purple-400" />}</div> 🤖 ChatGPT (Writer)
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <div className="text-[11px] font-bold px-2 py-1 rounded bg-[#1e293b]/50 text-blue-400 border border-white/10">AI 협업 활성화</div>
+                <div className="text-[10px] font-black px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter shadow-inner">AI Workflow Active</div>
               </div>
 
               <div className="flex items-center gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-lg text-xs font-bold">
-                      <Settings className="h-3.5 w-3.5" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
+                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-black transition-all">
+                      <Settings className="h-4 w-4" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56 bg-[#0f172a] border-white/10 text-white p-2">
-                    <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <Key className="h-4 w-4 text-purple-400" /> API 키
+                  <DropdownMenuContent className="w-64 bg-[#0f172a] border-white/10 text-white p-2 rounded-2xl shadow-2xl">
+                    <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
+                      <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs font-bold">API 키 설정</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <BookOpen className="h-4 w-4 text-emerald-400" /> 지침서
+                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
+                      <BookOpen className="h-4 w-4 text-emerald-400" /> <span className="text-xs font-bold">제작 지침서</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <Download className="h-4 w-4 text-green-400" /> 백업
+                    <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
+                      <Download className="h-4 w-4 text-green-400" /> <span className="text-xs font-bold">전체 백업</span>
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem onClick={() => setResetStepDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <RotateCcw className="h-4 w-4 text-orange-400" /> 단계 초기화
+                    <DropdownMenuSeparator className="bg-white/5 mx-2 my-2" />
+                    <DropdownMenuItem onClick={() => setResetStepDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-orange-500/10 text-orange-400">
+                      <RotateCcw className="h-4 w-4" /> <span className="text-xs font-bold">현재 단계 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setResetFullDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <RefreshCw className="h-4 w-4 text-red-400" /> 전체 초기화
+                    <DropdownMenuItem onClick={() => setResetFullDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-red-500/10 text-red-400">
+                      <RefreshCw className="h-4 w-4" /> <span className="text-xs font-bold">프로젝트 전체 초기화</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setResetOrderDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <Move className="h-4 w-4 text-indigo-400" /> 순서 초기화
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setHelpDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
-                      <HelpCircle className="h-4 w-4 text-blue-400" /> 도움말
+                    <DropdownMenuSeparator className="bg-white/5 mx-2 my-2" />
+                    <DropdownMenuItem onClick={() => setHelpDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-blue-500/10 text-blue-400">
+                      <HelpCircle className="h-4 w-4" /> <span className="text-xs font-bold">사용 가이드</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <Button variant="default" size="sm" className="h-9 px-6 bg-[#a855f7] hover:bg-[#9333ea] rounded-lg text-xs font-bold text-white shadow-lg" onClick={() => { updateProject({}); toast({ title: "저장되었습니다." }); }}>
-                  <Save className="h-3.5 w-3.5 mr-2" /> 저장
+                <Button variant="default" size="sm" className="h-10 px-8 bg-[#a855f7] hover:bg-[#9333ea] rounded-xl text-xs font-black text-white shadow-xl shadow-purple-500/20 transition-all active:scale-95" onClick={() => { updateProject({}); toast({ title: "저장되었습니다." }); }}>
+                  <Save className="h-4 w-4 mr-2" /> 저장
                 </Button>
               </div>
             </div>
           </header>
 
-          <div className="px-10 mt-6">
-            <div className="flex items-center gap-1 bg-[#1e293b]/30 p-1.5 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide">
+          <div className="px-10 mt-8">
+            <div className="flex items-center gap-1.5 bg-[#1e293b]/30 p-1.5 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide shadow-inner">
               {steps.map((step) => {
                 const Icon = step.icon;
                 const isActive = (activeProject?.currentStep || 1) === step.id;
+                const isCompleted = (activeProject?.lastStep || 1) > step.id;
                 return (
                   <button
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
-                    className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[13px] font-bold transition-all whitespace-nowrap ${
-                      isActive ? 'bg-[#a855f7] text-white shadow-xl scale-105' : 'text-muted-foreground hover:text-white hover:bg-white/5'
+                    className={`flex items-center gap-2.5 px-6 py-3 rounded-xl text-[13px] font-black transition-all whitespace-nowrap relative ${
+                      isActive ? 'bg-[#a855f7] text-white shadow-xl scale-105 z-10' : 'text-muted-foreground hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
-                    <span>{step.id} {step.label}</span>
+                    <Icon className={`h-4 w-4 ${isActive ? 'text-white' : isCompleted ? 'text-emerald-400' : 'text-muted-foreground'}`} />
+                    <span>{step.id}. {step.label}</span>
                   </button>
                 );
               })}
@@ -271,9 +269,11 @@ export default function LyricFlowApp() {
           <main className="flex-1 overflow-y-auto p-10 w-full scrollbar-hide">
             {activeProject ? renderStep() : (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
-                <Music2 className="h-12 w-12 text-muted-foreground" />
-                <h2 className="text-2xl font-bold">프로젝트를 선택하세요</h2>
-                <Button onClick={handleNewProject} size="lg">새 프로젝트 시작</Button>
+                <div className="p-8 bg-white/5 rounded-full animate-pulse">
+                  <Music2 className="h-16 w-16 text-muted-foreground opacity-20" />
+                </div>
+                <h2 className="text-2xl font-black tracking-tight">프로젝트를 선택하거나 새로 생성하세요</h2>
+                <Button onClick={handleNewProject} size="lg" className="bg-[#a855f7] hover:bg-[#9333ea] font-black px-10 h-14 rounded-2xl shadow-2xl">새 프로젝트 시작하기</Button>
               </div>
             )}
           </main>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -100,7 +99,9 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
         <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
           <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-            <DialogDescription className="sr-only">Gemini 및 OpenAI API 키를 설정합니다.</DialogDescription>
+            <DialogDescription asChild>
+              <div className="sr-only">Gemini 및 OpenAI API 키를 설정합니다.</div>
+            </DialogDescription>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
@@ -121,7 +122,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
                 placeholder="AIzaSy... 형식의 API 키"
-                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5" 
+                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-2 focus:ring-[#a78bfa]" 
               />
               {geminiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidGemini ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
@@ -138,7 +139,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 value={openaiKey}
                 onChange={(e) => setOpenaiKey(e.target.value)}
                 placeholder="sk-... 형식의 API 키"
-                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5" 
+                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-2 focus:ring-[#a78bfa]" 
               />
               {openaiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidOpenAI ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
@@ -155,7 +156,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               {testing && <Loader2 className="h-4 w-4 animate-spin" />}
               연결 테스트
             </Button>
-            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px] transition-all shadow-lg">저장</Button>
+            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px] transition-all shadow-lg shadow-purple-500/20">저장</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -163,7 +164,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       <AlertDialog open={testModalOpen} onOpenChange={setTestModalOpen}>
         <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[24px] max-w-[400px] p-8 shadow-2xl">
           <AlertDialogHeader className="space-y-4">
-            <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2 text-left">
+            <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2 text-left uppercase tracking-tighter">
               📡 API 연결 테스트 결과
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -171,16 +172,16 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 <div className="space-y-3 font-bold text-[14px]">
                   {testResults.openai.tested && (
                     <div className="flex items-center gap-3">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
-                        {testResults.openai.success ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
+                        {testResults.openai.success ? <Check className="h-4 w-4 text-white" /> : <X className="h-4 w-4 text-white" />}
                       </div>
                       <span>ChatGPT API: {testResults.openai.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
                   )}
                   {testResults.gemini.tested && (
                     <div className="flex items-center gap-3">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center ${testResults.gemini.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
-                        {testResults.gemini.success ? <Check className="h-3.5 w-3.5 text-white" /> : <X className="h-3.5 w-3.5 text-white" />}
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${testResults.gemini.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
+                        {testResults.gemini.success ? <Check className="h-4 w-4 text-white" /> : <X className="h-4 w-4 text-white" />}
                       </div>
                       <span>Gemini API: {testResults.gemini.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
@@ -190,7 +191,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8">
-            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs transition-all">확인</AlertDialogAction>
+            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-11 px-10 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-black rounded-xl text-xs transition-all uppercase tracking-widest shadow-lg shadow-blue-500/20">확인 완료</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
