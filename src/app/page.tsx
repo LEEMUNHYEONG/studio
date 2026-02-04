@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -169,7 +170,7 @@ export default function LyricFlowApp() {
           onSelectProject={handleSelectProject}
           onNewProject={handleNewProject}
           onDeleteProject={(id) => { storage.deleteProject(id); setProjects(storage.getProjects()); }}
-          onDuplicateProject={(id) => { /* 복제 */ }}
+          onDuplicateProject={(id) => { /* 복제 로직 생략 */ }}
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
@@ -185,7 +186,7 @@ export default function LyricFlowApp() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-bold text-white min-w-[160px] rounded-xl hover:bg-white/5 transition-all">
-                      {aiModel === 'ChatGPT' ? <><span className="text-purple-400">🤖</span> ChatGPT (Writer)</> : <><span className="text-purple-400">🔮</span> Gemini (Analysis)</>} <ChevronDown className="h-3 w-3 opacity-50" />
+                      {aiModel === 'ChatGPT' ? <><span className="text-purple-400">🤖</span> ChatGPT (Writer)</> : <><span className="text-purple-400">🔮</span> Gemini (Analyst)</>} <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white p-1 rounded-xl shadow-2xl w-48">

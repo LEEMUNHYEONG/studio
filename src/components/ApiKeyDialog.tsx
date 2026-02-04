@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -177,7 +178,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                       <div className={`w-6 h-6 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
                         {testResults.openai.success ? <Check className="h-4 w-4 text-white" /> : <X className="h-4 w-4 text-white" />}
                       </div>
-                      <span>ChatGPT API: {testResults.openai.success ? '연결 성공' : '연결 실패'}</span>
+                      <span>OpenAI API: {testResults.openai.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
                   )}
                   {testResults.gemini.tested && (
