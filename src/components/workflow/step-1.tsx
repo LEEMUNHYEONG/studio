@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -210,7 +211,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
 
       <Card className="bg-[#0f172a] border-white/5 shadow-[0_40px_100px_rgba(0,0,0,0.5)] rounded-[48px] overflow-hidden text-left border-t-0 relative">
         <div className="h-2 w-full bg-gradient-to-r from-[#a855f7] via-[#6366f1] to-[#3b82f6]"></div>
-        <CardContent className="p-14 space-y-16">
+        <CardContent className="p-10 space-y-12">
           {project.data.isManualEntry ? (
             <div className="space-y-10 animate-in slide-in-from-bottom-6 duration-500">
               <div className="space-y-5">
@@ -246,19 +247,19 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
               </div>
             </div>
           ) : (
-            <div className="space-y-16 animate-in slide-in-from-bottom-6 duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <div key={key} className="space-y-6 p-8 bg-black/40 rounded-[32px] border border-white/5 hover:border-white/10 transition-all shadow-2xl group">
-                    <Label className="text-[11px] font-black text-[#a855f7] uppercase tracking-[0.2em] block border-b border-white/5 pb-4 opacity-70 group-hover:opacity-100 transition-opacity">{cat.label}</Label>
-                    <div className="flex flex-wrap gap-2.5 pt-2">
+                  <div key={key} className="space-y-5 p-6 bg-white/5 rounded-3xl border border-white/5 hover:bg-white/10 transition-all shadow-lg">
+                    <Label className="text-[11px] font-black text-[#a855f7] uppercase tracking-widest block border-b border-white/10 pb-3">{cat.label}</Label>
+                    <div className="flex flex-wrap gap-2 pt-1">
                       {cat.items.map(item => {
                         const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
                         return (
                           <Badge 
                             key={item} 
                             variant={isSelected ? "default" : "secondary"}
-                            className={`cursor-pointer transition-all h-9 px-5 text-[11px] font-black rounded-xl border-none shadow-sm ${isSelected ? 'bg-[#a855f7] text-white shadow-purple-500/20 scale-105 z-10' : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-white'}`}
+                            className={`cursor-pointer transition-all h-8 px-4 text-[10px] font-black rounded-xl border-none ${isSelected ? 'bg-[#a855f7] text-white' : 'bg-black/20 text-muted-foreground hover:text-white'}`}
                             onClick={() => handleToggleTag(key, item)}
                           >{item}</Badge>
                         );
@@ -268,36 +269,36 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                 ))}
               </div>
 
-              <Accordion type="single" collapsible className="w-full space-y-6">
-                <AccordionItem value="options" className="border-white/10 bg-black/30 rounded-[32px] px-10 shadow-inner border">
-                  <AccordionTrigger className="hover:no-underline py-8">
-                    <div className="flex items-center gap-4 text-[#a855f7] font-black text-base uppercase tracking-widest">
-                      <Sparkles className="h-6 w-6" /> 가사 상세 설정 (선택 사항)
+              <Accordion type="single" collapsible className="w-full space-y-4">
+                <AccordionItem value="options" className="border-white/10 bg-black/30 rounded-2xl px-6">
+                  <AccordionTrigger className="hover:no-underline">
+                    <div className="flex items-center gap-3 text-purple-400 font-black text-sm">
+                      <Sparkles className="h-4 w-4" /> 가사 상세 설정 (선택 사항)
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="pb-10 space-y-10">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                      <div className="space-y-5">
-                        <Label className="text-[13px] font-black text-muted-foreground flex items-center gap-3 uppercase tracking-widest opacity-60">
-                          <Hash className="h-4 w-4" /> 추가 키워드
+                  <AccordionContent className="pb-6 space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <div className="space-y-4">
+                        <Label className="text-xs font-bold text-muted-foreground flex items-center gap-2">
+                          <Hash className="h-3.5 w-3.5" /> 추가 키워드
                         </Label>
                         <Input 
                           placeholder="예: 벚꽃, 기차역, 비오는 오후"
-                          className="h-14 bg-black/30 border-white/10 rounded-2xl font-bold px-6 focus:ring-[#a855f7] shadow-inner"
+                          className="h-12 bg-black/30 border-white/10 rounded-xl font-bold px-5"
                           value={project.data.additionalKeywords || ''}
                           onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
                         />
                       </div>
-                      <div className="space-y-5">
-                        <Label className="text-[13px] font-black text-muted-foreground flex items-center gap-3 uppercase tracking-widest opacity-60">
-                          <Ruler className="h-4 w-4" /> 가사 길이
+                      <div className="space-y-4">
+                        <Label className="text-xs font-bold text-muted-foreground flex items-center gap-2">
+                          <Ruler className="h-3.5 w-3.5" /> 가사 길이
                         </Label>
-                        <div className="flex gap-3">
+                        <div className="flex gap-2">
                           {LYRICS_LENGTHS.map((len) => (
                             <Button
                               key={len.value}
                               variant={project.data.lyricsLength === len.value ? "default" : "outline"}
-                              className={`flex-1 h-14 rounded-2xl font-black text-xs transition-all border-white/5 ${project.data.lyricsLength === len.value ? 'bg-[#a855f7] text-white shadow-lg' : 'bg-black/20 text-muted-foreground hover:bg-white/5'}`}
+                              className={`flex-1 h-12 rounded-xl font-black text-[11px] transition-all ${project.data.lyricsLength === len.value ? 'bg-[#a855f7] text-white' : 'bg-black/20 text-muted-foreground'}`}
                               onClick={() => onUpdate({ data: { ...project.data, lyricsLength: len.value } })}
                             >
                               {len.label}
@@ -307,27 +308,27 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                       </div>
                     </div>
 
-                    <div className="space-y-6 pt-10 border-t border-white/5">
-                      <Label className="text-[13px] font-black text-muted-foreground flex items-center gap-3 uppercase tracking-widest opacity-60">
-                        <BookOpen className="h-4 w-4" /> 참고 가사 (스타일 학습용)
+                    <div className="space-y-4 pt-6 border-t border-white/5">
+                      <Label className="text-xs font-bold text-muted-foreground flex items-center gap-2">
+                        <BookOpen className="h-3.5 w-3.5" /> 참고 가사 (스타일 학습)
                       </Label>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Input 
                           placeholder="참고 곡 제목"
-                          className="h-14 bg-black/30 border-white/10 rounded-2xl font-bold px-6"
+                          className="h-12 bg-black/30 border-white/10 rounded-xl"
                           value={project.data.referenceLyrics?.title || ''}
                           onChange={(e) => onUpdate({ data: { ...project.data, referenceLyrics: { ...project.data.referenceLyrics, title: e.target.value } } })}
                         />
                         <Input 
                           placeholder="아티스트"
-                          className="h-14 bg-black/30 border-white/10 rounded-2xl font-bold px-6"
+                          className="h-12 bg-black/30 border-white/10 rounded-xl"
                           value={project.data.referenceLyrics?.artist || ''}
                           onChange={(e) => onUpdate({ data: { ...project.data, referenceLyrics: { ...project.data.referenceLyrics, artist: e.target.value } } })}
                         />
                       </div>
                       <Textarea 
                         placeholder="참고할 가사 내용을 붙여넣으세요. AI가 이 문체를 학습합니다."
-                        className="min-h-[200px] bg-black/30 border-white/10 rounded-2xl font-mono text-sm p-6 leading-relaxed"
+                        className="min-h-[150px] bg-black/30 border-white/10 rounded-xl font-mono text-xs p-5"
                         value={project.data.referenceLyrics?.content || ''}
                         onChange={(e) => onUpdate({ data: { ...project.data, referenceLyrics: { ...project.data.referenceLyrics, content: e.target.value } } })}
                       />
@@ -336,25 +337,22 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                 </AccordionItem>
               </Accordion>
               
-              <div className="pt-8">
+              <div className="pt-6">
                 <Button 
                   onClick={handleGenerate} 
                   disabled={loading} 
-                  className="w-full h-24 text-2xl font-black bg-white text-black hover:bg-gray-100 rounded-[32px] shadow-[0_30px_60px_rgba(255,255,255,0.1)] gap-6 transition-all transform hover:scale-[1.01] active:scale-[0.98] disabled:opacity-50"
+                  className="w-full h-16 text-lg font-bold bg-white text-black hover:bg-white/90 rounded-2xl shadow-xl gap-3 transition-all"
                 >
-                  {loading ? <Loader2 className="h-10 w-10 animate-spin text-[#a855f7]" /> : <Music2 className="h-10 w-10 text-[#a855f7]" />}
-                  {loading ? "AI가 가사를 창작하는 중..." : "AI로 4가지 가사 생성하기"}
+                  {loading ? <Loader2 className="h-6 w-6 animate-spin text-[#a855f7]" /> : <Music2 className="h-6 w-6 text-[#a855f7]" />}
+                  {loading ? "AI 가사 생성 중..." : "AI로 4가지 가사 생성하기"}
                 </Button>
-                <p className="text-center text-[12px] text-muted-foreground mt-8 font-black uppercase tracking-[0.3em] opacity-40">
-                  OpenAI gpt-4o-mini 모델과 제작 지침서를 기반으로 4개의 시안을 생성합니다
-                </p>
               </div>
             </div>
           )}
 
-          <div className="flex justify-center pt-16 border-t border-white/5">
-            <Button onClick={handleManualNext} className="h-18 px-32 text-lg font-black rounded-full bg-[#6366f1] hover:bg-[#4f46e5] text-white shadow-2xl transition-all gap-4 group">
-              다음 단계로 이동 <ChevronDown className="h-6 w-6 opacity-40 group-hover:translate-y-1 transition-transform" />
+          <div className="flex justify-center pt-10 border-t border-white/10">
+            <Button onClick={handleManualNext} className="h-16 px-24 text-lg font-black rounded-full bg-[#6366f1] hover:bg-[#4f46e5] text-white shadow-2xl transition-all gap-3 group">
+              다음 단계로 이동 <ChevronDown className="h-5 w-5 opacity-40 group-hover:translate-y-1 transition-transform" />
             </Button>
           </div>
         </CardContent>
