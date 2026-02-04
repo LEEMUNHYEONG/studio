@@ -35,7 +35,12 @@ export type ConvertLyricsToSunoPromptOutput = z.infer<
 export async function convertLyricsToSunoPrompt(
   input: ConvertLyricsToSunoPromptInput
 ): Promise<ConvertLyricsToSunoPromptOutput> {
-  return convertLyricsToSunoPromptFlow(input);
+  try {
+    return await convertLyricsToSunoPromptFlow(input);
+  } catch (error: any) {
+    console.error("AI Flow Error (convertLyricsToSunoPrompt):", error);
+    throw new Error(error.message || "AI 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.");
+  }
 }
 
 const prompt = ai.definePrompt({

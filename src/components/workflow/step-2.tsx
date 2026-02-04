@@ -12,7 +12,8 @@ import {
   Music, 
   Sparkles,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Loader2
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
@@ -30,21 +31,19 @@ interface Step2Props {
 
 export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   const [loading, setLoading] = useState(false);
-  const [synced, setSynced] = useState(false);
   const { toast } = useToast();
 
-  // 1단계 가사가 2단계 수노용 가사 필드에 비어있을 경우 자동으로 복사 (마운트 시 1회)
+  // 1단계 가사가 2단계 수노용 가사 필드에 비어있을 경우 자동으로 복사
   useEffect(() => {
-    if (!synced && !project.data.sunoLyrics && project.data.originalLyrics) {
+    if (!project.data.sunoLyrics && project.data.originalLyrics) {
       onUpdate({
         data: {
           ...project.data,
           sunoLyrics: project.data.originalLyrics
         }
       });
-      setSynced(true);
     }
-  }, [project.data.sunoLyrics, project.data.originalLyrics, synced, onUpdate, project.data]);
+  }, [project.data.originalLyrics, project.data.sunoLyrics, onUpdate, project.data]);
 
   const handleToggleTag = (field: keyof Project['data'], item: string) => {
     const current = (project.data[field] as string[]) || [];
@@ -55,7 +54,9 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   };
 
   const handleGenerateAI = async () => {
-    if (!project.data.originalLyrics) {
+    const lyricsToUse = project.data.originalLyrics || project.data.sunoLyrics;
+    
+    if (!lyricsToUse) {
       toast({ variant: "destructive", title: "원본 가사 없음", description: "1단계에서 가사를 먼저 작성해 주세요." });
       return;
     }
@@ -64,7 +65,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
     try {
       const settings = storage.getSettings();
       const result = await convertLyricsToSunoPrompt({
-        lyrics: project.data.originalLyrics,
+        lyrics: lyricsToUse,
         genre: (project.data.step1Tags?.genre || []).join(", "),
         mood: (project.data.step1Tags?.mood || []).join(", "),
         tempo: project.data.tempo || "82 BPM",
@@ -84,8 +85,13 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
         }
       });
       toast({ title: "AI 프롬프트 생성 완료", description: "지침서 규칙이 가사에 반영되었습니다." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "생성 실패", description: "AI 서비스 연결을 확인해 주세요." });
+    } catch (error: any) {
+      console.error("Step 2 AI Generation Error:", error);
+      toast({ 
+        variant: "destructive", 
+        title: "AI 연결 실패", 
+        description: error.message || "서버 응답이 없습니다. 관리자에서 API 키를 확인해 주세요." 
+      });
     } finally {
       setLoading(false);
     }
@@ -156,7 +162,8 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                 </ScrollArea>
               </div>
               <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-primary font-bold rounded-xl gap-2 shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all">
-                <Sparkles className="h-5 w-5" /> AI로 프롬프트 생성 (지침서 반영)
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+                AI로 프롬프트 생성 (지침서 반영)
               </Button>
             </CardContent>
           </Card>
