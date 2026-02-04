@@ -10,7 +10,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { 
-  X, 
   HelpCircle, 
   PenTool, 
   Music, 
@@ -71,7 +70,7 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl p-0 overflow-hidden border-none bg-[#0f172a] text-white rounded-2xl">
-        <DialogHeader className="p-6 bg-[#1e293b] flex flex-row items-center justify-between">
+        <DialogHeader className="p-6 bg-[#1e293b] space-y-0">
           <div className="flex flex-col gap-1">
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
               <HelpCircle className="h-5 w-5 text-blue-400" /> 뮤직모리 사용 가이드
@@ -80,9 +79,6 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
               AI 기반 음악 제작 워크플로우를 효율적으로 활용하는 방법
             </DialogDescription>
           </div>
-          <button onClick={() => onOpenChange(false)} className="text-muted-foreground hover:text-white transition-colors">
-            <X className="h-5 w-5" />
-          </button>
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh] p-8">

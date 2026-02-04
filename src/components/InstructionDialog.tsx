@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { X, Save, RotateCcw } from 'lucide-react';
+import { Save, RotateCcw } from 'lucide-react';
 import { storage, DEFAULT_INSTRUCTION } from '@/lib/storage';
 import { useToast } from '@/hooks/use-toast';
 
@@ -47,7 +47,7 @@ export function InstructionDialog({ open, onOpenChange }: InstructionDialogProps
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl p-0 overflow-hidden border-none bg-[#0f172a] text-white rounded-2xl">
-        <DialogHeader className="p-6 bg-[#1e293b] flex flex-row items-center justify-between">
+        <DialogHeader className="p-6 bg-[#1e293b] space-y-0">
           <div className="flex flex-col gap-1">
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
               📋 뮤직모리 제작 지침서
@@ -56,9 +56,6 @@ export function InstructionDialog({ open, onOpenChange }: InstructionDialogProps
               AI가 가사, 프롬프트, 마케팅 자료 생성 시 참조할 제작 지침을 편집합니다.
             </DialogDescription>
           </div>
-          <button onClick={() => onOpenChange(false)} className="text-muted-foreground hover:text-white transition-colors">
-            <X className="h-5 w-5" />
-          </button>
         </DialogHeader>
 
         <div className="p-8 space-y-6">

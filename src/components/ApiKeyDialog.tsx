@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { X, CheckCircle2, Loader2, AlertCircle, Check } from 'lucide-react';
+import { CheckCircle2, Loader2, AlertCircle, Check, X } from 'lucide-react';
 import { storage } from '@/lib/storage';
 import { useToast } from '@/hooks/use-toast';
 import { testGeminiKey, testOpenAIKey } from '@/ai/flows/test-api-key';
@@ -123,18 +123,15 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl">
-          <DialogHeader className="p-6 bg-[#1e293b] text-white flex flex-row items-center justify-between space-y-0">
+          <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-            <button onClick={() => onOpenChange(false)} className="text-gray-400 hover:text-white transition-colors">
-              <X className="h-6 w-6" />
-            </button>
             <DialogDescription className="sr-only">
               AI 기능을 사용하기 위한 Gemini 및 OpenAI API 키를 관리합니다.
             </DialogDescription>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
-            <div className="p-6 bg-[#f5f3ff] rounded-[24px] border border-[#ddd6fe] space-y-4">
+            <div className="p-6 bg-[#f5f3ff] rounded-[24px] border border-[#e9e2ff] space-y-4">
               <h4 className="text-[16px] font-bold text-[#a78bfa]">API 키 안내</h4>
               <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
                 <li className="flex items-start gap-2">
