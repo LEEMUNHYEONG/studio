@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 가사와 MV 설정을 바탕으로 씬별 미드저니 프롬프트와 핵심 프롬프트 3종을 생성합니다.
- * 서버 타임아웃 방지를 위한 최적화 및 JSON 파싱 안정성 강화 버전.
+ * 서버 타임아웃 방지를 위해 응답 품질은 유지하면서 프롬프트 로직을 최적화한 버전입니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -44,8 +44,8 @@ const prompt = ai.definePrompt({
     interval: z.number()
   })},
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `You are a professional MV director and Midjourney prompt engineer.
-Analyze the lyrics and settings to generate high-quality image prompts.
+  prompt: `You are a professional MV director and Midjourney expert. 
+Generate detailed image prompts based on the lyrics and settings.
 
 【MUSIC INFO】
 Lyrics: {{{cleanLyrics}}}
@@ -55,16 +55,16 @@ Style: {{{stylePrompt}}}
 Era: {{{settings.era}}}, Country: {{{settings.country}}}, Lighting: {{{settings.lighting}}}, Camera: {{{settings.cameraWork}}}, Mood: {{{settings.mood}}}
 Locations: {{#each settings.locations}}{{{this}}}, {{/each}}
 Characters: {{#each settings.characters}}Person(gender:{{gender}}, age:{{age}}, style:{{style}}), {{/each}}
-Others: {{{settings.customSettings}}}
 
-【REQUEST】
-1. Generate EXACTLY {{{sceneCount}}} scenes in chronological order ({{{interval}}}s intervals).
-2. Each 'promptEn' must be a detailed Midjourney prompt (60+ words) including quality keywords: photorealistic, 8k, cinematic lighting, highly detailed.
-3. Also generate 3 CORE prompts:
-   - thumbnailPrompt: Striking image representing the whole song.
-   - backgroundPrompt: Artistic location-only image (no people).
-   - characterPrompt: Best portrait showing the character's look.
-4. Output MUST be pure JSON matching the schema. NO extra text.`,
+【REQUIRED OUTPUT】
+1. Exactly {{{sceneCount}}} chronological scenes.
+2. Each 'promptEn' must be 60+ words, Midjourney ready: "photorealistic, 8k, cinematic lighting, hyper-detailed".
+3. Also generate 3 Core Prompts:
+   - thumbnailPrompt: Striking hero image.
+   - backgroundPrompt: Location only (no people).
+   - characterPrompt: Best portrait of the main character.
+
+Output MUST be a pure JSON object following the schema. Do not add conversational text.`,
 });
 
 export async function generateMVScenes(input: any) {
