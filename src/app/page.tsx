@@ -183,7 +183,7 @@ export default function LyricFlowApp() {
                 <Music2 className="h-10 w-10 text-[#a855f7] drop-shadow-[0_0_15px_rgba(168,85,247,0.5)]" />
                 <h1 className="text-4xl font-black tracking-tighter text-white">Music Creator</h1>
               </div>
-              <p className="text-[13px] font-bold text-muted-foreground/80 tracking-wide uppercase opacity-70">
+              <p className="text-[13px] font-bold text-muted-foreground/80 tracking-wide uppercase opacity-70 text-center">
                 AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기
               </p>
             </div>
@@ -294,7 +294,7 @@ export default function LyricFlowApp() {
 
           {/* Footer */}
           <footer className="w-full py-4 px-10 border-t border-white/5 bg-[#020617]/90 backdrop-blur-xl z-20 sticky bottom-0 text-center">
-            <p className="text-[11px] font-bold text-muted-foreground/60 flex items-center justify-center gap-2">
+            <p className="text-[11px] font-bold text-muted-foreground/60 flex items-center justify-center gap-2 flex-wrap">
               <Music2 className="h-3 w-3 text-[#a855f7]" />
               🎵 Music Creator - AI 가사 & 수노 프롬프트 & 마케팅 자료 생성기 | 
               <span className="text-white/40">Powered by Google Gemini AI & ChatGPT ✨ | 뮤직모리 채널</span>

@@ -115,7 +115,7 @@ const prompt = ai.definePrompt({
   인물 {{@index}}: {{gender}}, {{age}}, {{race}}, 스타일: {{style}}
 {{/each}}
 - 조명: {{{settings.lighting}}}
-- 카메라: {{{settings.cameraWork}}}
+- camera: {{{settings.cameraWork}}}
 - 분위기: {{{settings.mood}}}
 - 수기 설정: {{{settings.customSettings}}}
 
@@ -165,6 +165,7 @@ export async function generateMVScenes(input: z.infer<typeof GenerateMVScenesInp
     return { scenes: diverseScenes };
   } catch (error: any) {
     console.error("MV Scene Generation Error:", error);
-    throw new Error(error.message || "MV 씬 생성 중 오류가 발생했습니다.");
+    // 504/500 에러를 방지하기 위해 구체적인 오류 메시지 반환
+    throw new Error(error.message || "MV 씬 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
   }
 }
