@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -179,13 +180,14 @@ export default function LyricFlowApp() {
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex flex-col items-center pt-8 pb-4 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
-            <div className="flex items-center gap-3 text-3xl font-black tracking-tighter">
-              <Music2 className="h-8 w-8 text-[#a855f7]" />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music</span>
+          <header className="flex flex-col items-center pt-10 pb-6 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
+            <div className="flex items-center gap-3 text-4xl font-black tracking-tighter">
+              <Music2 className="h-10 w-10 text-[#a855f7]" />
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
             </div>
+            <p className="mt-3 text-[13px] font-bold text-muted-foreground/60 tracking-tight uppercase">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
-            <div className="w-full flex justify-between items-center mt-6">
+            <div className="w-full flex justify-between items-center mt-8">
               <div className="flex items-center gap-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
