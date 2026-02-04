@@ -185,26 +185,26 @@ export default function LyricFlowApp() {
               <div className="flex items-center gap-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-9 px-4 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-black text-white min-w-[130px] rounded-xl hover:bg-white/5">
-                      {aiModel === 'ChatGPT' ? '🤖 ChatGPT (Lyrics)' : '🔮 Gemini (Analysis)'} <ChevronDown className="h-3 w-3 opacity-50" />
+                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-black text-white min-w-[160px] rounded-xl hover:bg-white/5 shadow-lg">
+                      {aiModel === 'ChatGPT' ? '🤖 ChatGPT (Writer)' : '🔮 Gemini (Analysis)'} <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white p-1 rounded-xl shadow-2xl">
-                    <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer py-2 text-xs font-bold">
+                  <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white p-1 rounded-xl shadow-2xl w-48">
+                    <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer py-3 text-xs font-bold rounded-lg focus:bg-white/5">
                       <div className="w-4">{aiModel === 'Gemini' && <Check className="h-4 w-4 text-purple-400" />}</div> 🔮 Gemini (Analyst)
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer py-2 text-xs font-bold">
+                    <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer py-3 text-xs font-bold rounded-lg focus:bg-white/5">
                       <div className="w-4">{aiModel === 'ChatGPT' && <Check className="h-4 w-4 text-purple-400" />}</div> 🤖 ChatGPT (Writer)
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <div className="text-[10px] font-black px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter">AI Workflow Active</div>
+                <div className="text-[10px] font-black px-4 py-2 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter shadow-sm">AI Workflow Active</div>
               </div>
 
               <div className="flex items-center gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-bold transition-all">
+                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-bold transition-all shadow-sm">
                       <Settings className="h-4 w-4" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
