@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
 });
 
 export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInput): Promise<GenerateLyricsFromThemeOutput> {
-  if (!input.apiKey || input.apiKey.trim() === '') {
+  if (!input.apiKey || input.apiKey.trim() === '' || input.apiKey === 'none') {
     throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
   }
 

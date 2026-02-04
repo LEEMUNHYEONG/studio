@@ -91,7 +91,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   };
 
   const isValidGemini = geminiKey.startsWith('AIzaSy') && geminiKey.length > 30;
-  const isValidOpenAI = openaiKey.startsWith('sk-') && openaiKey.length > 40;
+  const isValidOpenAI = (openaiKey.startsWith('sk-') || openaiKey.startsWith('sk-proj-')) && openaiKey.length > 40;
 
   return (
     <>
