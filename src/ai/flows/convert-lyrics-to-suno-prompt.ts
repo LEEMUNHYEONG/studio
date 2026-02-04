@@ -52,7 +52,7 @@ const prompt = ai.definePrompt({
 });
 
 export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyricsToSunoPromptInputSchema>) {
-  if (!input.apiKey || input.apiKey.trim() === '') {
+  if (!input.apiKey || input.apiKey.trim() === '' || input.apiKey === 'none') {
     throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
   }
 
@@ -60,7 +60,6 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
     const isChatGPT = input.model === 'ChatGPT';
     const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
     
-    // ai.model() 함수 오류를 방지하기 위해 모델 ID와 config를 직접 전달합니다.
     const {output} = await prompt(input, {
       model: modelId,
       config: { apiKey: input.apiKey }
