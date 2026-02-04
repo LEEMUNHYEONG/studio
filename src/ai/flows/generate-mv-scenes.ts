@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 AI 플로우입니다.
- * 타임아웃을 방지하기 위해 생성 로직과 프롬프트를 대폭 최적화했습니다.
+ * 타임아웃을 방지하고 요청한 씬 개수를 정확히 생성하도록 최적화되었습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -43,10 +43,10 @@ const prompt = ai.definePrompt({
     sceneCount: z.number()
   })},
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `당신은 전문 MV 감독이자 미드저니 전문가입니다. 가사를 분석하여 뮤직비디오용 이미지 생성 프롬프트를 생성하세요. 
+  prompt: `당신은 전문 뮤직비디오 감독이자 미드저니 프롬프트 엔지니어입니다. 제공된 가사와 설정을 분석하여 완벽한 시각적 타임라인을 설계하세요.
 
-중요: 출력은 반드시 순수 JSON 객체여야 하며, 타임아웃 방지를 위해 핵심 데이터 위주로 신속하게 응답하세요.
-'promptEn' 필드는 절대 공백이어서는 안 되며, 미드저니 최적화 상세 영문 프롬프트(60단어 내외)를 작성하세요.
+중요: 당신은 반드시 가사의 흐름에 따라 정확히 {{{sceneCount}}}개의 장면(scenes)을 순서대로 생성해야 합니다. 
+생략하거나 중간에 멈추지 마세요. 각 씬의 'promptEn'은 미드저니 최적화 상세 영문 프롬프트(60단어 이상)여야 합니다.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -58,22 +58,23 @@ const prompt = ai.definePrompt({
 등장인물: {{#if settings.characters}}{{#each settings.characters}}성별:{{gender}}, 연령:{{age}}, 스타일:{{style}}; {{/each}}{{/if}}
 
 【생성 요구사항】
-1. 가사의 흐름에 따라 정확히 {{{sceneCount}}}개의 장면(scenes)을 순서대로 생성하세요.
-2. 각 씬마다 'promptEn'은 미드저니 최적화 상세 영문 프롬프트(60단어 이상)를, 'promptKo'는 그에 대한 상세 한글 해석을 작성하세요.
-3. 영문 프롬프트에는 반드시 다음 고품질 키워드를 포함하세요: "photorealistic, 8k, cinematic lighting, hyper-detailed, unreal engine 5, masterwork".
-4. 마지막으로 다음 3대 핵심 프롬프트를 별도로 생성하세요:
-   - thumbnailPrompt: 곡의 영혼을 담은 썸네일용.
-   - backgroundPrompt: 인물 없이 장소의 분위기만 극대화한 배경용.
-   - characterPrompt: 인물의 감정과 특징에 집중한 인물 상세용.`,
+1. 'scenes' 배열에 정확히 {{{sceneCount}}}개의 객체를 포함하세요. (매우 중요)
+2. 각 씬의 'promptEn'에는 "photorealistic, 8k, cinematic lighting, unreal engine 5, masterwork"와 같은 고화질 키워드를 포함하세요.
+3. 씬 타임라인 외에 다음 3대 핵심 프롬프트를 별도로 생성하세요:
+   - thumbnailPrompt: 곡의 전체 감성을 상징하는 강렬한 썸네일용.
+   - backgroundPrompt: 인물 없이 장소의 공간감과 분위기에만 집중한 배경용.
+   - characterPrompt: 등장인물의 외모, 표정, 의상 등 디테일에 집중한 인물용.
+
+결과는 반드시 유효한 JSON 형식이어야 합니다.`,
 });
 
 export async function generateMVScenes(input: any) {
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   
   const cleanLyrics = extractLyricsOnly(input.lyrics);
-  const min = parseInt(input.settings.durationMin || '0', 10);
-  const sec = parseInt(input.settings.durationSec || '0', 10);
-  const interval = parseInt(input.settings.interval || '8', 10);
+  const min = parseInt(String(input.settings.durationMin || '0'), 10);
+  const sec = parseInt(String(input.settings.durationSec || '0'), 10);
+  const interval = parseInt(String(input.settings.interval || '8'), 10);
   const totalSeconds = (min * 60) + sec;
   const baseSceneCount = Math.ceil(totalSeconds / interval);
 
@@ -104,6 +105,6 @@ export async function generateMVScenes(input: any) {
     return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
-    throw new Error(error.message || "서버 응답 오류가 발생했습니다. (타임아웃 가능성)");
+    throw new Error(error.message || "서버 응답 오류가 발생했습니다. (데이터량이 많아 타임아웃되었을 수 있습니다.)");
   }
 }
