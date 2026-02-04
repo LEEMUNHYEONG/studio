@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -65,14 +64,16 @@ const generateMarketingMaterialFlow = ai.defineFlow(
     outputSchema: GenerateMarketingMaterialOutputSchema,
   },
   async input => {
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
 
-    const {output} = await prompt(input, {
-      model: modelId,
-      config: {
-        apiKey: input.apiKey,
-      }
-    });
-    return output!;
+    try {
+      const {output} = await prompt(input, {
+        model: ai.model(modelId, { apiKey: input.apiKey })
+      });
+      return output!;
+    } catch (error: any) {
+      console.error("Marketing Material Error:", error);
+      throw new Error(error.message || "마케팅 자료 생성 중 오류가 발생했습니다.");
+    }
   }
 );

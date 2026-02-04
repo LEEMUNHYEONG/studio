@@ -5,7 +5,8 @@ import {openAI} from 'genkitx-openai';
 export const ai = genkit({
   plugins: [
     googleAI(),
-    // 초기화 시에는 최소한의 설정만 유지하며, 실제 호출 시 Flow에서 전달된 apiKey를 사용합니다.
-    openAI()
+    // 초기화 시 환경 변수 누락으로 인한 서버 중단을 방지하기 위해 기본 설정을 제공합니다.
+    // 실제 키는 호출 시 동적으로 주입됩니다.
+    openAI({ apiKey: process.env.OPENAI_API_KEY || 'unused-key' })
   ],
 });

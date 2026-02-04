@@ -45,12 +45,17 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   };
 
   const handleGenerate = async () => {
+    const keys = storage.getApiKeys();
+    const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+    
+    if (!apiKey) {
+      toast({ variant: "destructive", title: "API 키 누락", description: "관리자 메뉴에서 API 키를 먼저 설정해 주세요." });
+      return;
+    }
+
     setLoading(true);
     try {
       const settings = storage.getSettings();
-      const keys = storage.getApiKeys();
-      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
-      
       const tags = project.data.step1Tags || {};
       const themeString = [
         ...(tags.era || []),
@@ -89,7 +94,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
-        sunoLyrics: lyrics 
+        sunoLyrics: lyrics // 2단계로 즉시 연동
       }
     });
     setShowOptions(false);

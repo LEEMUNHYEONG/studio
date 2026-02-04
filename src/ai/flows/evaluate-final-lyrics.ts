@@ -22,14 +22,11 @@ const EvaluateFinalLyricsOutputSchema = z.object({
   aiComment: z.string().describe('AI 최종 코멘트 및 격려.'),
 });
 
-export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyricsInputSchema>) {
-  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
-  
-  const prompt = ai.definePrompt({
-    name: 'evaluateFinalPrompt',
-    input: {schema: EvaluateFinalLyricsInputSchema},
-    output: {schema: EvaluateFinalLyricsOutputSchema},
-    prompt: `다음 개선 전과 개선 후의 정보를 바탕으로 최종 평가를 수행하세요.
+const finalEvalPrompt = ai.definePrompt({
+  name: 'evaluateFinalPrompt',
+  input: {schema: EvaluateFinalLyricsInputSchema},
+  output: {schema: EvaluateFinalLyricsOutputSchema},
+  prompt: `다음 개선 전과 개선 후의 정보를 바탕으로 최종 평가를 수행하세요.
 
 === 개선 전 ===
 가사: {{{originalLyrics}}}
@@ -45,15 +42,18 @@ export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyr
 3. aiComment: 개선된 포인트와 향후 제작에 대한 격려 및 조언 (한국어로 따뜻한 톤)
 
 JSON 형식으로 응답하세요.`,
-  });
+});
 
+export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyricsInputSchema>) {
+  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  
   try {
-    const {output} = await prompt(input, {
-      model: modelId,
-      config: { apiKey: input.apiKey }
+    const {output} = await finalEvalPrompt(input, {
+      model: ai.model(modelId, { apiKey: input.apiKey })
     });
     return output!;
   } catch (error: any) {
+    console.error("Final Evaluation Error:", error);
     throw new Error(error.message || "최종 평가 중 오류가 발생했습니다.");
   }
 }

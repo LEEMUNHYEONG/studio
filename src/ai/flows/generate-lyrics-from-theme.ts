@@ -56,10 +56,7 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
     const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
     
     const {output} = await prompt(input, {
-      model: modelId,
-      config: {
-        apiKey: input.apiKey,
-      }
+      model: ai.model(modelId, { apiKey: input.apiKey })
     });
     return output!;
   } catch (error: any) {
