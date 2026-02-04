@@ -71,8 +71,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
+  // 씬 계산 로직: (총 시간 / 간격) + 3 (썸네일, 배경, 인물)
   const totalSeconds = (parseInt(mvSettings.durationMin || "0") * 60) + parseInt(mvSettings.durationSec || "0");
-  const expectedScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
+  const baseScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
+  const totalExpectedScenes = baseScenes + 3;
 
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
     const updated = { ...mvSettings, ...updates };
@@ -156,7 +158,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
           } 
         } 
       });
-      toast({ title: "MV 씬 설계 완료", description: `영상 길이에 맞춘 ${result.scenes.length}개의 상세 프롬프트가 생성되었습니다.` });
+      toast({ title: "MV 씬 설계 완료", description: `영상 길이에 맞춘 ${result.scenes.length}개의 타임라인과 핵심 프롬프트 3종이 생성되었습니다.` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답 오류가 발생했습니다. 잠시 후 다시 시도하세요." });
     } finally {
@@ -267,7 +269,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                 <div className="space-y-5">
                   <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest ml-2 opacity-60">예상 생성 씬 수</Label>
                   <div className="h-16 bg-[#a855f7]/10 rounded-2xl flex items-center justify-center font-black text-[#a855f7] border-2 border-[#a855f7]/20 text-3xl shadow-lg">
-                    {expectedScenes} <span className="text-base ml-2 opacity-60 uppercase">Scenes</span>
+                    {totalExpectedScenes} <span className="text-base ml-2 opacity-60 uppercase">Scenes</span>
                   </div>
                 </div>
               </div>
