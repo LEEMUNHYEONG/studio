@@ -1,8 +1,9 @@
 import type {Metadata} from 'next';
 import './globals.css';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: '리릭플로우 AI | 창의적인 작사 워크플로우',
+  title: 'Music Creator Pro | AI 가사 및 MV 프롬프트 제작',
   description: '가사 생성, Suno 프롬프트 변환 및 마케팅 자료 생성을 위한 AI 기반 6단계 워크플로우.',
 };
 
@@ -19,7 +20,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased bg-background text-foreground">
-        {children}
+        <FirebaseClientProvider>
+          {children}
+        </FirebaseClientProvider>
       </body>
     </html>
   );

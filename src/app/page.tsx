@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Sidebar } from "@/components/Sidebar";
-import { storage } from '@/lib/storage';
 import { Project } from '@/lib/types';
 import { Step1 } from '@/components/workflow/step-1';
 import { Step2 } from '@/components/workflow/step-2';
@@ -39,7 +38,8 @@ import {
   Edit3,
   Zap,
   LayoutGrid,
-  Heart
+  Heart,
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,17 +49,23 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-
-const generateId = () => {
-  if (typeof window !== 'undefined' && window.crypto?.randomUUID) {
-    return `proj_${Date.now()}_${window.crypto.randomUUID().slice(0, 8)}`;
-  }
-  return `proj_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-};
+import { 
+  useUser, 
+  useFirestore, 
+  useCollection, 
+  useMemoFirebase, 
+  updateDocumentNonBlocking,
+  setDocumentNonBlocking,
+  initiateAnonymousSignIn
+} from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function LyricFlowApp() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
+  const { toast } = useToast();
+  
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
   const [instructionDialogOpen, setInstructionDialogOpen] = useState(false);
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
@@ -68,23 +74,37 @@ export default function LyricFlowApp() {
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const [mounted, setMounted] = useState(false);
-  const { toast } = useToast();
+
+  // Firestore Collections
+  const projectsQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'users', user.uid, 'projects');
+  }, [db, user]);
+
+  const { data: projects, isLoading: isProjectsLoading } = useCollection<Project>(projectsQuery);
 
   useEffect(() => {
     setMounted(true);
-    const loadedProjects = storage.getProjects();
-    setProjects(loadedProjects);
-    if (loadedProjects.length > 0) {
-      setActiveProject(loadedProjects[0]);
-    } else {
-      handleNewProject();
+    if (!isUserLoading && !user) {
+      const auth = require('firebase/auth').getAuth();
+      initiateAnonymousSignIn(auth);
     }
-  }, []);
+  }, [user, isUserLoading]);
+
+  useEffect(() => {
+    if (projects && projects.length > 0 && !activeProjectId) {
+      setActiveProjectId(projects[0].id);
+    }
+  }, [projects, activeProjectId]);
+
+  const activeProject = projects?.find(p => p.id === activeProjectId) || null;
 
   const handleNewProject = useCallback(() => {
-    const newProject: Project = {
-      id: generateId(),
-      title: "",
+    if (!db || !user) return;
+    const id = `proj_${Date.now()}`;
+    const newProject: any = {
+      id,
+      title: "제목 없는 프로젝트",
       createdAt: Date.now(),
       updatedAt: Date.now(),
       lastStep: 1,
@@ -104,30 +124,22 @@ export default function LyricFlowApp() {
         }
       }
     };
-    storage.saveProject(newProject);
-    setProjects(storage.getProjects());
-    setActiveProject(newProject);
-  }, []);
+    const docRef = doc(db, 'users', user.uid, 'projects', id);
+    setDocumentNonBlocking(docRef, newProject, { merge: true });
+    setActiveProjectId(id);
+  }, [db, user]);
 
   const updateProject = useCallback((updates: Partial<Project>) => {
-    setActiveProject(prev => {
-      if (!prev) return null;
-      const updated = { 
-        ...prev, 
-        ...updates,
-        data: { ...prev.data, ...(updates.data || {}) },
-        updatedAt: Date.now()
-      };
-      storage.saveProject(updated);
-      setProjects(storage.getProjects());
-      return updated;
-    });
-  }, []);
-
-  const handleSelectProject = (id: string) => {
-    const project = projects.find(p => p.id === id);
-    if (project) setActiveProject(project);
-  };
+    if (!db || !user || !activeProjectId || !activeProject) return;
+    const docRef = doc(db, 'users', user.uid, 'projects', activeProjectId);
+    const updatedData = {
+      ...activeProject,
+      ...updates,
+      data: { ...activeProject.data, ...(updates.data || {}) },
+      updatedAt: Date.now()
+    };
+    updateDocumentNonBlocking(docRef, updatedData);
+  }, [db, user, activeProjectId, activeProject]);
 
   const steps = [
     { id: 1, label: "가사 작성", icon: PenTool },
@@ -144,7 +156,7 @@ export default function LyricFlowApp() {
     const props = { 
       project: activeProject, 
       onUpdate: updateProject,
-      onNext: () => updateProject({ currentStep: step + 1, lastStep: Math.max(activeProject.lastStep, step + 1) }),
+      onNext: () => updateProject({ currentStep: step + 1, lastStep: Math.max(activeProject.lastStep || 1, step + 1) }),
       onPrev: () => updateProject({ currentStep: step - 1 }),
       aiModel,
     };
@@ -160,22 +172,34 @@ export default function LyricFlowApp() {
     }
   };
 
-  if (!mounted) return null;
+  if (!mounted || isUserLoading) {
+    return (
+      <div className="h-screen w-full bg-[#020617] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 text-[#a855f7] animate-spin" />
+          <p className="text-muted-foreground font-black animate-pulse uppercase tracking-widest text-xs">Cloud Connecting...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex min-h-screen w-full bg-[#020617] overflow-hidden text-[#f8fafc]">
         <Sidebar 
-          projects={projects} 
-          activeProjectId={activeProject?.id || null}
-          onSelectProject={handleSelectProject}
+          projects={projects || []} 
+          activeProjectId={activeProjectId}
+          onSelectProject={setActiveProjectId}
           onNewProject={handleNewProject}
-          onDeleteProject={(id) => { storage.deleteProject(id); setProjects(storage.getProjects()); }}
+          onDeleteProject={(id) => {
+            if (!db || !user) return;
+            const docRef = doc(db, 'users', user.uid, 'projects', id);
+            require('firebase/firestore').deleteDoc(docRef);
+          }}
           onSaveProject={() => { updateProject({}); toast({ title: "저장되었습니다." }); }}
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          {/* Header */}
           <header className="flex flex-col items-center pt-8 pb-6 px-10 border-b border-white/5 bg-[#020617]/90 backdrop-blur-xl z-20 sticky top-0">
             <div className="flex flex-col items-center gap-1 group">
               <div className="flex items-center gap-3">
@@ -214,7 +238,7 @@ export default function LyricFlowApp() {
                 </DropdownMenu>
                 <div className="flex items-center gap-2 text-[10px] font-black px-4 py-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-widest">
                   <LayoutGrid className="h-3.5 w-3.5" />
-                  AI Workflow Active
+                  Cloud Storage Active
                 </div>
               </div>
 
@@ -260,7 +284,6 @@ export default function LyricFlowApp() {
             </div>
           </header>
 
-          {/* Workflow Tabs */}
           <div className="px-10 mt-8">
             <div className="flex items-center gap-3 bg-white/5 p-1.5 max-w-fit mx-auto rounded-[2rem] border border-white/5 overflow-x-auto scrollbar-hide shadow-xl">
               {steps.map((step) => {
@@ -284,14 +307,17 @@ export default function LyricFlowApp() {
             </div>
           </div>
 
-          {/* Main Content */}
           <main className="flex-1 overflow-y-auto p-10 w-full scrollbar-hide pb-24">
             <div className="max-w-7xl mx-auto">
-              {activeProject && renderStep()}
+              {!isProjectsLoading ? renderStep() : (
+                <div className="flex flex-col items-center justify-center pt-24 gap-4">
+                  <Loader2 className="h-10 w-10 text-[#a855f7] animate-spin" />
+                  <p className="text-sm font-bold text-muted-foreground">프로젝트를 불러오는 중...</p>
+                </div>
+              )}
             </div>
           </main>
 
-          {/* Footer */}
           <footer className="w-full py-4 px-10 border-t border-white/5 bg-[#020617]/90 backdrop-blur-xl z-20 sticky bottom-0 text-center">
             <p className="text-[11px] font-bold text-muted-foreground/60 flex items-center justify-center gap-2 flex-wrap">
               <Music2 className="h-3 w-3 text-[#a855f7]" />

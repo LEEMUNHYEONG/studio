@@ -24,6 +24,8 @@ import { CheckCircle2, Loader2, AlertCircle, Check, X, ShieldCheck, RefreshCw } 
 import { storage } from '@/lib/storage';
 import { useToast } from '@/hooks/use-toast';
 import { testGeminiKey, testOpenAIKey } from '@/ai/flows/test-api-key';
+import { useUser, useFirestore, useDoc, setDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 interface ApiKeyDialogProps {
   open: boolean;
@@ -31,6 +33,11 @@ interface ApiKeyDialogProps {
 }
 
 export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
+  const { user } = useUser();
+  const db = useFirestore();
+  const settingsRef = user ? doc(db, 'users', user.uid, 'settings', 'apiKeys') : null;
+  const { data: cloudKeys } = useDoc(settingsRef);
+
   const [geminiKey, setGeminiKey] = useState("");
   const [openaiKey, setOpenaiKey] = useState("");
   const [testing, setTesting] = useState(false);
@@ -47,15 +54,29 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
 
   useEffect(() => {
     if (open) {
-      const keys = storage.getApiKeys();
-      setGeminiKey(keys.gemini || "");
-      setOpenaiKey(keys.openai || "");
+      if (cloudKeys) {
+        setGeminiKey(cloudKeys.gemini || "");
+        setOpenaiKey(cloudKeys.openai || "");
+      } else {
+        const local = storage.getApiKeys();
+        setGeminiKey(local.gemini || "");
+        setOpenaiKey(local.openai || "");
+      }
     }
-  }, [open]);
+  }, [open, cloudKeys]);
 
   const handleSave = () => {
+    if (user && db) {
+      const docRef = doc(db, 'users', user.uid, 'settings', 'apiKeys');
+      setDocumentNonBlocking(docRef, { 
+        gemini: geminiKey, 
+        openai: openaiKey, 
+        updatedAt: Date.now(),
+        id: 'apiKeys'
+      }, { merge: true });
+    }
     storage.saveApiKeys({ gemini: geminiKey, openai: openaiKey });
-    toast({ title: "API 키 저장 완료", description: "브라우저 보안 저장소에 저장되었습니다." });
+    toast({ title: "API 키 저장 완료", description: "클라우드 및 로컬 저장소에 동기화되었습니다." });
     onOpenChange(false);
   };
 
@@ -103,7 +124,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </div>
             <DialogTitle className="text-3xl font-black tracking-tighter">API 키 설정 및 보안</DialogTitle>
             <DialogDescription className="text-sm font-bold opacity-60">
-              AI 모델 연동을 위해 발급받은 API 키를 안전하게 관리합니다.
+              AI 모델 연동을 위해 발급받은 API 키를 클라우드에 안전하게 관리합니다.
             </DialogDescription>
           </DialogHeader>
 
@@ -115,7 +136,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               <ul className="space-y-2.5 text-[13px] text-gray-500 font-bold leading-relaxed">
                 <li className="flex gap-2"><span>•</span> <span><strong>Gemini API 키</strong>: Google AI Studio 발급</span></li>
                 <li className="flex gap-2"><span>•</span> <span><strong>OpenAI API 키</strong>: OpenAI Platform 발급</span></li>
-                <li className="flex gap-2"><span>•</span> <span>입력된 키는 브라우저 보안 저장소(LocalStorage)에만 저장됩니다.</span></li>
+                <li className="flex gap-2"><span>•</span> <span>입력된 키는 클라우드 계정에 귀속되어 어디서나 개발 가능합니다.</span></li>
               </ul>
             </div>
 
