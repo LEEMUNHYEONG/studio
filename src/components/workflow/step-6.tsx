@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -26,7 +27,10 @@ import {
   CheckCircle2,
   Info,
   ChevronRight,
-  MonitorPlay
+  MonitorPlay,
+  Image as ImageIcon,
+  User,
+  Palmtree
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
@@ -136,8 +140,23 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
         apiKey,
         model: aiModel,
       });
-      onUpdate({ data: { ...project.data, marketing: { ...(project.data.marketing || {}), mvScenes: result.scenes } } });
-      toast({ title: "MV 씬 설계 완료", description: "영상 길이에 맞춘 상세 프롬프트가 생성되었습니다." });
+      
+      onUpdate({ 
+        data: { 
+          ...project.data, 
+          marketing: { 
+            ...(project.data.marketing || {}), 
+            mvScenes: result.scenes,
+            thumbnailPromptEn: result.thumbnailPromptEn,
+            thumbnailPromptKo: result.thumbnailPromptKo,
+            backgroundPromptEn: result.backgroundPromptEn,
+            backgroundPromptKo: result.backgroundPromptKo,
+            characterPromptEn: result.characterPromptEn,
+            characterPromptKo: result.characterPromptKo,
+          } 
+        } 
+      });
+      toast({ title: "MV 씬 설계 완료", description: `영상 길이에 맞춘 ${result.scenes.length}개의 상세 프롬프트가 생성되었습니다.` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답 오류가 발생했습니다. 잠시 후 다시 시도하세요." });
     } finally {
@@ -361,6 +380,50 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
             </CardContent>
           </Card>
 
+          {/* 3대 핵심 프롬프트 섹션 */}
+          {project.data.marketing?.thumbnailPromptEn && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10">
+              <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl border-l-8 border-l-amber-500">
+                <CardContent className="p-8 space-y-6">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                    <Label className="font-black flex items-center gap-2 text-amber-400"><ImageIcon className="h-5 w-5" /> 썸네일 프롬프트</Label>
+                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.thumbnailPromptEn || '')} className="h-8 w-8 p-0"><Copy className="h-4 w-4" /></Button>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="bg-black/40 p-4 rounded-xl text-[11px] font-mono text-muted-foreground break-words min-h-[100px]">{project.data.marketing.thumbnailPromptEn}</div>
+                    <div className="p-4 bg-white/5 rounded-xl text-xs font-bold text-amber-100/70">{project.data.marketing.thumbnailPromptKo}</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl border-l-8 border-l-emerald-500">
+                <CardContent className="p-8 space-y-6">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                    <Label className="font-black flex items-center gap-2 text-emerald-400"><Palmtree className="h-5 w-5" /> 배경 상세 프롬프트</Label>
+                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.backgroundPromptEn || '')} className="h-8 w-8 p-0"><Copy className="h-4 w-4" /></Button>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="bg-black/40 p-4 rounded-xl text-[11px] font-mono text-muted-foreground break-words min-h-[100px]">{project.data.marketing.backgroundPromptEn}</div>
+                    <div className="p-4 bg-white/5 rounded-xl text-xs font-bold text-emerald-100/70">{project.data.marketing.backgroundPromptKo}</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl border-l-8 border-l-blue-500">
+                <CardContent className="p-8 space-y-6">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                    <Label className="font-black flex items-center gap-2 text-blue-400"><User className="h-5 w-5" /> 인물 상세 프롬프트</Label>
+                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.characterPromptEn || '')} className="h-8 w-8 p-0"><Copy className="h-4 w-4" /></Button>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="bg-black/40 p-4 rounded-xl text-[11px] font-mono text-muted-foreground break-words min-h-[100px]">{project.data.marketing.characterPromptEn}</div>
+                    <div className="p-4 bg-white/5 rounded-xl text-xs font-bold text-blue-100/70">{project.data.marketing.characterPromptKo}</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
           <div className="space-y-10 pt-10">
             {(project.data.marketing?.mvScenes || []).map((scene, i) => (
               <Card key={i} className="bg-[#0f172a] border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl group hover:border-[#a855f7]/40 transition-all border-l-[12px] border-l-[#a855f7]/20">
@@ -382,19 +445,19 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                         <div className="space-y-4">
                           <div className="flex justify-between items-center">
                             <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider opacity-40">Midjourney Prompt (EN)</Label>
-                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.prompt)} className="h-8 w-8 p-0 bg-white/5 hover:bg-white/10 rounded-lg"><Copy className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn || '')} className="h-8 w-8 p-0 bg-white/5 hover:bg-white/10 rounded-lg"><Copy className="h-4 w-4" /></Button>
                           </div>
-                          <div className="bg-black/40 p-6 rounded-[1.5rem] text-xs font-mono leading-relaxed text-muted-foreground min-h-[120px] shadow-inner break-words">
-                            {scene.prompt}
+                          <div className="bg-black/40 p-6 rounded-[1.5rem] text-[11px] font-mono leading-relaxed text-muted-foreground min-h-[120px] shadow-inner break-words">
+                            {scene.promptEn || "프롬프트 생성 오류 - 다시 시도해 주세요."}
                           </div>
                         </div>
                         <div className="space-y-4">
                           <div className="flex justify-between items-center">
                             <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider opacity-40">프롬프트 상세 해석 (KO)</Label>
-                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo)} className="h-8 w-8 p-0 bg-white/5 hover:bg-white/10 rounded-lg"><Copy className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo || '')} className="h-8 w-8 p-0 bg-white/5 hover:bg-white/10 rounded-lg"><Copy className="h-4 w-4" /></Button>
                           </div>
                           <div className="bg-black/40 p-6 rounded-[1.5rem] text-sm font-bold leading-relaxed text-purple-200/70 min-h-[120px] shadow-inner">
-                            {scene.promptKo}
+                            {scene.promptKo || "해석 생성 오류"}
                           </div>
                         </div>
                       </div>
@@ -406,7 +469,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
           </div>
         </TabsContent>
 
-        {/* Other Tabs: Placeholder contents for better visual balance */}
+        {/* Other Tabs */}
         <TabsContent value="tiktok" className="space-y-6">
           <Card className="bg-[#0f172a] border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl">
             <CardContent className="p-12 space-y-6">

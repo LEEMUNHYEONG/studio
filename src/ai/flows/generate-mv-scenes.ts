@@ -1,8 +1,8 @@
+
 'use server';
 
 /**
- * @fileOverview 가사와 MV 설정을 바탕으로 씬별 미드저니 프롬프트를 생성하는 AI 플로우.
- * 효율적인 프롬프트 구성을 통해 생성 속도를 높이고 타임아웃을 방지합니다.
+ * @fileOverview 가사와 MV 설정을 바탕으로 씬별 미드저니 프롬프트와 핵심 프롬프트 3종을 생성합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -10,15 +10,11 @@ import {z} from 'genkit';
 
 const MVSceneSchema = z.object({
   time: z.string().describe('씬이 시작되는 시간 (00:00)'),
-  lyrics: z.string().optional().describe('해당 구간의 가사'),
-  emotion: z.string().optional().describe('해당 구간의 감정'),
-  location: z.string().describe('장소 설명 (English)'),
-  characterAction: z.string().describe('인물 동작 (English)'),
-  mood: z.string().optional().describe('분위기'),
-  lighting: z.string().optional().describe('조명'),
-  cameraWork: z.string().optional().describe('카메라 워크'),
-  promptKo: z.string().describe('미드저니용 한글 상세 프롬프트 (약 40~50단어)'),
-  promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (약 40~50단어)'),
+  scene: z.string().describe('장면 요약 및 시놉시스 (한글)'),
+  promptKo: z.string().describe('미드저니용 한글 상세 프롬프트 (약 60단어 이상)'),
+  promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (약 60단어 이상)'),
+  location: z.string().optional(),
+  characterAction: z.string().optional(),
 });
 
 const GenerateMVScenesInputSchema = z.object({
@@ -49,6 +45,12 @@ const GenerateMVScenesInputSchema = z.object({
 
 const GenerateMVScenesOutputSchema = z.object({
   scenes: z.array(MVSceneSchema),
+  thumbnailPromptEn: z.string().describe('전체 컨셉을 담은 썸네일용 영문 프롬프트'),
+  thumbnailPromptKo: z.string().describe('썸네일용 한글 프롬프트'),
+  backgroundPromptEn: z.string().describe('장소의 분위기를 극대화한 배경 전용 영문 프롬프트'),
+  backgroundPromptKo: z.string().describe('배경 전용 한글 프롬프트'),
+  characterPromptEn: z.string().describe('등장인물의 특징을 살린 인물 전용 영문 프롬프트'),
+  characterPromptKo: z.string().describe('인물 전용 한글 프롬프트'),
 });
 
 function extractLyricsOnly(lyrics: string) {
@@ -58,29 +60,6 @@ function extractLyricsOnly(lyrics: string) {
     .filter(line => !line.trim().startsWith('[') || !line.trim().endsWith(']'))
     .join('\n')
     .trim();
-}
-
-function ensureSceneDiversity(scenes: any[]) {
-  const usedLocations = new Set();
-  const locationAlternatives: Record<string, string[]> = {
-    '도시 거리': ['도시 야경', '도시 공원', '도시 카페'],
-    '도시 야경': ['도시 거리', '옥상', '야경 전망대'],
-    '해변': ['강변', '호수', '바다 전망대'],
-    '숲': ['공원', '정원', '나무 아래'],
-  };
-
-  return scenes.map((scene, index) => {
-    const loc = scene.location || '';
-    if (usedLocations.has(loc) && index > 0) {
-      const alternatives = locationAlternatives[loc] || [];
-      const available = alternatives.filter(alt => !usedLocations.has(alt));
-      if (available.length > 0) {
-        scene.location = available[0];
-      }
-    }
-    usedLocations.add(scene.location);
-    return scene;
-  });
 }
 
 const prompt = ai.definePrompt({
@@ -93,23 +72,28 @@ const prompt = ai.definePrompt({
     interval: z.number()
   })},
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `당신은 전문 MV 디렉터입니다. 다음 가사와 설정을 분석하여 Midjourney 이미지 생성을 위한 {{{sceneCount}}}개의 씬을 설계하세요.
+  prompt: `당신은 전문 MV 디렉터이자 미드저니 프롬프트 엔지니어입니다. 다음 가사와 설정을 분석하여 Midjourney 이미지 생성을 위한 고품질 프롬프트를 생성하세요.
 
 【음악 정보】
 가사: {{{cleanLyrics}}}
 스타일: {{{stylePrompt}}}
 
 【MV 설정】
-시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}
+시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}, 분위기: {{{settings.mood}}}
 {{#if settings.locations}}선호장소: {{#each settings.locations}}{{{this}}}, {{/each}}{{/if}}
 {{#if settings.characters}}인물상세: {{#each settings.characters}}인물{{@index}}({{gender}},{{age}},{{race}},{{style}}), {{/each}}{{/if}}
 기타: {{{settings.customSettings}}}
 
-【지침】
-1. 정확히 {{{sceneCount}}}개의 씬을 시간 순서(간격: {{{interval}}}초)대로 생성하세요.
-2. 각 씬은 가사의 감정과 서사를 시각적으로 구체화해야 합니다.
-3. promptKo/promptEn에는 미드저니 품질 키워드(photorealistic, 8k, cinematic lighting 등)를 포함하되, 생성 시간 단축을 위해 핵심 묘사 위주로 작성하세요.
-4. 순수 JSON 배열만 반환하세요.`,
+【생성 요청】
+1. **정확히 {{{sceneCount}}}개의 씬**을 시간 순서(간격: {{{interval}}}초)대로 설계하세요. (절대 생략 금지)
+2. 각 씬의 'promptEn'과 'promptKo'는 미드저니 품질 키워드(photorealistic, 8k, cinematic lighting, highly detailed 등)를 포함하여 **60단어 이상의 매우 구체적인 묘사**를 포함해야 합니다.
+3. 추가로 다음 3가지 핵심 프롬프트를 생성하세요:
+   - **thumbnailPrompt**: 곡의 전체 주제를 상징하는 강렬한 이미지.
+   - **backgroundPrompt**: 인물 없이 장소의 감성만 강조한 이미지.
+   - **characterPrompt**: 설정된 인물의 외모와 분위기를 가장 잘 보여주는 포트레이트.
+
+4. 모든 영문 프롬프트는 미드저니에서 최상의 결과를 낼 수 있도록 예술적이고 기술적인 단어를 사용하세요.
+5. 순수 JSON 형식으로만 응답하세요.`,
 });
 
 export async function generateMVScenes(input: z.infer<typeof GenerateMVScenesInputSchema>) {
@@ -145,8 +129,10 @@ export async function generateMVScenes(input: z.infer<typeof GenerateMVScenesInp
       throw new Error("AI가 씬 데이터를 생성하지 못했습니다.");
     }
 
-    const diverseScenes = ensureSceneDiversity(output.scenes);
-    return { scenes: diverseScenes };
+    // 씬 개수가 부족할 경우 로그 남기기 (디버깅용)
+    console.log(`Requested: ${sceneCount}, Generated: ${output.scenes.length}`);
+
+    return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
     throw new Error(error.message || "서버 응답 오류가 발생했습니다. 설정을 조정하거나 잠시 후 다시 시도해 주세요.");

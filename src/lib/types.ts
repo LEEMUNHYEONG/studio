@@ -69,6 +69,13 @@ export interface Project {
       uploadGuide: string;
       mvScenes?: MVScene[];
       thumbnails?: string[];
+      // 3대 핵심 프롬프트
+      thumbnailPromptEn?: string;
+      thumbnailPromptKo?: string;
+      backgroundPromptEn?: string;
+      backgroundPromptKo?: string;
+      characterPromptEn?: string;
+      characterPromptKo?: string;
     };
     mvSettings?: {
       durationMin?: string;
@@ -90,7 +97,7 @@ export interface Project {
 export interface MVScene {
   time: string;
   scene: string;
-  prompt: string;
+  promptEn: string;
   promptKo: string;
   location?: string;
   emotion?: string;
