@@ -89,7 +89,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
-        sunoLyrics: lyrics // 2단계에 즉시 반영
+        sunoLyrics: lyrics 
       }
     });
     setShowOptions(false);
@@ -97,11 +97,12 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   };
 
   const handleManualNext = () => {
-    if (project.data.originalLyrics && !project.data.sunoLyrics) {
-      onUpdate({
-        data: { ...project.data, sunoLyrics: project.data.originalLyrics }
-      });
-    }
+    onUpdate({
+      data: { 
+        ...project.data, 
+        sunoLyrics: project.data.sunoLyrics || project.data.originalLyrics 
+      }
+    });
     onNext();
   };
 

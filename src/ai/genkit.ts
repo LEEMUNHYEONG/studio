@@ -5,8 +5,8 @@ import {openAI} from 'genkitx-openai';
 export const ai = genkit({
   plugins: [
     googleAI(),
-    // API 키를 여기서 고정하지 않고, 호출 시 config를 통해 동적으로 전달받음
-    // 환경 변수가 없는 경우에도 플러그인 로드 자체는 허용됨
-    openAI()
+    // 서버 환경 변수가 없어도 초기화될 수 있도록 apiKey 옵션에 기본값을 제공합니다.
+    // 실제 호출 시 클라이언트에서 전달된 키가 config를 통해 적용됩니다.
+    openAI({apiKey: process.env.OPENAI_API_KEY || 'none'})
   ],
 });

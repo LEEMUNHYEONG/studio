@@ -56,11 +56,10 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
     const isChatGPT = input.model === 'ChatGPT';
     const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
     
-    // Genkit 1.x에서 API 키를 동적으로 전달하는 방식
     const {output} = await prompt(input, {
       model: modelId,
       config: { 
-        apiKey: input.apiKey // 사용자가 입력한 키를 우선 적용
+        apiKey: input.apiKey
       }
     });
     return output!;
