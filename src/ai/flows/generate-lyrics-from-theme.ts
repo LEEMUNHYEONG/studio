@@ -12,7 +12,7 @@ const GenerateLyricsFromThemeInputSchema = z.object({
   genre: z.string().describe('노래의 장르.'),
   style: z.string().describe('노래의 스타일.'),
   instructionManual: z.string().optional().describe('뮤직모리 제작 지침서.'),
-  apiKey: z.string().optional().describe('OpenAI API 키.'),
+  apiKey: z.string().optional().describe('API 키.'),
   model: z.enum(['Gemini', 'ChatGPT']).optional().default('ChatGPT'),
 });
 export type GenerateLyricsFromThemeInput = z.infer<typeof GenerateLyricsFromThemeInputSchema>;
@@ -51,8 +51,8 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
   }
 
   try {
-    // 1단계 가사 생성은 설명서에 따라 OpenAI gpt-4o-mini를 우선 사용
-    const modelId = input.model === 'Gemini' ? 'googleai/gemini-2.0-flash' : 'openai/gpt-4o-mini';
+    const isChatGPT = input.model === 'ChatGPT';
+    const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
     
     const {output} = await prompt(input, {
       model: modelId,

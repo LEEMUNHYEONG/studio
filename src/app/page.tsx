@@ -35,7 +35,6 @@ import {
   Download,
   RotateCcw,
   RefreshCw,
-  Move,
   HelpCircle,
   BookOpen,
   Check
@@ -88,15 +87,10 @@ export default function LyricFlowApp() {
         updateProject({});
         toast({ title: "저장되었습니다." });
       }
-      if ((e.ctrlKey || e.metaKey) && e.key >= '1' && e.key <= '6') {
-        e.preventDefault();
-        const step = parseInt(e.key);
-        updateProject({ currentStep: step });
-      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeProject, toast]);
+  }, [toast]);
 
   const handleNewProject = useCallback(() => {
     const newProject: Project = {
@@ -175,11 +169,11 @@ export default function LyricFlowApp() {
           onSelectProject={handleSelectProject}
           onNewProject={handleNewProject}
           onDeleteProject={(id) => { storage.deleteProject(id); setProjects(storage.getProjects()); }}
-          onDuplicateProject={(id) => { /* 복제 로직 */ }}
+          onDuplicateProject={(id) => { /* 복제 */ }}
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex flex-col items-center pt-10 pb-6 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10 shadow-2xl">
+          <header className="flex flex-col items-center pt-10 pb-6 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
             <div className="flex items-center gap-3 text-4xl font-black tracking-tighter">
               <Music2 className="h-10 w-10 text-[#a855f7]" />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-200 to-gray-400">Music Creator</span>
@@ -203,7 +197,7 @@ export default function LyricFlowApp() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <div className="text-[10px] font-black px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter shadow-inner">AI Workflow Active</div>
+                <div className="text-[10px] font-black px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter">AI Workflow Active</div>
               </div>
 
               <div className="flex items-center gap-2">
