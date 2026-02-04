@@ -34,7 +34,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
   const { toast } = useToast();
 
   useEffect(() => {
-    // 1단계에서 2단계로 넘어올 때 가사가 비어있으면 자동 복사
     if (!project.data.sunoLyrics && project.data.originalLyrics) {
       onUpdate({
         data: {
@@ -54,7 +53,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
   };
 
   const handleGenerateAI = async () => {
-    const lyricsToUse = project.data.originalLyrics || project.data.sunoLyrics;
+    const lyricsToUse = project.data.sunoLyrics || project.data.originalLyrics;
     
     if (!lyricsToUse) {
       toast({ variant: "destructive", title: "원본 가사 없음", description: "1단계에서 가사를 먼저 작성해 주세요." });
@@ -66,10 +65,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
       const settings = storage.getSettings();
       const keys = storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
-
-      if (!apiKey) {
-        throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
-      }
 
       const result = await convertLyricsToSunoPrompt({
         lyrics: lyricsToUse,
@@ -95,12 +90,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
       });
       toast({ title: "AI 프롬프트 생성 완료", description: "지침서 규칙이 가사에 반영되었습니다." });
     } catch (error: any) {
-      console.error("Step 2 AI Generation Error:", error);
-      toast({ 
-        variant: "destructive", 
-        title: "AI 연결 실패", 
-        description: error.message || "서버 응답이 없습니다. 관리자에서 API 키를 확인해 주세요." 
-      });
+      toast({ variant: "destructive", title: "AI 생성 실패", description: error.message });
     } finally {
       setLoading(false);
     }
@@ -110,7 +100,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full">
       <div className="flex flex-col items-center gap-2 text-center mb-6">
         <h2 className="text-2xl font-bold flex items-center gap-3">
-          <Music className="h-6 w-6 text-primary" />
+          <Music className="h-6 w-6 text-[#a855f7]" />
           수노 AI 가사 변환
         </h2>
       </div>
@@ -170,9 +160,9 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
                   </div>
                 </ScrollArea>
               </div>
-              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-primary font-bold rounded-xl gap-2 shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all">
+              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-[#a855f7] hover:bg-[#9333ea] font-bold rounded-xl gap-2 shadow-xl shadow-purple-500/20 transition-all text-white">
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-                AI로 프롬프트 생성 (지침서 반영)
+                AI 프롬프트 생성 (지침서 반영)
               </Button>
             </CardContent>
           </Card>

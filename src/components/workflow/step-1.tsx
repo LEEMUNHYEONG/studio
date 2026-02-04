@@ -94,7 +94,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
-        sunoLyrics: lyrics // 2단계로 즉시 연동
+        sunoLyrics: lyrics 
       }
     });
     setShowOptions(false);

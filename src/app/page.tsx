@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -24,9 +23,7 @@ import { HelpDialog } from '@/components/HelpDialog';
 import { 
   Music2, 
   Settings, 
-  Edit3, 
   Save, 
-  Sun, 
   ChevronDown, 
   PenTool,
   Music,
@@ -41,16 +38,13 @@ import {
   Move,
   HelpCircle,
   BookOpen,
-  Check,
-  Eye
+  Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -71,7 +65,6 @@ export default function LyricFlowApp() {
   const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
   const [resetOrderDialogOpen, setResetOrderDialogOpen] = useState(false);
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
-  const [editMode, setEditMode] = useState(true);
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const [mounted, setMounted] = useState(false);
   const { toast } = useToast();
@@ -87,7 +80,6 @@ export default function LyricFlowApp() {
     }
   }, []);
 
-  // 키보드 단축키 (Phase 3)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
@@ -103,7 +95,7 @@ export default function LyricFlowApp() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeProject]);
+  }, [activeProject, toast]);
 
   const handleNewProject = useCallback(() => {
     const newProject: Project = {
@@ -155,7 +147,7 @@ export default function LyricFlowApp() {
     const props = { 
       project: activeProject, 
       onUpdate: updateProject,
-      onNext: () => updateProject({ currentStep: step + 1 }),
+      onNext: () => updateProject({ currentStep: step + 1, lastStep: Math.max(activeProject.lastStep, step + 1) }),
       onPrev: () => updateProject({ currentStep: step - 1 }),
       aiModel,
     };
@@ -189,7 +181,7 @@ export default function LyricFlowApp() {
           <header className="flex flex-col items-center pt-8 pb-4 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
             <div className="flex items-center gap-3 text-3xl font-black tracking-tighter">
               <Music2 className="h-8 w-8 text-[#a855f7]" />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music Creator</span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Music</span>
             </div>
             
             <div className="w-full flex justify-between items-center mt-6">

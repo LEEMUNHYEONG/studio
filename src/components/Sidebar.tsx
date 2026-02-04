@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -13,7 +12,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
-import { LayoutGrid, Save, Search, ChevronDown, Copy, Trash2, Edit, ListFilter, Check } from 'lucide-react';
+import { LayoutGrid, Save, Search, ChevronDown, Copy, Trash2, Edit, ListFilter } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
