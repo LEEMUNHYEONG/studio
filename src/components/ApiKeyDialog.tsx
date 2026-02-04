@@ -100,8 +100,10 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
         <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
           <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-            <DialogDescription className="text-xs text-white/60">
-              AI 모델을 사용하기 위한 API 키를 입력하고 관리합니다.
+            <DialogDescription asChild>
+              <div className="text-xs text-white/60">
+                AI 모델을 사용하기 위한 API 키를 입력하고 관리합니다.
+              </div>
             </DialogDescription>
           </DialogHeader>
 
@@ -119,7 +121,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             <div className="space-y-3 text-left">
               <Label className="text-[14px] font-bold text-gray-400">Gemini API 키</Label>
               <Input 
-                type="password"
+                type="text"
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
                 placeholder="AIzaSy... 형식의 API 키"
@@ -136,7 +138,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             <div className="space-y-3 text-left">
               <Label className="text-[14px] font-bold text-gray-400">OpenAI API 키</Label>
               <Input 
-                type="password"
+                type="text"
                 value={openaiKey}
                 onChange={(e) => setOpenaiKey(e.target.value)}
                 placeholder="sk-... 형식의 API 키"
