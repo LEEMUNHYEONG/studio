@@ -38,7 +38,9 @@ const prompt = ai.definePrompt({
     sceneCount: z.number()
   })},
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `당신은 전문 MV 감독이자 미드저니 전문가입니다. 가사를 분석하여 뮤직비디오용 이미지 생성 프롬프트를 생성하세요.
+  prompt: `당신은 전문 MV 감독이자 미드저니 전문가입니다. 가사를 분석하여 뮤직비디오용 이미지 생성 프롬프트를 생성하세요. 
+
+중요: 출력은 반드시 순수 JSON 객체여야 하며, 'promptEn' 필드는 절대 공백이어서는 안 됩니다.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -56,9 +58,7 @@ const prompt = ai.definePrompt({
 4. 마지막으로 다음 3대 핵심 프롬프트를 별도로 생성하세요:
    - thumbnailPrompt: 곡의 영혼을 담은 썸네일용.
    - backgroundPrompt: 인물 없이 장소의 분위기만 극대화한 배경용.
-   - characterPrompt: 인물의 감정과 특징에 집중한 인물 상세용.
-
-응답은 반드시 순수 JSON 객체여야 합니다.`,
+   - characterPrompt: 인물의 감정과 특징에 집중한 인물 상세용.`,
 });
 
 export async function generateMVScenes(input: any) {

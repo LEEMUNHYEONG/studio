@@ -26,7 +26,8 @@ import {
   User,
   Palmtree,
   Info,
-  Layers
+  Layers,
+  RefreshCw
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
@@ -36,7 +37,7 @@ import { storage } from '@/lib/storage';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { MV_ERAS, MV_COUNTRIES, MV_LOCATIONS, MV_LIGHTING, MV_CAMERA } from '@/lib/constants';
+import { MV_ERAS, MV_COUNTRIES, MV_LOCATIONS, MV_LIGHTING, MV_CAMERA, MV_MOODS } from '@/lib/constants';
 
 interface Step6Props {
   project: Project;
@@ -66,7 +67,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
-  // 예상 생성 씬 수 계산 로직 (Base + 3)
+  // 실시간 계산: ((분*60)+초)/간격 (올림) + 3(핵심이미지)
   const totalExpectedScenes = useMemo(() => {
     const min = Number(mvSettings.durationMin) || 0;
     const sec = Number(mvSettings.durationSec) || 0;
@@ -77,7 +78,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     const totalSeconds = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSeconds / interval);
     
-    // 타임라인 씬 + 핵심 프롬프트 3종(썸네일, 배경, 인물)
+    // 타임라인 씬 + 썸네일1, 배경1, 인물1 = 총 3개 추가
     return baseScenes + 3;
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -118,6 +119,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
       const keys = storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
 
+      if (!apiKey) throw new Error("API 키를 먼저 설정해 주세요.");
+
       const result = await generateMarketingMaterial({
         title: project.title,
         lyrics: project.data.finalizedLyrics || project.data.originalLyrics || '',
@@ -139,6 +142,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     try {
       const keys = storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
+      if (!apiKey) throw new Error("API 키를 먼저 설정해 주세요.");
 
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.originalLyrics || '',
@@ -236,10 +241,11 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                   </Select>
                 </div>
                 <div className="space-y-5">
-                  <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest ml-2 opacity-60">예상 생성 씬 수</Label>
+                  <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest ml-2 opacity-60">예상 생성 씬 수 (총 장수)</Label>
                   <div className="h-16 bg-[#a855f7]/10 rounded-2xl flex items-center justify-center font-black text-[#a855f7] border-2 border-[#a855f7]/20 text-3xl shadow-lg">
                     {totalExpectedScenes} <span className="text-base ml-2 opacity-60 uppercase">Images</span>
                   </div>
+                  <p className="text-[10px] text-center text-muted-foreground font-bold">타임라인 {totalExpectedScenes - 3}개 + 핵심 3개(썸네일, 배경, 인물)</p>
                 </div>
               </div>
 
