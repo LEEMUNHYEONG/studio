@@ -24,15 +24,7 @@
     --border: 217 32% 14%;
     --input: 217 32% 14%;
     --ring: 263 70% 50%;
-    --radius: 1rem;
-    --sidebar-background: 222 47% 4%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 263 70% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 32% 12%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 32% 10%;
-    --sidebar-ring: 263 70% 50%;
+    --radius: 0.75rem;
   }
 }
 
@@ -41,7 +33,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-[#020617] text-foreground font-body antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline font-semibold tracking-tight;
@@ -61,7 +53,7 @@
 }
 
 input, textarea {
-  @apply bg-[#1e293b]/40 border-white/5;
+  @apply bg-[#1e293b]/40 border-white/5 focus:border-[#a855f7]/50 focus:ring-0 transition-all outline-none;
 }
 
 .badge-active {
