@@ -55,10 +55,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
 
   const handleSave = () => {
     storage.saveApiKeys({ gemini: geminiKey, openai: openaiKey });
-    toast({
-      title: "API 키 저장 완료",
-      description: "입력하신 API 키가 브라우저에 안전하게 저장되었습니다."
-    });
+    toast({ title: "API 키 저장 완료" });
     onOpenChange(false);
   };
 
@@ -71,8 +68,8 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   const handleTestAll = async () => {
     setTesting(true);
     const results = {
-      gemini: { success: false, tested: false, error: undefined as string | undefined },
-      openai: { success: false, tested: false, error: undefined as string | undefined }
+      gemini: { success: false, tested: false, error: undefined },
+      openai: { success: false, tested: false, error: undefined }
     };
 
     try {
@@ -80,20 +77,14 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
         const res = await testGeminiKey(geminiKey);
         results.gemini = { success: res.success, tested: true, error: res.error };
       }
-
       if (openaiKey) {
         const res = await testOpenAIKey(openaiKey);
         results.openai = { success: res.success, tested: true, error: res.error };
       }
-
       setTestResults(results);
       setTestModalOpen(true);
     } catch (e) {
-      toast({
-        variant: "destructive",
-        title: "테스트 중 오류 발생",
-        description: "네트워크 연결을 확인해 주세요."
-      });
+      toast({ variant: "destructive", title: "테스트 중 오류 발생" });
     } finally {
       setTesting(false);
     }
@@ -102,38 +93,25 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   const isValidGemini = geminiKey.startsWith('AIzaSy') && geminiKey.length > 30;
   const isValidOpenAI = openaiKey.startsWith('sk-') && openaiKey.length > 40;
 
-  const allSuccess = (!testResults.gemini.tested || testResults.gemini.success) && 
-                    (!testResults.openai.tested || testResults.openai.success) &&
-                    (testResults.gemini.tested || testResults.openai.tested);
-
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl">
-          <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left">
+        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
+          <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
+            <button onClick={() => onOpenChange(false)} className="absolute right-6 top-6 text-white/70 hover:text-white transition-colors">
+              <X className="h-6 w-6" />
+            </button>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
             <div className="p-6 bg-[#f5f3ff] rounded-[24px] border border-[#e9e2ff] space-y-4 text-left">
               <h4 className="text-[16px] font-bold text-[#a78bfa]">API 키 안내</h4>
               <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span><span className="font-bold">Gemini API 키:</span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="text-[#a78bfa] underline">Google AI Studio</a>에서 무료로 발급</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span><span className="font-bold">OpenAI API 키:</span> <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-[#a78bfa] underline">OpenAI Platform</a>에서 발급 (유료)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span>API 키는 암호화되어 브라우저에 저장되며 외부로 전송되지 않습니다.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="mt-1.5 w-1.5 h-1.5 bg-red-400 rounded-full shrink-0" />
-                  <span className="text-red-500 font-bold">보안을 위해 API 키는 소스 코드에 포함되지 않습니다.</span>
-                </li>
+                <li>• <strong>Gemini API 키</strong>: Google AI Studio에서 무료 발급</li>
+                <li>• <strong>OpenAI API 키</strong>: OpenAI Platform에서 발급 (유료)</li>
+                <li>• API 키는 암호화되어 브라우저에 저장됩니다.</li>
+                <li className="text-red-500 font-bold">• 보안을 위해 API 키는 소스 코드에 포함되지 않습니다.</li>
               </ul>
             </div>
 
@@ -144,7 +122,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
                 placeholder="AIzaSy... 형식의 API 키"
-                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-0 placeholder:text-gray-600" 
+                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5" 
               />
               {geminiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidGemini ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
@@ -161,7 +139,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 value={openaiKey}
                 onChange={(e) => setOpenaiKey(e.target.value)}
                 placeholder="sk-... 형식의 API 키"
-                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-0 placeholder:text-gray-600" 
+                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5" 
               />
               {openaiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidOpenAI ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
@@ -178,7 +156,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               {testing && <Loader2 className="h-4 w-4 animate-spin" />}
               연결 테스트
             </Button>
-            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px] shadow-xl shadow-purple-500/20">저장</Button>
+            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px]">저장</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -209,19 +187,11 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                     </div>
                   )}
                 </div>
-                {allSuccess && (
-                  <div className="flex items-center gap-3 font-bold text-[14px] pt-2 text-[#22c55e]">
-                    <div className="w-5 h-5 rounded-full bg-[#22c55e] flex items-center justify-center">
-                      <Check className="h-3.5 w-3.5 text-white" />
-                    </div>
-                    <span>모든 API가 정상적으로 연결되었습니다.</span>
-                  </div>
-                )}
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8">
-            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs shadow-lg shadow-blue-500/20">확인</AlertDialogAction>
+            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs">확인</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
