@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -53,7 +53,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
 
   const [mvSettings, setMvSettings] = useState(project.data.mvSettings || {
     durationMin: "3",
-    durationSec: "30",
+    durationSec: "52",
     interval: "8",
     era: "현대 (현재)",
     country: "한국",
@@ -67,8 +67,11 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
   });
 
   const totalExpectedScenes = useMemo(() => {
-    const totalSeconds = (parseInt(mvSettings.durationMin || "0") * 60) + parseInt(mvSettings.durationSec || "0");
-    const baseScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
+    const min = Number(mvSettings.durationMin) || 0;
+    const sec = Number(mvSettings.durationSec) || 0;
+    const interval = Number(mvSettings.interval) || 8;
+    const totalSeconds = (min * 60) + sec;
+    const baseScenes = Math.ceil(totalSeconds / interval);
     return baseScenes > 0 ? baseScenes + 3 : 3;
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -156,7 +159,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
       });
       toast({ title: "MV 씬 설계 완료", description: `총 ${result.scenes.length + 3}개의 프롬프트가 생성되었습니다.` });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message });
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "An unexpected response was received from the server" });
     } finally {
       setMvLoading(false);
     }
