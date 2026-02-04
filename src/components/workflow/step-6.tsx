@@ -16,20 +16,18 @@ import {
   Youtube, 
   Music2, 
   Hash, 
-  Image as ImageIcon, 
   Video, 
   Subtitles, 
-  Info,
   Bot,
   User,
   Clock,
   Layers,
   MapPin,
   Camera,
-  Lightbulb,
   Loader2,
-  Trash2,
-  Plus
+  Save,
+  CheckCircle2,
+  Info
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
@@ -154,88 +152,118 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     toast({ title: "복사되었습니다." });
   };
 
+  const subTabs = [
+    { id: 'youtube', label: '유튜브 설명란', icon: Youtube },
+    { id: 'tiktok', label: '틱톡 설명란', icon: Music2 },
+    { id: 'hashtags', label: '해시태그', icon: Hash },
+    { id: 'thumbnails', label: '썸네일 문구', icon: Layers },
+    { id: 'mv', label: 'MV 프롬프트', icon: Video },
+    { id: 'srt', label: 'SRT 자막', icon: Subtitles },
+    { id: 'guide', label: '업로드 가이드', icon: Info },
+  ];
+
   return (
     <div className="space-y-10 animate-in fade-in duration-500 pb-24 max-w-7xl mx-auto text-left">
       <div className="flex flex-col items-center gap-2 text-center mb-6">
         <h2 className="text-3xl font-black flex items-center gap-3">
           <Megaphone className="h-8 w-8 text-[#a855f7]" />
-          6단계: 마케팅 자료 및 MV 설계
+          마케팅 자료 <span className="flex items-center gap-1.5 ml-2 text-xl opacity-80"><Bot className="h-5 w-5" /> Gemini</span>
         </h2>
-        <p className="text-muted-foreground font-bold">노래를 세상에 알리기 위한 마지막 준비 단계입니다.</p>
+        <p className="text-muted-foreground font-bold">뮤직모리 채널용 마케팅 콘텐츠</p>
       </div>
 
-      <Tabs defaultValue="mv" className="w-full">
-        <TabsList className="bg-white/5 border border-white/5 p-1 h-auto flex gap-1 rounded-2xl mb-8 max-w-fit mx-auto">
-          <TabsTrigger value="youtube" className="data-[state=active]:bg-[#a855f7] px-6 py-2.5 rounded-xl text-xs gap-2 font-black"><Youtube className="h-4 w-4" /> 유튜브/틱톡</TabsTrigger>
-          <TabsTrigger value="mv" className="data-[state=active]:bg-[#a855f7] px-6 py-2.5 rounded-xl text-xs gap-2 font-black"><Video className="h-4 w-4" /> MV 프롬프트</TabsTrigger>
-          <TabsTrigger value="etc" className="data-[state=active]:bg-[#a855f7] px-6 py-2.5 rounded-xl text-xs gap-2 font-black"><Subtitles className="h-4 w-4" /> 자막/기타</TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="youtube" className="w-full">
+        <div className="flex justify-between items-center bg-white/5 p-1 rounded-2xl mb-10 border border-white/5">
+          <TabsList className="bg-transparent border-none flex gap-1 h-auto p-0 overflow-x-auto scrollbar-hide">
+            {subTabs.map(tab => (
+              <TabsTrigger 
+                key={tab.id} 
+                value={tab.id} 
+                className="data-[state=active]:bg-[#a855f7] data-[state=active]:text-white px-5 py-2.5 rounded-xl text-[13px] font-black transition-all whitespace-nowrap"
+              >
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <Button onClick={() => onUpdate({})} className="bg-[#22c55e] hover:bg-[#16a34a] text-white h-10 px-5 rounded-xl font-black gap-2">
+            <Save className="h-4 w-4" /> 저장
+          </Button>
+        </div>
 
-        <TabsContent value="youtube" className="space-y-8 animate-in slide-in-from-bottom-4 duration-300">
+        <TabsContent value="youtube" className="space-y-6">
           <div className="flex justify-end">
-            <Button onClick={handleGenerateMarketing} disabled={loading} className="h-12 px-8 bg-[#6366f1] hover:bg-[#4f46e5] font-black rounded-xl gap-2 shadow-lg transition-all">
-              {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              AI 마케팅 자료 생성
+            <Button onClick={handleGenerateMarketing} disabled={loading} className="bg-[#6366f1] h-12 px-8 font-black rounded-xl shadow-lg gap-2">
+              {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} AI 마케팅 생성
             </Button>
           </div>
+          <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
+            <CardContent className="p-10 space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-black flex items-center gap-2 text-red-400"><Youtube className="h-5 w-5" /> 유튜브 상세 설명</Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '')} className="bg-white/5"><Copy className="h-4 w-4" /></Button>
+              </div>
+              <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[400px] bg-black/40 border-none rounded-2xl text-sm leading-relaxed p-8" />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-2xl">
-              <CardContent className="p-8 space-y-4">
-                <div className="flex justify-between items-center">
-                  <Label className="text-sm font-black flex items-center gap-2"><Youtube className="h-4 w-4 text-red-500" /> 유튜브 설명란</Label>
-                  <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '')} className="h-8 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
-                </div>
-                <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[300px] bg-black/40 border-none rounded-2xl text-xs leading-relaxed" />
-              </CardContent>
-            </Card>
+        <TabsContent value="tiktok" className="space-y-6">
+          <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
+            <CardContent className="p-10 space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-black flex items-center gap-2 text-pink-400"><Music2 className="h-5 w-5" /> 틱톡 짧은 설명</Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '')} className="bg-white/5"><Copy className="h-4 w-4" /></Button>
+              </div>
+              <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[200px] bg-black/40 border-none rounded-2xl text-sm leading-relaxed p-8" />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-            <div className="space-y-8">
-              <Card className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-2xl">
-                <CardContent className="p-8 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="text-sm font-black flex items-center gap-2"><Music2 className="h-4 w-4 text-pink-500" /> 틱톡 설명란</Label>
-                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '')} className="h-8 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
-                  </div>
-                  <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[120px] bg-black/40 border-none rounded-2xl text-xs" />
-                </CardContent>
+        <TabsContent value="hashtags" className="space-y-6">
+          <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
+            <CardContent className="p-10 space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-black flex items-center gap-2 text-blue-400"><Hash className="h-5 w-5" /> 해시태그 목록</Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '')} className="bg-white/5"><Copy className="h-4 w-4" /></Button>
+              </div>
+              <Textarea value={project.data.marketing?.hashtags || ''} readOnly className="min-h-[200px] bg-black/40 border-none rounded-2xl text-sm leading-relaxed p-8 font-mono" />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="thumbnails" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {(project.data.marketing?.thumbnails || []).map((text, i) => (
+              <Card key={i} className="bg-white/5 border-white/5 rounded-2xl p-6 hover:bg-white/10 transition-all cursor-pointer" onClick={() => copyToClipboard(text)}>
+                <div className="text-[10px] text-muted-foreground mb-2 font-black">IDEA {i + 1}</div>
+                <p className="text-sm font-bold leading-snug">{text}</p>
               </Card>
-
-              <Card className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-2xl">
-                <CardContent className="p-8 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="text-sm font-black flex items-center gap-2"><Hash className="h-4 w-4 text-blue-500" /> 추천 해시태그</Label>
-                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '')} className="h-8 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
-                  </div>
-                  <Textarea value={project.data.marketing?.hashtags || ''} readOnly className="min-h-[120px] bg-black/40 border-none rounded-2xl text-xs" />
-                </CardContent>
-              </Card>
-            </div>
+            ))}
           </div>
         </TabsContent>
 
-        <TabsContent value="mv" className="space-y-10 animate-in slide-in-from-bottom-4 duration-300">
+        <TabsContent value="mv" className="space-y-10">
           <Card className="bg-[#0f172a] border-white/5 rounded-[2.5rem] overflow-hidden shadow-2xl border-t-2 border-t-[#a855f7]/50">
             <CardContent className="p-10 space-y-12">
               <div className="flex items-center gap-3 border-b border-white/5 pb-6">
                 <Video className="h-6 w-6 text-[#a855f7]" />
-                <h3 className="text-xl font-black">뮤직비디오 설정</h3>
+                <h3 className="text-xl font-black">뮤직비디오 설정 및 씬 설계</h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                 <div className="space-y-4">
                   <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest ml-1">노래 총 길이</Label>
                   <div className="flex items-center gap-3">
-                    <Input value={mvSettings.durationMin} onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} className="h-12 bg-black/40 text-center font-bold" />
+                    <Input value={mvSettings.durationMin} onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} className="h-12 bg-black/40 text-center font-bold text-lg" />
                     <span className="font-bold">:</span>
-                    <Input value={mvSettings.durationSec} onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} className="h-12 bg-black/40 text-center font-bold" />
+                    <Input value={mvSettings.durationSec} onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} className="h-12 bg-black/40 text-center font-bold text-lg" />
                   </div>
                 </div>
                 <div className="space-y-4">
                   <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest ml-1">씬 변경 간격 (초)</Label>
                   <Select value={mvSettings.interval} onValueChange={(val) => handleUpdateMvSettings({ interval: val })}>
                     <SelectTrigger className="h-12 bg-black/40 font-bold border-white/10 rounded-xl">
-                      <SelectValue placeholder="간격 선택" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-[#0f172a] border-white/10 text-white font-bold">
                       {["4", "6", "8", "10", "12"].map(s => <SelectItem key={s} value={s}>{s}초 (권장)</SelectItem>)}
@@ -243,217 +271,180 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                   </Select>
                 </div>
                 <div className="space-y-4">
-                  <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest ml-1">예상 이미지 수</Label>
-                  <div className="h-12 bg-white/5 rounded-xl flex items-center justify-center font-black text-[#a855f7] border border-[#a855f7]/20">
+                  <Label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest ml-1">예상 씬 수</Label>
+                  <div className="h-12 bg-white/5 rounded-xl flex items-center justify-center font-black text-[#a855f7] border border-[#a855f7]/20 text-xl">
                     {expectedScenes}장
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-8 pt-6 border-t border-white/5">
-                <div className="flex items-center gap-3">
-                  <Layers className="h-5 w-5 text-purple-400" />
-                  <Label className="text-sm font-black uppercase tracking-wider">MV 상세 설정</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pt-6">
+                <div className="space-y-3">
+                  <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">시대 배경</Label>
+                  <Select value={mvSettings.era} onValueChange={(val) => handleUpdateMvSettings({ era: val })}>
+                    <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-[#0f172a] text-white">
+                      {MV_ERAS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                  <div className="space-y-3">
-                    <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter">시대 배경</Label>
-                    <Select value={mvSettings.era} onValueChange={(val) => handleUpdateMvSettings({ era: val })}>
-                      <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
-                      <SelectContent className="bg-[#0f172a] text-white">
-                        {MV_ERAS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-3">
-                    <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter">국가/지역</Label>
-                    <Select value={mvSettings.country} onValueChange={(val) => handleUpdateMvSettings({ country: val })}>
-                      <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
-                      <SelectContent className="bg-[#0f172a] text-white">
-                        {MV_COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-3">
-                    <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter">인물 수</Label>
-                    <Select value={mvSettings.characterCount} onValueChange={handleCharacterCountChange}>
-                      <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
-                      <SelectContent className="bg-[#0f172a] text-white">
-                        {["0", "1", "2", "3", "4", "5+"].map(n => <SelectItem key={n} value={n}>{n}명</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-3">
-                    <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter">조명 스타일</Label>
-                    <Select value={mvSettings.lighting} onValueChange={(val) => handleUpdateMvSettings({ lighting: val })}>
-                      <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
-                      <SelectContent className="bg-[#0f172a] text-white">
-                        {MV_LIGHTING.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="space-y-3">
+                  <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">국가/지역</Label>
+                  <Select value={mvSettings.country} onValueChange={(val) => handleUpdateMvSettings({ country: val })}>
+                    <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-[#0f172a] text-white">
+                      {MV_COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
-
-                <div className="space-y-4">
-                  <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5" /> 장소 유형 (다중 선택 가능)
-                  </Label>
-                  <div className="flex flex-wrap gap-2 p-6 bg-black/20 rounded-2xl border border-white/5">
-                    {MV_LOCATIONS.map(loc => (
-                      <Badge 
-                        key={loc} 
-                        variant={mvSettings.locations?.includes(loc) ? "default" : "secondary"}
-                        className={`cursor-pointer h-9 px-5 rounded-xl text-[11px] font-black transition-all ${mvSettings.locations?.includes(loc) ? 'bg-[#a855f7] text-white' : 'bg-white/5 hover:bg-white/10'}`}
-                        onClick={() => handleToggleLocation(loc)}
-                      >
-                        {loc}
-                      </Badge>
-                    ))}
-                  </div>
+                <div className="space-y-3">
+                  <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">조명 스타일</Label>
+                  <Select value={mvSettings.lighting} onValueChange={(val) => handleUpdateMvSettings({ lighting: val })}>
+                    <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-[#0f172a] text-white">
+                      {MV_LIGHTING.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
-
-                {parseInt(mvSettings.characterCount || "0") > 0 && (
-                  <div className="space-y-6 pt-4">
-                    <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter flex items-center gap-2">
-                      <User className="h-3.5 w-3.5" /> 인물 상세 정보
-                    </Label>
-                    <div className="space-y-4">
-                      {mvSettings.characters?.map((char, i) => (
-                        <div key={i} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-white/5 rounded-2xl border border-white/5 relative">
-                          <Badge className="absolute -top-3 left-4 bg-[#a855f7]">인물 {i + 1}</Badge>
-                          <div className="space-y-2 pt-2">
-                            <Label className="text-[10px] font-black text-muted-foreground">성별</Label>
-                            <Select value={char.gender} onValueChange={(val) => handleUpdateCharacter(i, { gender: val })}>
-                              <SelectTrigger className="h-10 bg-black/20 text-xs font-bold"><SelectValue /></SelectTrigger>
-                              <SelectContent className="bg-[#0f172a] text-white">
-                                {["선택 안 함", "여성", "남성", "중성"].map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className="space-y-2 pt-2">
-                            <Label className="text-[10px] font-black text-muted-foreground">나이</Label>
-                            <Select value={char.age} onValueChange={(val) => handleUpdateCharacter(i, { age: val })}>
-                              <SelectTrigger className="h-10 bg-black/20 text-xs font-bold"><SelectValue /></SelectTrigger>
-                              <SelectContent className="bg-[#0f172a] text-white">
-                                {["선택 안 함", "어린이", "10대", "20대", "30대", "40대+", "노인"].map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className="space-y-2 pt-2">
-                            <Label className="text-[10px] font-black text-muted-foreground">인종/외모</Label>
-                            <Select value={char.race} onValueChange={(val) => handleUpdateCharacter(i, { race: val })}>
-                              <SelectTrigger className="h-10 bg-black/20 text-xs font-bold"><SelectValue /></SelectTrigger>
-                              <SelectContent className="bg-[#0f172a] text-white">
-                                {["선택 안 함", "동양인", "서양인", "흑인", "혼혈"].map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className="space-y-2 pt-2">
-                            <Label className="text-[10px] font-black text-muted-foreground">스타일/의상</Label>
-                            <Input value={char.style} onChange={(e) => handleUpdateCharacter(i, { style: e.target.value })} placeholder="캐주얼, 화려한, 제복 등" className="h-10 bg-black/20 text-xs font-bold" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-4 pt-4">
-                  <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter">기타 추가 설정 (수기 작성)</Label>
-                  <Textarea 
-                    value={mvSettings.customSettings} 
-                    onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })}
-                    placeholder="특별한 연출 분위기, 색감, 특정 소품 등을 자유롭게 기술하세요." 
-                    className="h-24 bg-black/40 border-white/10 rounded-2xl text-xs font-bold p-4"
-                  />
+                <div className="space-y-3">
+                  <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">인물 수</Label>
+                  <Select value={mvSettings.characterCount} onValueChange={handleCharacterCountChange}>
+                    <SelectTrigger className="h-11 bg-black/40 font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-[#0f172a] text-white">
+                      {["0", "1", "2", "3", "4", "5+"].map(n => <SelectItem key={n} value={n}>{n}명</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
-              <div className="pt-6">
-                <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-[#a855f7] hover:bg-[#9333ea] text-white font-black text-lg rounded-2xl shadow-xl shadow-purple-500/20 gap-3 transition-all hover:scale-[1.01]">
-                  {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Video className="h-6 w-6" />}
-                  🎬 씬별 MV 프롬프트 생성 시작
-                </Button>
+              <div className="space-y-4">
+                <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase flex items-center gap-2">
+                  <MapPin className="h-3.5 w-3.5" /> 장소 유형 (다중 선택 가능)
+                </Label>
+                <div className="flex flex-wrap gap-2 p-6 bg-black/20 rounded-2xl border border-white/5">
+                  {MV_LOCATIONS.map(loc => (
+                    <Badge 
+                      key={loc} 
+                      variant={mvSettings.locations?.includes(loc) ? "default" : "secondary"}
+                      className={`cursor-pointer h-9 px-5 rounded-xl text-[11px] font-black transition-all ${mvSettings.locations?.includes(loc) ? 'bg-[#a855f7] text-white' : 'bg-white/5 hover:bg-white/10'}`}
+                      onClick={() => handleToggleLocation(loc)}
+                    >
+                      {loc}
+                    </Badge>
+                  ))}
+                </div>
               </div>
+
+              {mvSettings.characters?.map((char, i) => (
+                <div key={i} className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-white/5 rounded-2xl border border-white/5 relative">
+                  <Badge className="absolute -top-3 left-4 bg-[#a855f7]">인물 {i + 1}</Badge>
+                  <div className="space-y-2 pt-2">
+                    <Label className="text-[10px] font-black text-muted-foreground">성별</Label>
+                    <Select value={char.gender} onValueChange={(val) => handleUpdateCharacter(i, { gender: val })}>
+                      <SelectTrigger className="h-10 bg-black/20 text-xs font-bold"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0f172a] text-white">
+                        {["선택 안 함", "여성", "남성", "중성"].map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2 pt-2">
+                    <Label className="text-[10px] font-black text-muted-foreground">나이</Label>
+                    <Select value={char.age} onValueChange={(val) => handleUpdateCharacter(i, { age: val })}>
+                      <SelectTrigger className="h-10 bg-black/20 text-xs font-bold"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0f172a] text-white">
+                        {["선택 안 함", "어린이", "10대", "20대", "30대", "40대+", "노인"].map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2 pt-2">
+                    <Label className="text-[10px] font-black text-muted-foreground">인종</Label>
+                    <Select value={char.race} onValueChange={(val) => handleUpdateCharacter(i, { race: val })}>
+                      <SelectTrigger className="h-10 bg-black/20 text-xs font-bold"><SelectValue /></SelectTrigger>
+                      <SelectContent className="bg-[#0f172a] text-white">
+                        {["선택 안 함", "동양인", "서양인", "흑인", "혼혈"].map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2 pt-2">
+                    <Label className="text-[10px] font-black text-muted-foreground">의상/스타일</Label>
+                    <Input value={char.style} onChange={(e) => handleUpdateCharacter(i, { style: e.target.value })} placeholder="캐주얼, 드레스 등" className="h-10 bg-black/20 text-xs font-bold" />
+                  </div>
+                </div>
+              ))}
+
+              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-20 bg-[#a855f7] hover:bg-[#9333ea] text-white font-black text-xl rounded-2xl shadow-xl gap-3">
+                {mvLoading ? <Loader2 className="h-8 w-8 animate-spin" /> : <Video className="h-8 w-8" />}
+                🎬 씬별 MV 프롬프트 생성 시작
+              </Button>
             </CardContent>
           </Card>
 
-          {project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0 && (
-            <div className="space-y-8 animate-in slide-in-from-top-8 duration-500">
-              <div className="flex items-center gap-3 border-l-4 border-[#a855f7] pl-4">
-                <Layers className="h-6 w-6 text-[#a855f7]" />
-                <h3 className="text-xl font-black">생성된 씬별 상세 개요</h3>
-              </div>
-              <div className="grid grid-cols-1 gap-6">
-                {project.data.marketing.mvScenes.map((scene, i) => (
-                  <Card key={i} className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-xl group hover:border-[#a855f7]/30 transition-all">
-                    <CardContent className="p-0">
-                      <div className="flex flex-col md:flex-row">
-                        <div className="md:w-48 bg-[#a855f7]/10 p-6 flex flex-col items-center justify-center gap-2 border-r border-white/5">
-                          <Clock className="h-5 w-5 text-[#a855f7]" />
-                          <span className="text-xl font-black text-white">{scene.time}</span>
-                          <Badge variant="outline" className="text-[10px] border-[#a855f7]/30">Scene {i + 1}</Badge>
+          <div className="space-y-8">
+            {(project.data.marketing?.mvScenes || []).map((scene, i) => (
+              <Card key={i} className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-xl group hover:border-[#a855f7]/30 transition-all">
+                <CardContent className="p-0">
+                  <div className="flex flex-col md:flex-row">
+                    <div className="md:w-48 bg-[#a855f7]/10 p-8 flex flex-col items-center justify-center gap-3 border-r border-white/5">
+                      <Clock className="h-6 w-6 text-[#a855f7]" />
+                      <span className="text-2xl font-black text-white">{scene.time}</span>
+                      <Badge variant="outline" className="text-[10px] border-[#a855f7]/30">Scene {i + 1}</Badge>
+                    </div>
+                    <div className="flex-1 p-10 space-y-8">
+                      <div className="space-y-3">
+                        <Label className="text-xs font-black text-muted-foreground uppercase flex items-center gap-2"><Sparkles className="h-4 w-4 text-yellow-400" /> 장면 설명</Label>
+                        <p className="text-lg font-bold leading-relaxed">{scene.scene}</p>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">Midjourney Prompt (EN)</Label>
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.prompt)} className="h-8 w-8 p-0 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
+                          </div>
+                          <Textarea value={scene.prompt} readOnly className="h-32 bg-black/40 border-none rounded-xl text-xs font-mono scrollbar-hide" />
                         </div>
-                        <div className="flex-1 p-8 space-y-6">
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <Label className="text-xs font-black text-muted-foreground uppercase flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-yellow-400" /> 장면 설명</Label>
-                            </div>
-                            <p className="text-sm font-bold leading-relaxed">{scene.scene}</p>
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">프롬프트 한글 해석</Label>
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo)} className="h-8 w-8 p-0 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
                           </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-2">
-                              <div className="flex justify-between items-center">
-                                <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">Midjourney Prompt (EN)</Label>
-                                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.prompt)} className="h-7 w-7 p-0 bg-white/5 hover:bg-[#a855f7]"><Copy className="h-3.5 w-3.5" /></Button>
-                              </div>
-                              <Textarea value={scene.prompt} readOnly className="h-28 bg-black/40 border-none rounded-xl text-[11px] font-mono scrollbar-hide" />
-                            </div>
-                            <div className="space-y-2">
-                              <div className="flex justify-between items-center">
-                                <Label className="text-[11px] font-black text-muted-foreground opacity-50 uppercase">프롬프트 한글 해석</Label>
-                                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo)} className="h-7 w-7 p-0 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
-                              </div>
-                              <Textarea value={scene.promptKo} readOnly className="h-28 bg-black/40 border-none rounded-xl text-[11px] font-bold scrollbar-hide" />
-                            </div>
-                          </div>
+                          <Textarea value={scene.promptKo} readOnly className="h-32 bg-black/40 border-none rounded-xl text-xs font-bold scrollbar-hide" />
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </TabsContent>
 
-        <TabsContent value="etc" className="space-y-8 animate-in slide-in-from-bottom-4 duration-300">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-2xl">
-              <CardContent className="p-8 space-y-4">
-                <div className="flex justify-between items-center">
-                  <Label className="text-sm font-black flex items-center gap-2"><Subtitles className="h-4 w-4 text-indigo-400" /> SRT 스타일 자막</Label>
-                  <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.srtSubtitles || '')} className="h-8 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
-                </div>
-                <Textarea value={project.data.marketing?.srtSubtitles || ''} readOnly className="min-h-[400px] bg-black/40 border-none rounded-2xl text-xs font-mono" />
-              </CardContent>
-            </Card>
+        <TabsContent value="srt" className="space-y-6">
+          <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
+            <CardContent className="p-10 space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-black flex items-center gap-2 text-indigo-400"><Subtitles className="h-5 w-5" /> SRT 자막 텍스트</Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.srtSubtitles || '')} className="bg-white/5"><Copy className="h-4 w-4" /></Button>
+              </div>
+              <Textarea value={project.data.marketing?.srtSubtitles || ''} readOnly className="min-h-[400px] bg-black/40 border-none rounded-2xl text-xs font-mono p-8" />
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-            <Card className="bg-[#0f172a] border-white/5 rounded-3xl overflow-hidden shadow-2xl">
-              <CardContent className="p-8 space-y-4">
-                <div className="flex justify-between items-center">
-                  <Label className="text-sm font-black flex items-center gap-2"><Info className="h-4 w-4 text-emerald-400" /> 플랫폼별 업로드 가이드</Label>
-                  <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.uploadGuide || '')} className="h-8 bg-white/5"><Copy className="h-3.5 w-3.5" /></Button>
-                </div>
-                <Textarea value={project.data.marketing?.uploadGuide || ''} readOnly className="min-h-[400px] bg-black/40 border-none rounded-2xl text-xs leading-relaxed" />
-              </CardContent>
-            </Card>
-          </div>
+        <TabsContent value="guide" className="space-y-6">
+          <Card className="bg-[#0f172a] border-white/5 rounded-[2rem] overflow-hidden shadow-2xl">
+            <CardContent className="p-10 space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-black flex items-center gap-2 text-emerald-400"><Info className="h-5 w-5" /> 플랫폼별 업로드 가이드</Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.uploadGuide || '')} className="bg-white/5"><Copy className="h-4 w-4" /></Button>
+              </div>
+              <Textarea value={project.data.marketing?.uploadGuide || ''} readOnly className="min-h-[400px] bg-black/40 border-none rounded-2xl text-sm leading-relaxed p-8" />
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
       <div className="flex justify-center gap-4 mt-12 border-t border-white/5 pt-12">
-        <Button variant="outline" onClick={onPrev} className="h-14 px-10 rounded-2xl bg-white/5 font-black border-white/10 hover:bg-white/10 transition-all">이전 단계</Button>
+        <Button variant="outline" onClick={onPrev} className="h-14 px-10 rounded-2xl bg-white/5 font-black border-white/10 hover:bg-white/10 transition-all text-sm">이전 단계</Button>
         <Button onClick={onRestart} className="h-14 px-20 rounded-2xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-black text-lg gap-2 shadow-xl shadow-blue-500/20 transition-all">
           <RefreshCw className="h-5 w-5" /> 새 프로젝트 시작하기
         </Button>

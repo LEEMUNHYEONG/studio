@@ -68,6 +68,7 @@ export interface Project {
       srtSubtitles: string;
       uploadGuide: string;
       mvScenes?: MVScene[];
+      thumbnails?: string[];
     };
     mvSettings?: {
       durationMin?: string;
@@ -97,6 +98,7 @@ export interface MVScene {
   lighting?: string;
   characterAction?: string;
   cameraWork?: string;
+  lyrics?: string;
 }
 
 export interface MVCharacter {

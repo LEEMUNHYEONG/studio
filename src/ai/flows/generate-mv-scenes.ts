@@ -3,6 +3,7 @@
 
 /**
  * @fileOverview 가사와 MV 설정을 바탕으로 씬별 미드저니 프롬프트를 생성하는 AI 플로우.
+ * Gemini 2.0 Flash를 사용하여 씬을 설계하고 필요시 번역 로직을 수행합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -10,12 +11,15 @@ import {z} from 'genkit';
 
 const MVSceneSchema = z.object({
   time: z.string().describe('씬이 시작되는 시간 (00:00)'),
-  scene: z.string().describe('장면 설명'),
-  promptEn: z.string().describe('미드저니용 영문 프롬프트 (60단어 이상)'),
-  promptKo: z.string().describe('프롬프트의 한글 해석 (60단어 이상)'),
-  location: z.string().optional(),
-  characterAction: z.string().optional(),
-  mood: z.string().optional(),
+  lyrics: z.string().optional().describe('해당 구간의 가사'),
+  emotion: z.string().optional().describe('해당 구간의 감정'),
+  location: z.string().describe('장소 설명 (영문 20단어 이상)'),
+  characterAction: z.string().describe('인물 동작 (영문 15단어 이상)'),
+  mood: z.string().optional().describe('분위기'),
+  lighting: z.string().optional().describe('조명'),
+  cameraWork: z.string().optional().describe('카메라 워크'),
+  promptKo: z.string().describe('미드저니용 한글 상세 프롬프트 (60단어 이상)'),
+  promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (60단어 이상)'),
 });
 
 const GenerateMVScenesInputSchema = z.object({
@@ -57,9 +61,41 @@ function extractLyricsOnly(lyrics: string) {
     .trim();
 }
 
+/**
+ * 씬 중복 배경 보정 로직
+ */
+function ensureSceneDiversity(scenes: any[]) {
+  const usedLocations = new Set();
+  const locationAlternatives: Record<string, string[]> = {
+    '도시 거리': ['도시 야경', '도시 공원', '도시 카페'],
+    '도시 야경': ['도시 거리', '옥상', '야경 전망대'],
+    '해변': ['강변', '호수', '바다 전망대'],
+    '숲': ['공원', '정원', '나무 아래'],
+  };
+
+  return scenes.map((scene, index) => {
+    const loc = scene.location || '';
+    if (usedLocations.has(loc) && index > 0) {
+      const alternatives = locationAlternatives[loc] || [];
+      const available = alternatives.filter(alt => !usedLocations.has(alt));
+      if (available.length > 0) {
+        scene.location = available[0];
+      }
+    }
+    usedLocations.add(scene.location);
+    return scene;
+  });
+}
+
 const prompt = ai.definePrompt({
   name: 'generateMVScenesPrompt',
-  input: {schema: GenerateMVScenesInputSchema},
+  input: {schema: z.object({
+    cleanLyrics: z.string(),
+    stylePrompt: z.string(),
+    settings: z.any(),
+    sceneCount: z.number(),
+    interval: z.number()
+  })},
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 전문 뮤직비디오 디렉터이자 미드저니(Midjourney) 프롬프트 전문가입니다. 제공된 가사와 MV 설정을 바탕으로 씬별 상세 프롬프트를 생성하세요.
 
@@ -84,12 +120,13 @@ const prompt = ai.definePrompt({
 - 수기 설정: {{{settings.customSettings}}}
 
 【생성 규칙】
-1. 가사의 흐름을 분석하여 {{{sceneCount}}}개의 씬을 생성하세요. (간격: {{{settings.interval}}}초)
-2. 각 씬마다 다음 필드를 포함하세요: time, scene, promptEn, promptKo.
-3. promptEn: 고화질 실사 미드저니용 영어 프롬프트. 60단어 이상.
-4. promptKo: promptEn의 정교한 한글 번역 및 보충 설명. 60단어 이상.
-5. location & characterAction: 가사 내용을 기반으로 구체적인 묘사를 수행하세요.
-6. 씬 간의 배경이 너무 반복되지 않도록 다양성을 확보하세요.`,
+1. 가사의 흐름을 분석하여 정확히 {{{sceneCount}}}개의 씬을 생성하세요. (간격: {{{interval}}}초 단위)
+2. 각 씬마다 다음 필드를 포함하는 JSON 배열을 반환하세요: time, lyrics, emotion, location, characterAction, mood, lighting, cameraWork, promptKo, promptEn.
+3. location: 가사 기반 20단어 이상 영어.
+4. characterAction: 가사 기반 15단어 이상 영어.
+5. promptKo: 가사+장면 종합, 60단어 이상 한글, 미드저니 고화질 실사 키워드(photorealistic, 8k, highly detailed 등) 포함.
+6. promptEn: promptKo의 영문 번역, 60단어 이상, 동일 품질 키워드 포함.
+7. 씬 간의 배경이 너무 반복되지 않도록 다양성을 확보하세요.`,
 });
 
 export async function generateMVScenes(input: z.infer<typeof GenerateMVScenesInputSchema>) {
@@ -101,15 +138,31 @@ export async function generateMVScenes(input: z.infer<typeof GenerateMVScenesInp
   const sceneCount = Math.ceil(totalSeconds / interval);
 
   try {
+    // OpenAI 모델인 경우 API 키 명시적 주입
+    if (input.model === 'ChatGPT' && input.apiKey) {
+      process.env.OPENAI_API_KEY = input.apiKey;
+    }
+
     const {output} = await prompt({
-      ...input, 
-      cleanLyrics, 
-      sceneCount
+      cleanLyrics,
+      stylePrompt: input.stylePrompt,
+      settings: input.settings,
+      sceneCount,
+      interval
     }, {
       model: modelId,
-      config: { apiKey: input.apiKey }
+      config: { 
+        apiKey: input.apiKey,
+        temperature: 0.8
+      }
     });
-    return output!;
+
+    if (!output || !output.scenes) {
+      throw new Error("씬 생성 결과가 없습니다.");
+    }
+
+    const diverseScenes = ensureSceneDiversity(output.scenes);
+    return { scenes: diverseScenes };
   } catch (error: any) {
     console.error("MV Scene Generation Error:", error);
     throw new Error(error.message || "MV 씬 생성 중 오류가 발생했습니다.");

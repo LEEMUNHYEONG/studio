@@ -90,7 +90,20 @@ export default function LyricFlowApp() {
       updatedAt: Date.now(),
       lastStep: 1,
       currentStep: 1,
-      data: { isManualEntry: true, step1Tags: {}, lyricOptions: [] }
+      data: { 
+        isManualEntry: true, 
+        step1Tags: {}, 
+        lyricOptions: [],
+        marketing: {
+          youtubeDescription: '',
+          tiktokDescription: '',
+          hashtags: '',
+          thumbnailIdeas: '',
+          mvPrompts: '',
+          srtSubtitles: '',
+          uploadGuide: ''
+        }
+      }
     };
     storage.saveProject(newProject);
     setProjects(storage.getProjects());

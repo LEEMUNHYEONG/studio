@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -19,11 +20,10 @@ export type GenerateMarketingMaterialInput = z.infer<
 >;
 
 const GenerateMarketingMaterialOutputSchema = z.object({
-  youtubeDescription: z.string().describe('뮤직모리 채널용 YouTube 설명.'),
-  tiktokDescription: z.string().describe('노래용 TikTok 설명.'),
-  hashtags: z.string().describe('노래용 해시태그 목록.'),
-  thumbnailIdeas: z.string().describe('유튜브 썸네일 문구 10개 (줄바꿈으로 구분).'),
-  mvPrompts: z.string().describe('뮤직비디오/비주얼 생성을 위한 AI 프롬프트.'),
+  youtubeDesc: z.string().describe('뮤직모리 채널용 YouTube 설명.'),
+  tiktokDesc: z.string().describe('노래용 TikTok 설명.'),
+  hashtags: z.string().describe('노래용 해시태그 목록 (#으로 시작, 콤마 구분).'),
+  thumbnails: z.array(z.string()).describe('썸네일 문구 10개.'),
   srtSubtitles: z.string().describe('노래 가사 기반의 SRT 자막 형식.'),
   uploadGuide: z.string().describe('플랫폼별 최적의 업로드 설정 가이드.'),
 });
@@ -48,13 +48,12 @@ const prompt = ai.definePrompt({
 스타일: {{{style}}}
 
 출력 지침:
-1. youtubeDescription: '뮤직모리' 채널 특유의 감성적이고 따뜻한 톤으로 작성하세요. 이모지를 적절히 사용하고 채널 구독을 유도하는 문구를 포함하세요.
-2. tiktokDescription: 짧고 강렬하며 트렌디한 문구로 작성하세요.
-3. hashtags: #뮤직모리 를 포함하여 관련성 높은 해시태그 15개를 생성하세요.
-4. thumbnailIdeas: 클릭을 부르는 감성적인 썸네일 문구 10개를 작성하세요. 각 문구는 한 줄씩 줄바꿈으로 구분해 주세요.
-5. mvPrompts: 이 노래의 분위기를 시각적으로 표현할 수 있는 영상 생성 AI용 프롬프트를 영어로 작성하세요.
-6. srtSubtitles: 제공된 가사를 타임코드 형식([00:00.00])과 함께 SRT 스타일로 재구성하세요.
-7. uploadGuide: 해당 장르에 맞는 추천 업로드 시간대와 태그 전략을 제공하세요.`,
+1. youtubeDesc: '뮤직모리' 채널 특유의 감성적이고 따뜻한 톤으로 작성하세요. 이모지 포함, 200-500자.
+2. tiktokDesc: 짧고 강렬한 틱톡용 설명, 50-150자.
+3. hashtags: #뮤직모리 를 포함하여 관련성 높은 해시태그 20개를 콤마로 구분하여 생성하세요.
+4. thumbnails: 클릭을 부르는 감성적인 썸네일 문구 10개를 배열로 생성하세요.
+5. srtSubtitles: 제공된 가사를 타임코드 형식([00:00.00])과 함께 SRT 스타일로 재구성하세요.
+6. uploadGuide: 해당 장르에 맞는 추천 업로드 시간대와 플랫폼별 전략을 제공하세요.`,
 });
 
 const generateMarketingMaterialFlow = ai.defineFlow(
@@ -65,6 +64,10 @@ const generateMarketingMaterialFlow = ai.defineFlow(
   },
   async input => {
     const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+
+    if (input.model === 'ChatGPT' && input.apiKey) {
+      process.env.OPENAI_API_KEY = input.apiKey;
+    }
 
     try {
       const {output} = await prompt(input, {
