@@ -170,7 +170,7 @@ export default function LyricFlowApp() {
           onSelectProject={handleSelectProject}
           onNewProject={handleNewProject}
           onDeleteProject={(id) => { storage.deleteProject(id); setProjects(storage.getProjects()); }}
-          onDuplicateProject={(id) => { /* 복제 로직 생략 */ }}
+          onDuplicateProject={(id) => { /* 복제 로직 */ }}
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
