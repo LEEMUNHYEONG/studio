@@ -3,7 +3,6 @@
 
 /**
  * @fileOverview 주제 및 설정을 바탕으로 4가지 가사 선택지를 생성하는 AI 플로우입니다.
- * 레거시 로직의 참고 가사 반영 및 가사 길이 조절 기능을 포함합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -69,17 +68,22 @@ const prompt = ai.definePrompt({
 });
 
 export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInput): Promise<GenerateLyricsFromThemeOutput> {
-  if (!input.apiKey || input.apiKey.trim() === '' || input.apiKey === 'temporary-dummy-key') {
-    throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 설정해 주세요.");
+  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  
+  // 동적으로 API 키 주입
+  if (input.model === 'ChatGPT' && input.apiKey) {
+    process.env.OPENAI_API_KEY = input.apiKey;
+  } else if (input.model === 'Gemini' && input.apiKey) {
+    process.env.GEMINI_API_KEY = input.apiKey;
   }
 
   try {
-    const isChatGPT = input.model === 'ChatGPT';
-    const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
-    
     const {output} = await prompt(input, {
       model: modelId,
-      config: { apiKey: input.apiKey }
+      config: { 
+        apiKey: input.apiKey,
+        temperature: 0.8
+      }
     });
     
     if (!output || !output.options || output.options.length < 4) {
