@@ -24,11 +24,6 @@ export function ResetFullDialog({ open, onOpenChange, onConfirm }: ResetFullDial
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="bg-[#0f172a] border-white/10 text-white rounded-2xl max-w-[400px]">
-        <div className="absolute right-4 top-4">
-          <button onClick={() => onOpenChange(false)} className="text-muted-foreground hover:text-white transition-colors">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
         <AlertDialogHeader className="space-y-3">
           <AlertDialogTitle className="text-lg font-bold text-left">이 페이지 내용:</AlertDialogTitle>
           <AlertDialogDescription asChild>

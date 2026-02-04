@@ -47,15 +47,13 @@ export function InstructionDialog({ open, onOpenChange }: InstructionDialogProps
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl p-0 overflow-hidden border-none bg-[#0f172a] text-white rounded-2xl">
-        <DialogHeader className="p-6 bg-[#1e293b] space-y-0">
-          <div className="flex flex-col gap-1">
-            <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              📋 뮤직모리 제작 지침서
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-400">
-              AI가 가사, 프롬프트, 마케팅 자료 생성 시 참조할 제작 지침을 편집합니다.
-            </DialogDescription>
-          </div>
+        <DialogHeader className="p-6 bg-[#1e293b] space-y-0 text-left">
+          <DialogTitle className="text-lg font-bold flex items-center gap-2">
+            📋 뮤직모리 제작 지침서
+          </DialogTitle>
+          <DialogDescription className="text-xs text-gray-400">
+            AI가 가사, 프롬프트, 마케팅 자료 생성 시 참조할 제작 지침을 편집합니다.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="p-8 space-y-6">

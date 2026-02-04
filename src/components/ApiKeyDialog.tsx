@@ -105,7 +105,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       toast({
         variant: "destructive",
         title: "테스트 중 오류 발생",
-        description: "API 호출 중 예외가 발생했습니다."
+        description: "네트워크 연결을 확인해 주세요."
       });
     } finally {
       setTesting(false);

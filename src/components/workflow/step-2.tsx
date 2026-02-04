@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Project } from '@/lib/types';
 import { 
   Music, 
-  Sparkles
+  Sparkles,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
@@ -30,6 +32,13 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
+  // 1단계 가사가 2단계 수노용 가사 필드에 비어있을 경우 자동으로 복사
+  useEffect(() => {
+    if (!project.data.sunoLyrics && project.data.originalLyrics) {
+      onUpdate({ data: { ...project.data, sunoLyrics: project.data.originalLyrics } });
+    }
+  }, [project.data.sunoLyrics, project.data.originalLyrics, onUpdate, project.data]);
+
   const handleToggleTag = (field: keyof Project['data'], item: string) => {
     const current = (project.data[field] as string[]) || [];
     const updated = current.includes(item)
@@ -39,11 +48,16 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   };
 
   const handleGenerateAI = async () => {
+    if (!project.data.originalLyrics) {
+      toast({ variant: "destructive", title: "원본 가사 없음", description: "1단계에서 가사를 먼저 작성해 주세요." });
+      return;
+    }
+
     setLoading(true);
     try {
       const settings = storage.getSettings();
       const result = await convertLyricsToSunoPrompt({
-        lyrics: project.data.originalLyrics || '',
+        lyrics: project.data.originalLyrics,
         genre: (project.data.step1Tags?.genre || []).join(", "),
         mood: (project.data.step1Tags?.mood || []).join(", "),
         tempo: project.data.tempo || "82 BPM",
@@ -62,9 +76,9 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
           sunoStylePromptTranslation: result.translation
         }
       });
-      toast({ title: "AI 프롬프트 생성 완료" });
+      toast({ title: "AI 프롬프트 생성 완료", description: "지침서 규칙이 가사에 반영되었습니다." });
     } catch (error) {
-      toast({ variant: "destructive", title: "생성 실패", description: "오류가 발생했습니다." });
+      toast({ variant: "destructive", title: "생성 실패", description: "AI 서비스 연결을 확인해 주세요." });
     } finally {
       setLoading(false);
     }
@@ -134,7 +148,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                   </div>
                 </ScrollArea>
               </div>
-              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-primary font-bold rounded-xl gap-2 shadow-xl shadow-primary/20">
+              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-primary font-bold rounded-xl gap-2 shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all">
                 <Sparkles className="h-5 w-5" /> AI로 프롬프트 생성 (지침서 반영)
               </Button>
             </CardContent>
@@ -143,8 +157,8 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
       </div>
 
       <div className="flex justify-center gap-4 mt-8">
-        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl">이전</Button>
-        <Button onClick={onNext} className="h-12 px-16 bg-[#6366f1] text-white rounded-xl">다음 단계로</Button>
+        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl gap-2"><ChevronLeft className="h-4 w-4" /> 이전</Button>
+        <Button onClick={onNext} className="h-12 px-16 bg-[#6366f1] text-white rounded-xl gap-2">다음 단계로 <ChevronRight className="h-4 w-4" /></Button>
       </div>
     </div>
   );
