@@ -44,9 +44,9 @@ const prompt = ai.definePrompt({
   })},
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `You are a professional MV director and Midjourney expert. 
-Generate detailed image prompts based on the lyrics and settings.
+Analyze the song lyrics and generate detailed image prompts for a music video.
 
-【MUSIC INFO】
+【SONG INFO】
 Lyrics: {{{cleanLyrics}}}
 Style: {{{stylePrompt}}}
 
@@ -56,15 +56,15 @@ Locations: {{#if settings.locations}}{{#each settings.locations}}{{{this}}}, {{/
 Characters: {{#if settings.characters}}{{#each settings.characters}}Person(gender:{{gender}}, age:{{age}}, style:{{style}}), {{/each}}{{/if}}
 
 【REQUIRED OUTPUT】
-1. Generate exactly {{{sceneCount}}} chronological scenes for the timeline.
-2. Each 'promptEn' must be a detailed Midjourney prompt (60+ words): "photorealistic, 8k, cinematic lighting, hyper-detailed, etc."
-3. Each 'promptKo' is the Korean translation of 'promptEn'.
-4. Also generate 3 Core Prompts:
-   - thumbnailPrompt: A striking hero image representing the song's soul.
-   - backgroundPrompt: Atmospheric location-only shot (no people).
-   - characterPrompt: Detailed portrait focusing on the main character's style and emotion.
+1. Generate exactly {{{sceneCount}}} chronological scenes for the music video timeline.
+2. For EACH scene, provide 'promptEn' as a detailed Midjourney prompt (60+ words) and 'promptKo' as its Korean translation.
+3. Midjourney prompts MUST include high-quality keywords: "photorealistic, 8k, cinematic lighting, hyper-detailed, unreal engine 5, masterwork".
+4. Also generate 3 Core Prompts at the end:
+   - thumbnailPrompt: Representing the song's soul.
+   - backgroundPrompt: Atmospheric location-only shot.
+   - characterPrompt: Detailed portrait focusing on emotion.
 
-Output MUST be a pure JSON object matching the schema. No extra text.`,
+Output MUST be a pure JSON object. No conversational text.`,
 });
 
 export async function generateMVScenes(input: any) {
@@ -98,16 +98,15 @@ export async function generateMVScenes(input: any) {
     });
 
     if (!output || !output.scenes) {
-      throw new Error("AI가 유효한 데이터를 생성하지 못했습니다. 응답 형식을 확인해 주세요.");
+      throw new Error("AI가 유효한 데이터를 생성하지 못했습니다. 다시 시도해 주세요.");
     }
 
     return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
-    // 504 Timeout 방지를 위한 간단한 안내
     if (error.message?.includes('timeout') || error.message?.includes('504')) {
       throw new Error("생성 시간이 너무 길어져 타임아웃이 발생했습니다. 씬 간격을 늘리거나 가사 길이를 조정해 주세요.");
     }
-    throw new Error(error.message || "서버 응답 오류가 발생했습니다. 설정을 확인하고 다시 시도해 주세요.");
+    throw new Error(error.message || "서버 응답 오류가 발생했습니다.");
   }
 }

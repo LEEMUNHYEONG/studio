@@ -72,6 +72,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     const interval = Number(mvSettings.interval) || 8;
     const totalSeconds = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSeconds / interval);
+    // 썸네일, 배경, 인물 3종을 반드시 포함 (29 + 3 = 32)
     return baseScenes > 0 ? baseScenes + 3 : 3;
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -159,7 +160,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
       });
       toast({ title: "MV 씬 설계 완료", description: `총 ${result.scenes.length + 3}개의 프롬프트가 생성되었습니다.` });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message || "An unexpected response was received from the server" });
+      console.error("MV Generation Error:", error);
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답이 올바르지 않습니다." });
     } finally {
       setMvLoading(false);
     }
