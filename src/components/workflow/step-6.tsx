@@ -17,7 +17,6 @@ import {
   Video, 
   Subtitles, 
   Clock,
-  Layers,
   MapPin,
   Loader2,
   Save,
@@ -26,7 +25,8 @@ import {
   Image as ImageIcon,
   User,
   Palmtree,
-  Info
+  Info,
+  Layers
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
@@ -66,6 +66,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
+  // 예상 생성 씬 수 계산 로직 (Base + 3)
   const totalExpectedScenes = useMemo(() => {
     const min = Number(mvSettings.durationMin) || 0;
     const sec = Number(mvSettings.durationSec) || 0;
@@ -77,7 +78,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     const baseScenes = Math.ceil(totalSeconds / interval);
     
     // 타임라인 씬 + 핵심 프롬프트 3종(썸네일, 배경, 인물)
-    return baseScenes > 0 ? baseScenes + 3 : 3;
+    return baseScenes + 3;
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
@@ -103,7 +104,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     const chars = [...(mvSettings.characters || [])];
     if (chars.length < num) {
       for (let i = chars.length; i < num; i++) {
-        chars.push({ gender: "여성", age: "20대", race: "동양인", style: "" });
+        chars.push({ gender: "여성", age: "20대", race: "동양인", style: "캐주얼" });
       }
     } else {
       chars.splice(num);
@@ -410,7 +411,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
 
         <TabsContent value="youtube" className="space-y-6">
           <div className="flex justify-end"><Button onClick={handleGenerateMarketing} disabled={loading} className="bg-[#6366f1] h-14 px-10 font-black rounded-2xl gap-3">AI 마케팅 에셋 생성</Button></div>
-          <Card className="bg-[#0f172a] border-white/5 rounded-[2.5rem] shadow-2xl"><CardContent className="p-12 space-y-6"><Label className="text-xl font-black flex items-center gap-3 text-red-400"><Youtube className="h-6 w-6" /> 유튜브 상세 설명란</Label><Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[450px] bg-black/40 border-none rounded-[1.5rem] p-10 font-medium" /></CardContent></Card>
+          <Card className="bg-[#0f172a] border-white/5 rounded-[2.5rem] shadow-2xl">
+            <CardContent className="p-12 space-y-6">
+              <Label className="text-xl font-black flex items-center gap-3 text-red-400"><Youtube className="h-6 w-6" /> 유튜브 상세 설명란</Label>
+              <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[450px] bg-black/40 border-none rounded-[1.5rem] p-10 font-medium" />
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 

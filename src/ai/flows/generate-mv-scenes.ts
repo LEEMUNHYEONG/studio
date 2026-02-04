@@ -1,9 +1,5 @@
 'use server';
 
-/**
- * @fileOverview 가사와 MV 설정을 바탕으로 씬별 미드저니 프롬프트와 핵심 프롬프트 3종을 생성합니다.
- */
-
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
@@ -73,7 +69,6 @@ export async function generateMVScenes(input: any) {
   const sec = Number(input.settings.durationSec) || 0;
   const interval = Number(input.settings.interval) || 8;
   const totalSeconds = (min * 60) + sec;
-  // 3대 핵심 프롬프트를 제외한 순수 타임라인 씬 수
   const baseSceneCount = Math.ceil(totalSeconds / interval);
 
   try {
@@ -103,9 +98,6 @@ export async function generateMVScenes(input: any) {
     return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
-    if (error.message?.includes('timeout') || error.message?.includes('504')) {
-      throw new Error("생성 시간이 너무 길어져 타임아웃이 발생했습니다. 씬 간격을 늘리거나 가사 길이를 조정해 주세요.");
-    }
     throw new Error(error.message || "서버 응답 오류가 발생했습니다.");
   }
 }
