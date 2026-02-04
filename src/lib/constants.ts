@@ -34,6 +34,16 @@ export const CATEGORIES = {
   }
 };
 
+export const MV_ERAS = ["선택 안 함", "현대 (현재)", "조선시대", "1980년대", "1990년대", "미래", "사이버펑크", "판타지", "중세"];
+export const MV_COUNTRIES = ["선택 안 함", "한국", "미국", "일본", "유럽", "아시아", "가상의 국가"];
+export const MV_LOCATIONS = [
+  "도시 (도로, 거리)", "도시 야경 (네온)", "해변", "산, 자연", "숲", "사막", "실내 (방, 스튜디오)", "옥상", 
+  "지하철, 지하", "카페", "레스토랑", "공원", "바다", "항구, 공장", "버려진 장소", "추상적 배경", "관, 공연"
+];
+export const MV_LIGHTING = ["선택 안 함", "자연광 (Natural)", "네온 사인 (Neon)", "스포트라이트", "노을 (Golden Hour)", "달빛", "어두운 (Moody)", "밝은 (Bright)"];
+export const MV_CAMERA = ["선택 안 함", "클로즈업 (Close-up)", "풀샷 (Full Shot)", "트래킹 샷", "드론 샷", "로우 앵글", "하이 앵글", "역동적인"];
+export const MV_MOODS = ["선택 안 함", "슬픈 (Sad)", "밝은 (Happy)", "몽환적인 (Ethereal)", "카리스마 있는", "로맨틱한", "미니멀한", "화려한"];
+
 export const LYRICS_LENGTHS = [
   { value: "short", label: "짧음 (1절 중심)" },
   { value: "medium", label: "보통 (일반적인 곡 구성)" },

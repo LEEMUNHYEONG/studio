@@ -13,7 +13,7 @@ export interface Project {
     isManualEntry?: boolean;
     originalLyrics?: string;
     lyricOptions?: string[];
-    manualStylePrompt?: string; // 1단계 직접 작성용 스타일 프롬프트
+    manualStylePrompt?: string;
     step1Tags?: {
       genre?: string[];
       mood?: string[];
@@ -67,26 +67,43 @@ export interface Project {
       mvPrompts: string;
       srtSubtitles: string;
       uploadGuide: string;
+      mvScenes?: MVScene[];
     };
     mvSettings?: {
       durationMin?: string;
       durationSec?: string;
-      imageStyle?: string;
-      imageCount?: string;
+      interval?: string;
       era?: string;
-      region?: string;
+      country?: string;
       locations?: string[];
-      peopleCount?: string;
+      characterCount?: string;
+      characters?: MVCharacter[];
       lighting?: string;
       cameraWork?: string;
       mood?: string;
+      customSettings?: string;
     };
-    srtSettings?: {
-      displayTime?: string;
-      linesPerSubtitle?: string;
-    };
-    marketingChecklist?: string[];
   };
+}
+
+export interface MVScene {
+  time: string;
+  scene: string;
+  prompt: string;
+  promptKo: string;
+  location?: string;
+  emotion?: string;
+  mood?: string;
+  lighting?: string;
+  characterAction?: string;
+  cameraWork?: string;
+}
+
+export interface MVCharacter {
+  gender: string;
+  age: string;
+  race: string;
+  style: string;
 }
 
 export interface AppSettings {
