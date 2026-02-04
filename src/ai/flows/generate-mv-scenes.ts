@@ -73,7 +73,7 @@ export async function generateMVScenes(input: any) {
   const cleanLyrics = extractLyricsOnly(input.lyrics);
   const totalSeconds = (parseInt(input.settings.durationMin || "0") * 60) + parseInt(input.settings.durationSec || "0");
   const interval = parseInt(input.settings.interval || "8");
-  const sceneCount = Math.ceil(totalSeconds / interval);
+  const baseSceneCount = Math.ceil(totalSeconds / interval);
 
   try {
     if (input.model === 'ChatGPT' && input.apiKey) {
@@ -86,7 +86,7 @@ export async function generateMVScenes(input: any) {
       cleanLyrics,
       stylePrompt: input.stylePrompt,
       settings: input.settings,
-      sceneCount,
+      sceneCount: baseSceneCount,
       interval
     }, {
       model: modelId,

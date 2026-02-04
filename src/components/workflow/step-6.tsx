@@ -69,10 +69,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
+  // 예상 생성 씬 수: (영상 길이 / 간격) + 핵심 3종(썸네일, 배경, 인물)
   const totalSeconds = (parseInt(mvSettings.durationMin || "0") * 60) + parseInt(mvSettings.durationSec || "0");
   const baseScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
-  // 썸네일, 배경, 인물 3종을 포함한 총 예상 씬 수
-  const totalExpectedScenes = baseScenes + 3;
+  const totalExpectedScenes = baseScenes > 0 ? baseScenes + 3 : 3;
 
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
     const updated = { ...mvSettings, ...updates };
@@ -231,7 +231,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
                 <div className="space-y-5">
                   <Label className="text-xs font-black text-muted-foreground uppercase tracking-widest ml-2 opacity-60">예상 생성 씬 수</Label>
                   <div className="h-16 bg-[#a855f7]/10 rounded-2xl flex items-center justify-center font-black text-[#a855f7] border-2 border-[#a855f7]/20 text-3xl shadow-lg">
-                    {totalExpectedScenes} <span className="text-base ml-2 opacity-60 uppercase">Scenes</span>
+                    {totalExpectedScenes} <span className="text-base ml-2 opacity-60 uppercase">Images</span>
                   </div>
                 </div>
               </div>
@@ -406,7 +406,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
           <div className="flex justify-end"><Button onClick={handleGenerateMarketing} disabled={loading} className="bg-[#6366f1] h-14 px-10 font-black rounded-2xl gap-3">{loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />} AI 마케팅 에셋 생성</Button></div>
           <Card className="bg-[#0f172a] border-white/5 rounded-[2.5rem] shadow-2xl"><CardContent className="p-12 space-y-6"><Label className="text-xl font-black flex items-center gap-3 text-red-400"><Youtube className="h-6 w-6" /> 유튜브 상세 설명란</Label><Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[450px] bg-black/40 border-none rounded-[1.5rem] p-10 font-medium" /></CardContent></Card>
         </TabsContent>
-        {/* TikTok, Hashtags 등 나머지 탭들은 유사 구조 유지 */}
       </Tabs>
 
       <div className="flex justify-center gap-6 mt-16 border-t border-white/5 pt-16">
