@@ -67,6 +67,7 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
     return output!;
   } catch (error: any) {
     console.error("AI Flow Error (convertLyricsToSunoPrompt):", error);
+    // 401 에러인 경우 더 구체적인 안내 제공
     if (error.message?.includes('401') || error.message?.includes('Incorrect API key')) {
       throw new Error("유효하지 않은 API 키입니다. 관리자 메뉴에서 올바른 API 키를 다시 입력해 주세요.");
     }
