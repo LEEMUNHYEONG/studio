@@ -100,6 +100,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
         <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
           <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
+            <DialogDescription className="sr-only">Gemini 및 OpenAI API 키를 설정합니다.</DialogDescription>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">

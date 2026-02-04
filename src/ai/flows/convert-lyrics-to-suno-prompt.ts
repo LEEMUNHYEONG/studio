@@ -59,9 +59,8 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
 
   try {
     const isChatGPT = input.model === 'ChatGPT';
-    const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
+    const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
     
-    // Genkit 1.x 동적 API 키 주입 방식
     const {output} = await prompt(input, {
       model: modelId,
       config: { apiKey: input.apiKey }
@@ -69,7 +68,7 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
     return output!;
   } catch (error: any) {
     console.error("AI Flow Error (convertLyricsToSunoPrompt):", error);
-    if (error.message?.includes('401') || error.message?.includes('Incorrect API key')) {
+    if (error.message?.includes('401') || error.message?.includes('Incorrect API key') || error.message?.includes('environment variable is missing')) {
       throw new Error("유효하지 않은 API 키입니다. 관리자 메뉴에서 올바른 API 키를 다시 입력해 주세요.");
     }
     throw new Error(error.message || "AI 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.");
