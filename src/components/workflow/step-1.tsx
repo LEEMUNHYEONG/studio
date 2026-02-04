@@ -189,7 +189,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
         <h2 className="text-4xl font-black tracking-tighter">
           1단계: 가사 작성
         </h2>
-        <p className="text-[16px] text-muted-foreground font-bold opacity-60 tracking-tight">직접 작성하거나 AI 태그 조합으로 가사를 생성하세요</p>
+        <p className="text-[16px] text-muted-foreground font-bold opacity-60 tracking-tight">직접 작성하거나 AI 태그 조합으로 가사 시안을 생성하세요</p>
       </div>
 
       <div className="flex gap-4 p-1.5 bg-[#1e293b]/50 rounded-2xl border border-white/5 w-fit mx-auto mb-14 shadow-inner">

@@ -212,11 +212,11 @@ export default function LyricFlowApp() {
                     <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs font-bold">API 키 설정</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
-                      <BookOpen className="h-4 w-4 text-emerald-400" /> <span className="text-xs font-bold">제작 지침서</span>
+                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-emerald-400/10 text-emerald-400">
+                      <BookOpen className="h-4 w-4" /> <span className="text-xs font-bold">제작 지침서</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
-                      <Download className="h-4 w-4 text-green-400" /> <span className="text-xs font-bold">전체 백업</span>
+                    <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-green-500/10 text-green-400">
+                      <Download className="h-4 w-4" /> <span className="text-xs font-bold">전체 백업</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/5 mx-2 my-2" />
                     <DropdownMenuItem onClick={() => setResetStepDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-orange-500/10 text-orange-400">
