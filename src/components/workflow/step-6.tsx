@@ -66,7 +66,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
-  // 노래 총 길이(초) + 장면 전환 간격 기반 실시간 계산 (Base + 3)
+  // 예상 생성 씬 수 실시간 계산 로직 (Base + 3)
   const totalExpectedScenes = useMemo(() => {
     const min = Number(mvSettings.durationMin) || 0;
     const sec = Number(mvSettings.durationSec) || 0;

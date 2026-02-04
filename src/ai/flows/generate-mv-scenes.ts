@@ -43,10 +43,11 @@ const prompt = ai.definePrompt({
     sceneCount: z.number()
   })},
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `당신은 전문 뮤직비디오 감독이자 미드저니 프롬프트 엔지니어입니다. 제공된 가사와 설정을 분석하여 완벽한 시각적 타임라인을 설계하세요.
+  prompt: `당신은 전문 뮤직비디오 감독이자 미드저니 프롬프트 엔지니어입니다.
 
-중요: 당신은 반드시 가사의 흐름에 따라 정확히 {{{sceneCount}}}개의 장면(scenes)을 순서대로 생성해야 합니다. 
-생략하거나 중간에 멈추지 마세요. 각 씬의 'promptEn'은 미드저니 최적화 상세 영문 프롬프트(60단어 이상)여야 합니다.
+중요 사항 (절대 준수): 
+당신은 반드시 제공된 가사의 흐름에 따라 정확히 {{{sceneCount}}}개의 장면(scenes)을 순서대로 생성해야 합니다. 
+생략하거나 중간에 멈추지 마세요. 10개 혹은 25개에서 멈추는 것은 심각한 오류입니다. 반드시 {{{sceneCount}}}개를 꽉 채워서 생성하세요.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -58,14 +59,14 @@ const prompt = ai.definePrompt({
 등장인물: {{#if settings.characters}}{{#each settings.characters}}성별:{{gender}}, 연령:{{age}}, 스타일:{{style}}; {{/each}}{{/if}}
 
 【생성 요구사항】
-1. 'scenes' 배열에 정확히 {{{sceneCount}}}개의 객체를 포함하세요. (매우 중요, 10개에서 멈추지 말고 끝까지 생성하세요)
-2. 각 씬의 'promptEn'에는 "photorealistic, 8k, cinematic lighting, unreal engine 5, masterwork"와 같은 고화질 키워드를 포함하세요.
-3. 씬 타임라인 외에 다음 3대 핵심 프롬프트를 별도로 생성하세요:
-   - thumbnailPrompt: 곡의 전체 감성을 상징하는 강렬한 썸네일용.
-   - backgroundPrompt: 인물 없이 장소의 공간감과 분위기에만 집중한 배경용.
-   - characterPrompt: 등장인물의 외모, 표정, 의상 등 디테일에 집중한 인물용.
+1. 'scenes' 배열에 정확히 {{{sceneCount}}}개의 객체를 포함하세요. 
+2. 각 씬의 'promptEn'은 미드저니 최적화 상세 영문 프롬프트(60단어 이상)여야 하며, "photorealistic, 8k, cinematic lighting, unreal engine 5" 키워드를 포함하세요.
+3. 'scenes' 외에 별도로 다음 3대 핵심 프롬프트를 생성하세요:
+   - thumbnailPrompt: 곡의 전체 감성을 상징하는 썸네일용.
+   - backgroundPrompt: 인물 없이 장소의 분위기만 강조한 배경용.
+   - characterPrompt: 등장인물의 외모와 의상 디테일에 집중한 인물용.
 
-결과는 반드시 유효한 JSON 형식이어야 하며, 모든 필드를 풍부하게 채우세요.`,
+결과는 반드시 유효한 JSON 형식이어야 합니다.`,
 });
 
 export async function generateMVScenes(input: any) {
