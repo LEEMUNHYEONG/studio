@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -12,7 +13,8 @@ import {
   Sparkles,
   ChevronLeft,
   ChevronRight,
-  Loader2
+  Loader2,
+  Palette
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
@@ -134,6 +136,18 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
         <div className="space-y-6 text-left">
           <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
             <CardContent className="p-6 space-y-8">
+              <div className="space-y-3">
+                <Label className="text-[14px] font-bold flex items-center gap-2">
+                  <Palette className="h-4 w-4 text-[#a855f7]" /> 스타일 프롬프트
+                </Label>
+                <Textarea 
+                  value={project.data.sunoStylePromptFull || ''} 
+                  onChange={(e) => onUpdate({ data: { ...project.data, sunoStylePromptFull: e.target.value } })} 
+                  className="bg-black/40 border-white/10 min-h-[120px] text-xs font-mono leading-relaxed text-muted-foreground" 
+                  placeholder="Suno AI에 입력할 스타일 프롬프트입니다."
+                />
+              </div>
+
               <div className="space-y-4">
                 <Label className="text-[13px] font-bold">🔊 음향 설정</Label>
                 <div className="flex flex-wrap gap-1.5">

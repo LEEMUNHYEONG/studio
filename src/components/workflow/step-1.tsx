@@ -19,7 +19,8 @@ import {
   Hash,
   Ruler,
   Music2,
-  PenTool
+  PenTool,
+  Palette
 } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
@@ -132,7 +133,9 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
     onUpdate({
       data: { 
         ...project.data, 
-        sunoLyrics: project.data.originalLyrics 
+        sunoLyrics: project.data.originalLyrics,
+        // 수동으로 입력한 스타일 프롬프트를 2단계로 연동
+        sunoStylePromptFull: project.data.manualStylePrompt || project.data.sunoStylePromptFull
       }
     });
     onNext();
@@ -231,7 +234,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                 </Label>
                 <Textarea 
                   placeholder="가사를 입력하세요. [Intro], [Chorus] 등의 태그를 포함하면 더 좋습니다."
-                  className="min-h-[600px] bg-black/30 border-white/10 rounded-3xl font-mono leading-relaxed text-purple-100 scrollbar-hide focus:ring-[#ff9d00] p-10 shadow-inner text-lg placeholder:text-white/10"
+                  className="min-h-[400px] bg-black/30 border-white/10 rounded-3xl font-mono leading-relaxed text-purple-100 scrollbar-hide focus:ring-[#ff9d00] p-10 shadow-inner text-lg placeholder:text-white/10"
                   value={project.data.originalLyrics || ''}
                   onChange={(e) => {
                     const lyrics = e.target.value;
@@ -243,6 +246,17 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                       } 
                     });
                   }}
+                />
+              </div>
+              <div className="space-y-5">
+                <Label className="text-[15px] font-black text-muted-foreground flex items-center gap-3 uppercase tracking-tighter ml-2">
+                  <span className="w-2 h-6 bg-[#ff9d00] rounded-full"></span> 스타일 프롬프트 (선택)
+                </Label>
+                <Textarea 
+                  placeholder="Suno AI 스타일 프롬프트를 입력하세요 (예: 80s City Pop, Female Vocals, Groovy...)"
+                  className="min-h-[120px] bg-black/30 border-white/10 rounded-2xl font-mono text-sm p-6 shadow-inner focus:ring-[#ff9d00]"
+                  value={project.data.manualStylePrompt || ''}
+                  onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
                 />
               </div>
             </div>

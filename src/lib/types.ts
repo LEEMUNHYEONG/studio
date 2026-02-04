@@ -13,6 +13,7 @@ export interface Project {
     isManualEntry?: boolean;
     originalLyrics?: string;
     lyricOptions?: string[];
+    manualStylePrompt?: string; // 1단계 직접 작성용 스타일 프롬프트
     step1Tags?: {
       genre?: string[];
       mood?: string[];
