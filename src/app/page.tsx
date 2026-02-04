@@ -120,7 +120,6 @@ export default function LyricFlowApp() {
         lastStep: Math.max(prev.lastStep || 1, updates.currentStep || prev.currentStep || 1)
       };
       
-      // 스토리지 저장은 비동기적으로 처리하거나 최적화 필요
       setTimeout(() => {
         storage.saveProject(updated);
         setProjects(storage.getProjects());
@@ -223,17 +222,18 @@ export default function LyricFlowApp() {
       project: activeProject, 
       onUpdate: (u: any) => updateProject(u),
       onNext: () => updateProject({ currentStep: step + 1 }),
-      onPrev: () => updateProject({ currentStep: step - 1 })
+      onPrev: () => updateProject({ currentStep: step - 1 }),
+      aiModel,
     };
 
     switch (step) {
-      case 1: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
+      case 1: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} aiModel={aiModel} />;
       case 2: return <Step2 {...props} />;
       case 3: return <Step3 {...props} />;
       case 4: return <Step4 {...props} />;
       case 5: return <Step5 {...props} />;
       case 6: return <Step6 {...props} onRestart={handleNewProject} />;
-      default: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
+      default: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} aiModel={aiModel} />;
     }
   };
 
@@ -293,7 +293,7 @@ export default function LyricFlowApp() {
                     <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
                       <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs">API 키</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">
+                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-2.5 서비스">
                       <BookOpen className="h-4 w-4 text-emerald-400" /> <span className="text-xs">지침서</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-2.5 cursor-pointer">

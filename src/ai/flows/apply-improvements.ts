@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -6,11 +7,15 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
+import {openAI} from 'genkitx-openai';
 
 const ApplyImprovementsInputSchema = z.object({
   lyrics: z.string().describe('원본 가사.'),
   stylePrompt: z.string().describe('원본 스타일 프롬프트.'),
   selectedImprovements: z.array(z.string()).describe('적용할 개선 사항 목록.'),
+  apiKey: z.string().optional().describe('사용자 제공 API 키.'),
+  model: z.enum(['Gemini', 'ChatGPT']).optional().describe('사용할 AI 모델.'),
 });
 export type ApplyImprovementsInput = z.infer<typeof ApplyImprovementsInputSchema>;
 
@@ -26,7 +31,6 @@ export async function applyImprovements(input: ApplyImprovementsInput): Promise<
 
 const prompt = ai.definePrompt({
   name: 'applyImprovementsPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: {schema: ApplyImprovementsInputSchema},
   output: {schema: ApplyImprovementsOutputSchema},
   prompt: `당신은 전문 작사가이자 음악 프로듀서입니다. 다음 가사와 스타일 프롬프트에 선택된 개선 사항들을 반영하여 최적화된 최종본을 생성하세요.
@@ -55,7 +59,13 @@ const applyImprovementsFlow = ai.defineFlow(
     outputSchema: ApplyImprovementsOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const selectedModel = input.model === 'ChatGPT' 
+      ? openAI.model('gpt-4o-mini', { apiKey: input.apiKey })
+      : googleAI.model('gemini-1.5-flash', { apiKey: input.apiKey });
+
+    const {output} = await prompt(input, {
+      model: selectedModel,
+    });
     return output!;
   }
 );

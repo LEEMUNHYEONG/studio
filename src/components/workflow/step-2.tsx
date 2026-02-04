@@ -27,13 +27,13 @@ interface Step2Props {
   onUpdate: (data: Partial<Project>) => void;
   onNext: () => void;
   onPrev: () => void;
+  aiModel: 'Gemini' | 'ChatGPT';
 }
 
-export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
+export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  // 1단계 가사가 2단계 수노용 가사 필드에 비어있을 경우 자동으로 복사
   useEffect(() => {
     if (!project.data.sunoLyrics && project.data.originalLyrics) {
       onUpdate({
@@ -43,7 +43,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
         }
       });
     }
-  }, [project.data.originalLyrics, project.data.sunoLyrics, onUpdate, project.data]);
+  }, [project.data.originalLyrics, project.data.sunoLyrics, onUpdate]);
 
   const handleToggleTag = (field: keyof Project['data'], item: string) => {
     const current = (project.data[field] as string[]) || [];
@@ -64,6 +64,9 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
     setLoading(true);
     try {
       const settings = storage.getSettings();
+      const keys = storage.getApiKeys();
+      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
       const result = await convertLyricsToSunoPrompt({
         lyrics: lyricsToUse,
         genre: (project.data.step1Tags?.genre || []).join(", "),
@@ -73,7 +76,9 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
         locations: project.data.performanceLocations,
         vocalStyles: project.data.vocalStyles,
         instruments: project.data.selectedInstruments,
-        instructionManual: settings.instructionBase
+        instructionManual: settings.instructionBase,
+        apiKey,
+        model: aiModel,
       });
       
       onUpdate({ 

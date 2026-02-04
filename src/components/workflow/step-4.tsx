@@ -21,15 +21,17 @@ import {
 import { applyImprovements } from '@/ai/flows/apply-improvements';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from "@/components/ui/checkbox";
+import { storage } from '@/lib/storage';
 
 interface Step4Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
   onNext: () => void;
   onPrev: () => void;
+  aiModel: 'Gemini' | 'ChatGPT';
 }
 
-export function Step4({ project, onUpdate, onNext, onPrev }: Step4Props) {
+export function Step4({ project, onUpdate, onNext, onPrev, aiModel }: Step4Props) {
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>(project.data.selectedImprovementIds || []);
   const { toast } = useToast();
@@ -61,10 +63,15 @@ export function Step4({ project, onUpdate, onNext, onPrev }: Step4Props) {
 
     setLoading(true);
     try {
+      const keys = storage.getApiKeys();
+      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
       const result = await applyImprovements({
         lyrics: project.data.sunoLyrics || '',
         stylePrompt: project.data.sunoStylePromptFull || '',
-        selectedImprovements: targets
+        selectedImprovements: targets,
+        apiKey,
+        model: aiModel,
       });
       
       onUpdate({ 
@@ -75,8 +82,8 @@ export function Step4({ project, onUpdate, onNext, onPrev }: Step4Props) {
         }
       });
       toast({ title: "최종 확정 완료" });
-    } catch (error) {
-      toast({ variant: "destructive", title: "생성 실패" });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "개선안 적용 중 오류가 발생했습니다." });
     } finally {
       setLoading(false);
     }
@@ -96,7 +103,7 @@ export function Step4({ project, onUpdate, onNext, onPrev }: Step4Props) {
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4">
               <Bot className="h-5 w-5 text-purple-400" />
-              <span className="font-bold text-lg">🤖 Gemini 제안 사항 선택</span>
+              <span className="font-bold text-lg">🤖 AI 제안 사항 선택 ({aiModel})</span>
             </div>
 
             <div className="space-y-2">

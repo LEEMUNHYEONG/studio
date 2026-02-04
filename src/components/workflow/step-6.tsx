@@ -25,30 +25,37 @@ import {
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { storage } from '@/lib/storage';
 
 interface Step6Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
   onPrev: () => void;
   onRestart: () => void;
+  aiModel: 'Gemini' | 'ChatGPT';
 }
 
-export function Step6({ project, onUpdate, onPrev, onRestart }: Step6Props) {
+export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Props) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const handleGenerate = async () => {
     setLoading(true);
     try {
+      const keys = storage.getApiKeys();
+      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
       const result = await generateMarketingMaterial({
         title: project.title,
         lyrics: project.data.finalizedLyrics || project.data.originalLyrics || '',
         style: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
+        apiKey,
+        model: aiModel,
       });
       onUpdate({ data: { ...project.data, marketing: result } });
       toast({ title: "마케팅 자료 생성 완료" });
-    } catch (error) {
-      toast({ variant: "destructive", title: "생성 실패" });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "마케팅 자료 생성 중 오류가 발생했습니다." });
     } finally {
       setLoading(false);
     }

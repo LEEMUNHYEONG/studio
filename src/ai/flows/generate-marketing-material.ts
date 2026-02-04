@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -6,11 +7,15 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
+import {openAI} from 'genkitx-openai';
 
 const GenerateMarketingMaterialInputSchema = z.object({
   title: z.string().describe('노래 제목.'),
   lyrics: z.string().describe('노래 가사.'),
   style: z.string().describe('노래 스타일.'),
+  apiKey: z.string().optional().describe('사용자 제공 API 키.'),
+  model: z.enum(['Gemini', 'ChatGPT']).optional().describe('사용할 AI 모델.'),
 });
 export type GenerateMarketingMaterialInput = z.infer<
   typeof GenerateMarketingMaterialInputSchema
@@ -37,7 +42,6 @@ export async function generateMarketingMaterial(
 
 const prompt = ai.definePrompt({
   name: 'generateMarketingMaterialPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: {schema: GenerateMarketingMaterialInputSchema},
   output: {schema: GenerateMarketingMaterialOutputSchema},
   prompt: `당신은 '뮤직모리' 채널의 전문 음악 마케팅 전문가입니다. 노래 제목, 가사, 스타일을 바탕으로 시청자의 감성을 자극하는 마케팅 콘텐츠를 한국어로 생성하세요.
@@ -63,7 +67,13 @@ const generateMarketingMaterialFlow = ai.defineFlow(
     outputSchema: GenerateMarketingMaterialOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const selectedModel = input.model === 'ChatGPT' 
+      ? openAI.model('gpt-4o-mini', { apiKey: input.apiKey })
+      : googleAI.model('gemini-1.5-flash', { apiKey: input.apiKey });
+
+    const {output} = await prompt(input, {
+      model: selectedModel,
+    });
     return output!;
   }
 );

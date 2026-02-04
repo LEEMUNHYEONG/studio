@@ -20,9 +20,10 @@ interface Step1Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
   onNext: () => void;
+  aiModel: 'Gemini' | 'ChatGPT';
 }
 
-export function Step1({ project, onUpdate, onNext }: Step1Props) {
+export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   const [loading, setLoading] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const { toast } = useToast();
@@ -48,6 +49,9 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
     setLoading(true);
     try {
       const settings = storage.getSettings();
+      const keys = storage.getApiKeys();
+      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+      
       const tags = project.data.step1Tags || {};
       const themeString = [
         ...(tags.era || []),
@@ -62,14 +66,16 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
         theme: themeString || '자유 주제',
         genre: (tags.genre || []).join(", ") || 'K-Pop',
         style: (tags.mood || []).join(", ") || '감성적',
-        instructionManual: settings.instructionBase
+        instructionManual: settings.instructionBase,
+        apiKey,
+        model: aiModel,
       });
       
       onUpdate({ data: { ...project.data, lyricOptions: result.options } });
       setShowOptions(true);
       toast({ title: "4가지 가사 생성 완료", description: "가장 마음에 드는 가사를 선택해 주세요." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "생성 실패", description: "가사 생성 중 오류가 발생했습니다." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "가사 생성 중 오류가 발생했습니다." });
     } finally {
       setLoading(false);
     }
@@ -81,7 +87,7 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
-        sunoLyrics: project.data.sunoLyrics || lyrics // 2단계로 자동 연동을 위해 미리 저장
+        sunoLyrics: lyrics // 2단계로 자동 연동을 위해 즉시 저장
       },
       lastStep: Math.max(project.lastStep, 1)
     });

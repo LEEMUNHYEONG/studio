@@ -22,15 +22,17 @@ import { analyzeLyricsForImprovements } from '@/ai/flows/analyze-lyrics-for-impr
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { storage } from '@/lib/storage';
 
 interface Step3Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
   onNext: () => void;
   onPrev: () => void;
+  aiModel: 'Gemini' | 'ChatGPT';
 }
 
-export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
+export function Step3({ project, onUpdate, onNext, onPrev, aiModel }: Step3Props) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -42,14 +44,19 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
 
     setLoading(true);
     try {
+      const keys = storage.getApiKeys();
+      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
       const result = await analyzeLyricsForImprovements({
         lyrics: project.data.sunoLyrics,
-        stylePrompt: project.data.sunoStylePromptFull || ''
+        stylePrompt: project.data.sunoStylePromptFull || '',
+        apiKey,
+        model: aiModel,
       });
       onUpdate({ data: { ...project.data, analysisResults: result } });
-      toast({ title: "분석 완료", description: "Gemini가 정밀 분석을 마쳤습니다." });
-    } catch (error) {
-      toast({ variant: "destructive", title: "분석 실패", description: "일시적인 오류가 발생했습니다. 다시 시도해 주세요." });
+      toast({ title: "분석 완료", description: "AI가 정밀 분석을 마쳤습니다." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "분석 실패", description: error.message || "분석 중 오류가 발생했습니다." });
     } finally {
       setLoading(false);
     }
@@ -69,7 +76,7 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
       <div className="flex flex-col items-center gap-2 text-center mb-4">
         <h2 className="text-2xl font-bold flex items-center gap-3">
           <Search className="h-6 w-6 text-primary" />
-          Gemini 정밀 분석
+          AI 정밀 분석
         </h2>
         <p className="text-sm text-muted-foreground">2단계에서 생성된 가사와 스타일 프롬프트를 정밀 분석하고 개선 사항을 제안합니다.</p>
       </div>
@@ -130,7 +137,7 @@ export function Step3({ project, onUpdate, onNext, onPrev }: Step3Props) {
           <div className="flex justify-between items-center border-b border-white/5 pb-4">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-purple-400" />
-              <span className="font-bold text-lg">🤖 Gemini 분석 결과</span>
+              <span className="font-bold text-lg">🤖 AI 분석 결과 ({aiModel})</span>
             </div>
             {loading && <Badge variant="outline" className="border-purple-500/30 text-purple-300 animate-pulse text-[10px]">분석 중...</Badge>}
           </div>

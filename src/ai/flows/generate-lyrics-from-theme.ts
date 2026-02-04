@@ -3,12 +3,16 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
+import {openAI} from 'genkitx-openai';
 
 const GenerateLyricsFromThemeInputSchema = z.object({
   theme: z.string().describe('노래의 주제.'),
   genre: z.string().describe('노래의 장르.'),
   style: z.string().describe('노래의 스타일.'),
   instructionManual: z.string().optional().describe('뮤직모리 제작 지침서.'),
+  apiKey: z.string().optional().describe('사용자 제공 API 키.'),
+  model: z.enum(['Gemini', 'ChatGPT']).optional().describe('사용할 AI 모델.'),
 });
 
 export type GenerateLyricsFromThemeInput = z.infer<typeof GenerateLyricsFromThemeInputSchema>;
@@ -26,7 +30,6 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
 
 const generateLyricsPrompt = ai.definePrompt({
   name: 'generateLyricsPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: {schema: GenerateLyricsFromThemeInputSchema},
   output: {schema: GenerateLyricsFromThemeOutputSchema},
   prompt: `당신은 전문 AI 작사가입니다. 다음 기준과 뮤직모리 제작 지침서에 따라 서로 다른 감성과 서사를 가진 4가지 가사 선택지를 한국어로 작성해 주세요.
@@ -54,7 +57,13 @@ const generateLyricsFromThemeFlow = ai.defineFlow(
     outputSchema: GenerateLyricsFromThemeOutputSchema,
   },
   async input => {
-    const {output} = await generateLyricsPrompt(input);
+    const selectedModel = input.model === 'ChatGPT' 
+      ? openAI.model('gpt-4o-mini', { apiKey: input.apiKey })
+      : googleAI.model('gemini-1.5-flash', { apiKey: input.apiKey });
+
+    const {output} = await generateLyricsPrompt(input, {
+      model: selectedModel,
+    });
     return output!;
   }
 );

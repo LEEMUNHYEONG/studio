@@ -7,10 +7,14 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
+import {openAI} from 'genkitx-openai';
 
 const AnalyzeLyricsForImprovementsInputSchema = z.object({
   lyrics: z.string().describe('분석할 노래 가사.'),
   stylePrompt: z.string().describe('분석할 수노 스타일 프롬프트.'),
+  apiKey: z.string().optional().describe('사용자 제공 API 키.'),
+  model: z.enum(['Gemini', 'ChatGPT']).optional().describe('사용할 AI 모델.'),
 });
 export type AnalyzeLyricsForImprovementsInput = z.infer<
   typeof AnalyzeLyricsForImprovementsInputSchema
@@ -37,7 +41,6 @@ export async function analyzeLyricsForImprovements(
 
 const prompt = ai.definePrompt({
   name: 'analyzeLyricsForImprovementsPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: {schema: AnalyzeLyricsForImprovementsInputSchema},
   output: {schema: AnalyzeLyricsForImprovementsOutputSchema},
   prompt: `당신은 노래 가사 및 음악 스타일 분석 전문 AI입니다. 제공된 가사와 스타일 프롬프트를 바탕으로 다음 6가지 항목에 대해 한국어로 정밀 분석과 구체적인 개선안을 제안하고, 종합 점수를 매겨주세요.
@@ -64,7 +67,13 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
     outputSchema: AnalyzeLyricsForImprovementsOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const selectedModel = input.model === 'ChatGPT' 
+      ? openAI.model('gpt-4o-mini', { apiKey: input.apiKey })
+      : googleAI.model('gemini-1.5-flash', { apiKey: input.apiKey });
+
+    const {output} = await prompt(input, {
+      model: selectedModel,
+    });
     return output!;
   }
 );

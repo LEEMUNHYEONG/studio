@@ -7,6 +7,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
+import {openAI} from 'genkitx-openai';
 
 const ConvertLyricsToSunoPromptInputSchema = z.object({
   lyrics: z.string().describe('Suno 프롬프트로 변환할 가사.'),
@@ -18,6 +20,8 @@ const ConvertLyricsToSunoPromptInputSchema = z.object({
   vocalStyles: z.array(z.string()).optional().describe('보컬 스타일.'),
   instruments: z.array(z.string()).optional().describe('악기 구성.'),
   instructionManual: z.string().optional().describe('뮤직모리 제작 지침서.'),
+  apiKey: z.string().optional().describe('사용자 제공 API 키.'),
+  model: z.enum(['Gemini', 'ChatGPT']).optional().describe('사용할 AI 모델.'),
 });
 export type ConvertLyricsToSunoPromptInput = z.infer<
   typeof ConvertLyricsToSunoPromptInputSchema
@@ -45,7 +49,6 @@ export async function convertLyricsToSunoPrompt(
 
 const prompt = ai.definePrompt({
   name: 'convertToSunoPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: {schema: ConvertLyricsToSunoPromptInputSchema},
   output: {schema: ConvertLyricsToSunoPromptOutputSchema},
   prompt: `당신은 Suno AI 전문가입니다. 다음 지침서와 설정값을 바탕으로 최적화된 수노 가사와 스타일 프롬프트를 생성하세요.
@@ -81,7 +84,13 @@ const convertLyricsToSunoPromptFlow = ai.defineFlow(
     outputSchema: ConvertLyricsToSunoPromptOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const selectedModel = input.model === 'ChatGPT' 
+      ? openAI.model('gpt-4o-mini', { apiKey: input.apiKey })
+      : googleAI.model('gemini-1.5-flash', { apiKey: input.apiKey });
+
+    const {output} = await prompt(input, {
+      model: selectedModel,
+    });
     return output!;
   }
 );
