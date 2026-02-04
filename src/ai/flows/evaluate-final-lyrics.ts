@@ -1,0 +1,59 @@
+'use server';
+
+/**
+ * @fileOverview Gemini 2.0-flash를 사용하여 개선 전/후 가사를 비교 평가합니다.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const EvaluateFinalLyricsInputSchema = z.object({
+  originalLyrics: z.string().describe('개선 전 가사.'),
+  finalLyrics: z.string().describe('개선 후 가사.'),
+  originalStyle: z.string().describe('개선 전 스타일.'),
+  finalStyle: z.string().describe('개선 후 스타일.'),
+  apiKey: z.string().optional().describe('Gemini API 키.'),
+  model: z.enum(['Gemini', 'ChatGPT']).optional().default('Gemini'),
+});
+
+const EvaluateFinalLyricsOutputSchema = z.object({
+  beforeScore: z.number().describe('개선 전 점수.'),
+  afterScore: z.number().describe('개선 후 점수.'),
+  aiComment: z.string().describe('AI 최종 코멘트 및 격려.'),
+});
+
+export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyricsInputSchema>) {
+  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  
+  const prompt = ai.definePrompt({
+    name: 'evaluateFinalPrompt',
+    input: {schema: EvaluateFinalLyricsInputSchema},
+    output: {schema: EvaluateFinalLyricsOutputSchema},
+    prompt: `다음 개선 전과 개선 후의 정보를 바탕으로 최종 평가를 수행하세요.
+
+=== 개선 전 ===
+가사: {{{originalLyrics}}}
+스타일: {{{originalStyle}}}
+
+=== 개선 후 ===
+가사: {{{finalLyrics}}}
+스타일: {{{finalStyle}}}
+
+평가 요청:
+1. beforeScore (0-100)
+2. afterScore (0-100)
+3. aiComment: 개선된 포인트와 향후 제작에 대한 격려 및 조언 (한국어로 따뜻한 톤)
+
+JSON 형식으로 응답하세요.`,
+  });
+
+  try {
+    const {output} = await prompt(input, {
+      model: modelId,
+      config: { apiKey: input.apiKey }
+    });
+    return output!;
+  } catch (error: any) {
+    throw new Error(error.message || "최종 평가 중 오류가 발생했습니다.");
+  }
+}

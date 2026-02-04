@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -8,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Project } from '@/lib/types';
-import { ChevronDown, Sparkles, Check, ArrowLeft } from 'lucide-react';
+import { ChevronDown, Sparkles, Check, ArrowLeft, Loader2 } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
@@ -73,7 +72,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
       
       onUpdate({ data: { ...project.data, lyricOptions: result.options } });
       setShowOptions(true);
-      toast({ title: "가사 생성 완료" });
+      toast({ title: "가사 생성 완료", description: "4가지 스타일의 가사가 생성되었습니다." });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
@@ -82,8 +81,11 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   };
 
   const selectLyrics = (lyrics: string) => {
+    const titleMatch = lyrics.match(/^[^\n]+/);
+    const title = titleMatch ? titleMatch[0].replace(/[\[\]]/g, '').trim() : "제목 없는 노래";
+    
     onUpdate({ 
-      title: lyrics.split('\n')[0].replace(/[\[\]]/g, ''),
+      title: title,
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
@@ -176,7 +178,16 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                   placeholder="가사를 입력하세요"
                   className="min-h-[400px] bg-black/20 border-white/10 rounded-xl font-mono leading-relaxed"
                   value={project.data.originalLyrics || ''}
-                  onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value } })}
+                  onChange={(e) => {
+                    const lyrics = e.target.value;
+                    onUpdate({ 
+                      data: { 
+                        ...project.data, 
+                        originalLyrics: lyrics,
+                        sunoLyrics: lyrics 
+                      } 
+                    });
+                  }}
                 />
               </div>
             </div>
@@ -193,7 +204,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                           <Badge 
                             key={item} 
                             variant={isSelected ? "default" : "secondary"}
-                            className={`cursor-pointer ${isSelected ? 'bg-primary' : 'bg-white/5 text-muted-foreground'}`}
+                            className={`cursor-pointer transition-all ${isSelected ? 'bg-primary shadow-lg scale-105' : 'bg-white/5 text-muted-foreground hover:bg-white/10'}`}
                             onClick={() => handleToggleTag(key, item)}
                           >{item}</Badge>
                         );
@@ -202,15 +213,15 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                   </div>
                 ))}
               </div>
-              <Button onClick={handleGenerate} disabled={loading} className="w-full h-16 text-lg font-bold bg-white text-black rounded-2xl shadow-xl gap-3">
-                <Sparkles className="h-6 w-6 text-purple-600" />
+              <Button onClick={handleGenerate} disabled={loading} className="w-full h-16 text-lg font-bold bg-white text-black hover:bg-white/90 rounded-2xl shadow-xl gap-3 transition-all">
+                {loading ? <Loader2 className="h-6 w-6 animate-spin text-purple-600" /> : <Sparkles className="h-6 w-6 text-purple-600" />}
                 {loading ? "AI가 가사를 짓는 중..." : "AI로 4가지 가사 생성"}
               </Button>
             </div>
           )}
 
           <div className="flex justify-center pt-6">
-            <Button onClick={handleManualNext} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] text-white">
+            <Button onClick={handleManualNext} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white shadow-lg transition-all">
               다음 단계로 <ChevronDown className="h-4 w-4 ml-2" />
             </Button>
           </div>

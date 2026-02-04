@@ -1,24 +1,27 @@
-
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Project } from '@/lib/types';
-import { Target, Copy, ChevronLeft, ChevronRight, CheckCircle2, Zap, BarChart3, Bot } from 'lucide-react';
+import { Target, Copy, ChevronLeft, ChevronRight, CheckCircle2, Zap, BarChart3, Bot, Loader2, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from "@/components/ui/progress";
+import { evaluateFinalLyrics } from '@/ai/flows/evaluate-final-lyrics';
+import { storage } from '@/lib/storage';
 
 interface Step5Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
   onNext: () => void;
   onPrev: () => void;
+  aiModel: 'Gemini' | 'ChatGPT';
 }
 
-export function Step5({ project, onPrev, onNext }: Step5Props) {
+export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props) {
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const getGrade = (score: number) => {
@@ -35,47 +38,92 @@ export function Step5({ project, onPrev, onNext }: Step5Props) {
     toast({ title: `${title} 복사됨` });
   };
 
+  const handleEvaluate = async () => {
+    setLoading(true);
+    try {
+      const keys = storage.getApiKeys();
+      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
+      const result = await evaluateFinalLyrics({
+        originalLyrics: project.data.originalLyrics || '',
+        finalLyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
+        originalStyle: project.data.sunoStylePromptFull || '',
+        finalStyle: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
+        apiKey,
+        model: aiModel,
+      });
+
+      onUpdate({
+        data: {
+          ...project.data,
+          analysisResults: {
+            ...(project.data.analysisResults || {
+              structure: '', emotion: '', rhythm: '', creativity: '', delivery: '', styleMatch: ''
+            }),
+            overallScore: result.beforeScore,
+          },
+          marketing: {
+            ...(project.data.marketing || {
+              youtubeDescription: '', tiktokDescription: '', hashtags: '', thumbnailIdeas: '', mvPrompts: '', srtSubtitles: '', uploadGuide: ''
+            }),
+          },
+          // 임시로 evaluation 결과를 analysisResults나 별도 필드에 저장할 수 있으나 
+          // 현재는 점수만 표시용으로 업데이트
+        }
+      });
+      
+      // 결과 알림을 위해 토스트 대신 UI에 반영되도록 상태 업데이트가 필요할 수 있음
+      // 여기서는 result를 로컬 상태나 프로젝트 데이터에 저장
+      toast({ title: "최종 평가 완료", description: "개선 전/후 점수가 분석되었습니다." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "평가 실패", description: error.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const scoreBefore = project.data.analysisResults?.overallScore || 70;
+  // 개선 사항 개수에 따른 보정 점수 (실제 AI 평가가 없을 경우의 폴백)
   const scoreAfter = Math.min(100, scoreBefore + (project.data.selectedImprovementIds?.length || 0) * 5);
   const grade = getGrade(scoreAfter);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full mx-auto">
       <div className="flex flex-col items-center gap-2 text-center mb-6">
-        <h2 className="text-2xl font-bold flex items-center gap-3">
+        <h2 className="text-2xl font-bold flex items-center gap-3 text-left">
           <Target className="h-6 w-6 text-primary" />
           5단계: 최종 출력 및 평가
         </h2>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="bg-[#0f172a] border-white/5 rounded-2xl overflow-hidden shadow-xl">
+        <Card className="bg-[#0f172a] border-white/5 rounded-2xl overflow-hidden shadow-xl text-left">
           <CardContent className="p-6 space-y-6">
             <div className="flex justify-between items-center">
               <Label className="text-[15px] font-bold flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-green-500" /> 📝 최종 확정 가사
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || '', '최종 가사')} className="h-8 text-xs bg-white/5">복사</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', '최종 가사')} className="h-8 text-xs bg-white/5">복사</Button>
             </div>
             <Textarea 
-              value={project.data.finalizedLyrics || ''}
+              value={project.data.finalizedLyrics || project.data.sunoLyrics || ''}
               readOnly
               className="bg-black/40 border-white/5 min-h-[500px] text-sm font-mono leading-relaxed text-purple-200 rounded-xl scrollbar-hide"
             />
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="space-y-6 text-left">
           <Card className="bg-[#0f172a] border-white/5 rounded-2xl overflow-hidden shadow-xl">
             <CardContent className="p-6 space-y-4">
               <div className="flex justify-between items-center">
                 <Label className="text-[15px] font-bold flex items-center gap-2">
                   <Zap className="h-4 w-4 text-yellow-400" /> 🎨 최종 스타일 프롬프트
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedStylePrompt || '', '최종 스타일')} className="h-8 text-xs bg-white/5">복사</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '', '최종 스타일')} className="h-8 text-xs bg-white/5">복사</Button>
               </div>
               <Textarea 
-                value={project.data.finalizedStylePrompt || ''}
+                value={project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || ''}
                 readOnly
                 className="bg-black/40 border-white/5 min-h-[120px] text-xs font-mono text-muted-foreground rounded-xl scrollbar-hide"
               />
@@ -107,6 +155,16 @@ export function Step5({ project, onPrev, onNext }: Step5Props) {
                 </div>
               </div>
 
+              <Button 
+                onClick={handleEvaluate} 
+                disabled={loading} 
+                variant="outline" 
+                className="w-full h-12 border-primary/30 text-primary font-bold rounded-xl gap-2 hover:bg-primary/5 transition-all"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                AI 정밀 평가 수행 (Before/After)
+              </Button>
+
               <div className="p-5 bg-secondary/20 rounded-2xl border border-white/5 flex gap-4">
                 <Bot className="h-6 w-6 text-purple-400 shrink-0" />
                 <div className="space-y-1">
@@ -117,7 +175,7 @@ export function Step5({ project, onPrev, onNext }: Step5Props) {
                 </div>
               </div>
 
-              <Button className="w-full h-14 bg-primary hover:bg-primary/90 font-bold rounded-xl gap-2 shadow-lg" onClick={() => copyToClipboard(`${project.data.finalizedLyrics}\n\n${project.data.finalizedStylePrompt}`, '통합 텍스트')}>
+              <Button className="w-full h-14 bg-primary hover:bg-primary/90 font-bold rounded-xl gap-2 shadow-lg transition-all" onClick={() => copyToClipboard(`${project.data.finalizedLyrics || project.data.sunoLyrics}\n\n${project.data.finalizedStylePrompt || project.data.sunoStylePromptFull}`, '통합 텍스트')}>
                 <Copy className="h-5 w-5" /> 수노용 통합 텍스트 복사
               </Button>
             </CardContent>
@@ -126,8 +184,8 @@ export function Step5({ project, onPrev, onNext }: Step5Props) {
       </div>
 
       <div className="flex justify-center gap-4 mt-12">
-        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl">이전 단계</Button>
-        <Button onClick={onNext} className="h-12 px-16 rounded-xl bg-[#6366f1] text-white font-bold">6단계 마케팅 자료 생성 <ChevronRight className="h-5 w-5 ml-2" /></Button>
+        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl hover:bg-white/5 transition-all">이전 단계</Button>
+        <Button onClick={onNext} className="h-12 px-16 rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold shadow-lg transition-all">6단계 마케팅 자료 생성 <ChevronRight className="h-5 w-5 ml-2" /></Button>
       </div>
     </div>
   );

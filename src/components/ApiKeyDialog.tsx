@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -96,12 +95,9 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
+        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl">
           <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-            <button onClick={() => onOpenChange(false)} className="absolute right-6 top-6 text-white/70 hover:text-white transition-colors">
-              <X className="h-6 w-6" />
-            </button>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
@@ -151,12 +147,12 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
           </div>
 
           <div className="p-6 bg-[#1e293b] flex flex-row justify-end gap-3 border-t border-white/5">
-            <Button variant="ghost" onClick={handleReset} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px]">기본값</Button>
-            <Button variant="ghost" onClick={handleTestAll} disabled={testing} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] gap-2">
+            <Button variant="ghost" onClick={handleReset} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] transition-all">기본값</Button>
+            <Button variant="ghost" onClick={handleTestAll} disabled={testing} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] gap-2 transition-all">
               {testing && <Loader2 className="h-4 w-4 animate-spin" />}
               연결 테스트
             </Button>
-            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px]">저장</Button>
+            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px] transition-all shadow-lg">저장</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -191,7 +187,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8">
-            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs">확인</AlertDialogAction>
+            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs transition-all">확인</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
