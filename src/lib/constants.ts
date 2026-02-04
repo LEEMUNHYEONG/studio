@@ -34,6 +34,12 @@ export const CATEGORIES = {
   }
 };
 
+export const LYRICS_LENGTHS = [
+  { value: "short", label: "짧음 (1절 중심)" },
+  { value: "medium", label: "보통 (일반적인 곡 구성)" },
+  { value: "long", label: "긺 (서사가 풍부한 구성)" }
+];
+
 export const SOUND_SETTINGS = ["스테레오", "와이드 스테레오", "모노", "공간 오디오", "몰입형"];
 export const LOCATIONS = ["실외", "야외", "공원", "해변", "실내", "스튜디오", "라이브 하우스", "카페", "거리"];
 export const VOCAL_STYLES = [

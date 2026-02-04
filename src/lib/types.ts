@@ -23,6 +23,13 @@ export interface Project {
       element?: string[];
       location?: string[];
     };
+    additionalKeywords?: string;
+    lyricsLength?: string;
+    referenceLyrics?: {
+      title?: string;
+      artist?: string;
+      content?: string;
+    };
     
     // 2단계: 수노 변환
     sunoLyrics?: string;
