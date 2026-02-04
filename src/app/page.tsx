@@ -52,17 +52,19 @@ import {
 import { 
   useUser, 
   useFirestore, 
+  useAuth,
   useCollection, 
   useMemoFirebase, 
   updateDocumentNonBlocking,
   setDocumentNonBlocking,
   initiateAnonymousSignIn
 } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
+import { collection, doc, deleteDoc } from 'firebase/firestore';
 
 export default function LyricFlowApp() {
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
+  const auth = useAuth();
   const { toast } = useToast();
   
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
@@ -85,11 +87,11 @@ export default function LyricFlowApp() {
 
   useEffect(() => {
     setMounted(true);
-    if (!isUserLoading && !user) {
-      const auth = require('firebase/auth').getAuth();
+    // useAuth()에서 가져온 auth 인스턴스를 사용하여 안전하게 로그인 시도
+    if (!isUserLoading && !user && auth) {
       initiateAnonymousSignIn(auth);
     }
-  }, [user, isUserLoading]);
+  }, [user, isUserLoading, auth]);
 
   useEffect(() => {
     if (projects && projects.length > 0 && !activeProjectId) {
@@ -194,7 +196,7 @@ export default function LyricFlowApp() {
           onDeleteProject={(id) => {
             if (!db || !user) return;
             const docRef = doc(db, 'users', user.uid, 'projects', id);
-            require('firebase/firestore').deleteDoc(docRef);
+            deleteDoc(docRef);
           }}
           onSaveProject={() => { updateProject({}); toast({ title: "저장되었습니다." }); }}
         />

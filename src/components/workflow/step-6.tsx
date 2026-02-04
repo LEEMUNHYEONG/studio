@@ -77,7 +77,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     const totalSeconds = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSeconds / interval);
     
-    // 타임라인 씬 + 썸네일1, 배경1, 인물1 = 총 3개 추가
+    // 공식: ceil(총초 / 간격) + 3(썸네일, 배경, 인물)
     return baseScenes + 3;
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
