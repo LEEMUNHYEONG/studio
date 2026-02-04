@@ -97,17 +97,17 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
-          <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
-            <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[2rem] shadow-2xl [&>button]:hidden">
+          <DialogHeader className="p-8 bg-[#1e293b] text-white space-y-2 text-left relative">
+            <DialogTitle className="text-2xl font-black tracking-tight">API 키 설정</DialogTitle>
+            <DialogDescription className="text-sm opacity-60">
               AI 모델을 사용하기 위한 API 키를 입력하고 관리합니다.
             </DialogDescription>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
-            <div className="p-6 bg-[#f5f3ff] rounded-[24px] border border-[#e9e2ff] space-y-4 text-left">
-              <h4 className="text-[16px] font-bold text-[#a78bfa]">API 키 안내</h4>
+            <div className="p-6 bg-[#f5f3ff] rounded-2xl border border-[#e9e2ff] space-y-4 text-left">
+              <h4 className="text-base font-bold text-[#a78bfa]">API 키 안내</h4>
               <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
                 <li>• <strong>Gemini API 키</strong>: Google AI Studio에서 무료 발급</li>
                 <li>• <strong>OpenAI API 키</strong>: OpenAI Platform에서 발급 (유료)</li>
@@ -123,7 +123,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
                 placeholder="AIzaSy... 형식의 API 키"
-                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-2 focus:ring-[#a78bfa]" 
+                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-6 focus:ring-2 focus:ring-[#a78bfa] transition-all" 
               />
               {geminiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidGemini ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
@@ -140,7 +140,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 value={openaiKey}
                 onChange={(e) => setOpenaiKey(e.target.value)}
                 placeholder="sk-... 형식의 API 키"
-                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-2 focus:ring-[#a78bfa]" 
+                className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-6 focus:ring-2 focus:ring-[#a78bfa] transition-all" 
               />
               {openaiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidOpenAI ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
@@ -151,7 +151,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </div>
           </div>
 
-          <div className="p-6 bg-[#1e293b] flex flex-row justify-end gap-3 border-t border-white/5">
+          <div className="p-8 bg-[#1e293b] flex flex-row justify-end gap-3 border-t border-white/5">
             <Button variant="ghost" onClick={handleReset} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] transition-all">기본값</Button>
             <Button variant="ghost" onClick={handleTestAll} disabled={testing} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] gap-2 transition-all">
               {testing && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -163,26 +163,26 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       </Dialog>
 
       <AlertDialog open={testModalOpen} onOpenChange={setTestModalOpen}>
-        <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[24px] max-w-[400px] p-8 shadow-2xl">
-          <AlertDialogHeader className="space-y-4">
-            <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2 text-left uppercase tracking-tighter">
+        <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[2rem] max-w-[420px] p-10 shadow-2xl">
+          <AlertDialogHeader className="space-y-6">
+            <AlertDialogTitle className="text-xl font-black flex items-center gap-3 text-left uppercase tracking-tighter">
               📡 API 연결 테스트 결과
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="text-sm text-white space-y-6 pt-4 text-left">
-                <div className="space-y-3 font-bold text-[14px]">
+                <div className="space-y-4 font-bold text-base">
                   {testResults.openai.tested && (
-                    <div className="flex items-center gap-3">
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
-                        {testResults.openai.success ? <Check className="h-4 w-4 text-white" /> : <X className="h-4 w-4 text-white" />}
+                    <div className="flex items-center gap-4 p-4 bg-white/5 rounded-2xl">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${testResults.openai.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
+                        {testResults.openai.success ? <Check className="h-5 w-5 text-white" /> : <X className="h-5 w-5 text-white" />}
                       </div>
                       <span>OpenAI API: {testResults.openai.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
                   )}
                   {testResults.gemini.tested && (
-                    <div className="flex items-center gap-3">
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${testResults.gemini.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
-                        {testResults.gemini.success ? <Check className="h-4 w-4 text-white" /> : <X className="h-4 w-4 text-white" />}
+                    <div className="flex items-center gap-4 p-4 bg-white/5 rounded-2xl">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${testResults.gemini.success ? 'bg-[#22c55e]' : 'bg-red-500'}`}>
+                        {testResults.gemini.success ? <Check className="h-5 w-5 text-white" /> : <X className="h-5 w-5 text-white" />}
                       </div>
                       <span>Gemini API: {testResults.gemini.success ? '연결 성공' : '연결 실패'}</span>
                     </div>
@@ -191,8 +191,8 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="mt-8">
-            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-11 px-10 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-black rounded-xl text-xs transition-all uppercase tracking-widest shadow-lg shadow-blue-500/20">확인 완료</AlertDialogAction>
+          <AlertDialogFooter className="mt-10">
+            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-14 w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-black rounded-2xl text-sm transition-all uppercase tracking-widest shadow-lg shadow-blue-500/20">확인 완료</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

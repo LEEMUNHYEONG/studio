@@ -35,7 +35,6 @@ import {
   Download,
   RotateCcw,
   RefreshCw,
-  HelpCircle,
   BookOpen,
   Check,
   Edit3,
@@ -174,9 +173,9 @@ export default function LyricFlowApp() {
               <div className="flex items-center gap-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-bold text-white rounded-xl hover:bg-white/5 transition-all">
+                    <button className="flex items-center gap-2 h-10 px-5 bg-[#1e293b]/50 border border-white/10 text-xs font-bold text-white rounded-xl hover:bg-white/5 transition-all outline-none">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         {aiModel} 모드
                       </div>
                       <div className="bg-[#a855f7] px-2 py-0.5 rounded text-[10px] flex items-center gap-1">
@@ -184,7 +183,7 @@ export default function LyricFlowApp() {
                         {aiModel}
                       </div>
                       <ChevronDown className="h-3 w-3 opacity-50" />
-                    </Button>
+                    </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="bg-[#0f172a] border-white/10 text-white p-2 rounded-2xl shadow-2xl w-56">
                     <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-3 cursor-pointer py-3 text-xs font-bold rounded-xl focus:bg-white/5">
@@ -253,7 +252,7 @@ export default function LyricFlowApp() {
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
                     className={`flex items-center gap-2 px-8 py-3 rounded-full text-[13px] font-bold transition-all whitespace-nowrap border ${
-                      isActive ? 'bg-[#334155] text-white border-white/20 shadow-lg' : 'text-muted-foreground hover:text-white hover:bg-white/5 border-transparent'
+                      isActive ? 'bg-[#334155] text-white border-white/20 shadow-lg scale-105' : 'text-muted-foreground hover:text-white hover:bg-white/5 border-transparent'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -265,7 +264,9 @@ export default function LyricFlowApp() {
           </div>
 
           <main className="flex-1 overflow-y-auto p-10 w-full scrollbar-hide">
-            {activeProject && renderStep()}
+            <div className="max-w-7xl mx-auto">
+              {activeProject && renderStep()}
+            </div>
           </main>
         </SidebarInset>
       </div>

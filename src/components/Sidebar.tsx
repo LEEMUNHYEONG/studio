@@ -13,7 +13,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Project } from '@/lib/types';
-import { LayoutGrid, Save, Search, ChevronDown, Trash2, Edit, ListFilter, XCircle } from 'lucide-react';
+import { LayoutGrid, Save, Search, ChevronDown, Trash2, Edit, ListFilter, XCircle, Plus } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -33,7 +33,8 @@ export function Sidebar({
   activeProjectId, 
   onSelectProject, 
   onSaveProject,
-  onDeleteProject
+  onDeleteProject,
+  onNewProject
 }: SidebarProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState<'latest' | 'title' | 'step'>('latest');
@@ -64,11 +65,11 @@ export function Sidebar({
         </div>
         
         <div className="space-y-2">
-          <Button onClick={onSaveProject} className="w-full h-10 bg-[#a855f7] hover:bg-[#9333ea] text-white font-bold text-xs rounded-xl shadow-lg" variant="default">
+          <Button onClick={onSaveProject} className="w-full h-11 bg-[#a855f7] hover:bg-[#9333ea] text-white font-bold text-xs rounded-xl shadow-lg transition-all" variant="default">
             <Save className="h-4 w-4 mr-2" /> 현재 프로젝트 저장
           </Button>
-          <Button className="w-full h-10 bg-[#1e293b] hover:bg-black text-white font-bold text-xs rounded-xl" variant="ghost">
-            <Save className="h-4 w-4 mr-2" /> 저장 후 닫기
+          <Button onClick={onNewProject} className="w-full h-11 bg-[#1e293b] hover:bg-black text-white font-bold text-xs rounded-xl border border-white/5 transition-all" variant="ghost">
+            <Plus className="h-4 w-4 mr-2" /> 새 프로젝트 생성
           </Button>
         </div>
 
@@ -76,7 +77,7 @@ export function Sidebar({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input 
             placeholder="프로젝트 검색..." 
-            className="pl-9 h-10 bg-[#1e293b]/30 border-white/5 text-xs rounded-xl focus:ring-purple-500"
+            className="pl-9 h-11 bg-black/20 border-white/5 text-xs rounded-xl focus:ring-purple-500"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -85,7 +86,7 @@ export function Sidebar({
         <div className="mt-4">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="w-full h-10 justify-between text-xs bg-[#1e293b]/30 border-white/5 px-4 rounded-xl hover:bg-white/5">
+              <Button variant="outline" className="w-full h-11 justify-between text-xs bg-black/20 border-white/5 px-4 rounded-xl hover:bg-white/5">
                 <div className="flex items-center gap-2 font-bold text-white/70">
                   <ListFilter className="h-3.5 w-3.5" /> {sortLabels[sortOrder]}
                 </div>
@@ -109,14 +110,14 @@ export function Sidebar({
               <SidebarMenuItem key={project.id} className="group/item">
                 <div 
                   onClick={() => onSelectProject(project.id)}
-                  className={`rounded-xl transition-all border p-4 relative cursor-pointer ${
+                  className={`rounded-2xl transition-all border p-4 relative cursor-pointer ${
                     activeProjectId === project.id 
-                      ? 'bg-[#1e293b] border-[#a855f7]/50 text-white' 
+                      ? 'bg-white border-white text-black shadow-xl scale-[1.02]' 
                       : 'bg-[#1e293b]/20 border-white/5 hover:bg-[#1e293b]/40 text-white/70'
                   }`}
                 >
                   <div className="flex flex-col gap-1 pr-12">
-                    <span className="font-bold text-sm truncate">{project.title || "제목 없는 프로젝트"}</span>
+                    <span className={`font-bold text-sm truncate ${activeProjectId === project.id ? 'text-black' : 'text-white'}`}>{project.title || "제목 없는 프로젝트"}</span>
                     <div className="flex items-center gap-2 mt-1 opacity-60">
                       <Edit className="h-3 w-3" />
                       <span className="text-[10px]">수정일시 : {new Date(project.updatedAt).toLocaleDateString().slice(2)}</span>
@@ -124,14 +125,11 @@ export function Sidebar({
                   </div>
                   
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                    <button className="p-1.5 hover:bg-white/5 rounded-lg text-muted-foreground hover:text-white transition-colors">
-                      <Badge variant="outline" className="text-[9px] h-4 px-1.5 border-white/10">복제</Badge>
-                    </button>
                     <button 
                       onClick={(e) => { e.stopPropagation(); onDeleteProject(project.id); }}
                       className="p-1.5 hover:bg-red-500/10 rounded-lg text-muted-foreground hover:text-red-400 transition-colors"
                     >
-                      <Badge variant="outline" className="text-[9px] h-4 px-1.5 border-red-500/10">삭제</Badge>
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>

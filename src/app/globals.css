@@ -5,26 +5,26 @@
 
 @layer base {
   :root {
-    --background: 222 47% 6%;
+    --background: 222 47% 4%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
+    --card: 222 47% 6%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 7%;
+    --popover: 222 47% 5%;
     --popover-foreground: 210 40% 98%;
     --primary: 263 70% 50%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 217 32% 14%;
+    --secondary: 217 32% 12%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 14%;
+    --muted: 217 32% 12%;
     --muted-foreground: 215 20% 65%;
-    --accent: 217 32% 14%;
+    --accent: 217 32% 12%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 32% 14%;
-    --input: 217 32% 14%;
+    --border: 217 32% 12%;
+    --input: 217 32% 12%;
     --ring: 263 70% 50%;
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 }
 
@@ -53,9 +53,9 @@
 }
 
 input, textarea {
-  @apply bg-[#1e293b]/40 border-white/5 focus:border-[#a855f7]/50 focus:ring-0 transition-all outline-none;
+  @apply bg-black/20 border-white/5 focus:border-primary/50 focus:ring-0 transition-all outline-none;
 }
 
-.badge-active {
-  @apply bg-white text-black font-bold;
+.workflow-tab-active {
+  @apply bg-[#334155] text-white border-white/20 shadow-lg;
 }
