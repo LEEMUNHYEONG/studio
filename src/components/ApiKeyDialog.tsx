@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -116,7 +115,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               <ul className="space-y-2.5 text-[13px] text-gray-500 font-bold leading-relaxed">
                 <li className="flex gap-2"><span>•</span> <span><strong>Gemini API 키</strong>: Google AI Studio 발급</span></li>
                 <li className="flex gap-2"><span>•</span> <span><strong>OpenAI API 키</strong>: OpenAI Platform 발급</span></li>
-                <li className="flex gap-2"><span>•</span> <span>입력된 키는 소스 코드에 노출되지 않으며 브라우저에만 저장됩니다.</span></li>
+                <li className="flex gap-2"><span>•</span> <span>입력된 키는 브라우저 보안 저장소(LocalStorage)에만 저장됩니다.</span></li>
               </ul>
             </div>
 
@@ -173,7 +172,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               <div className="p-3 bg-blue-500/20 rounded-2xl">
                 <RefreshCw className="h-6 w-6 text-blue-400" />
               </div>
-              API 연결 테스트 결과
+              연결 테스트 결과
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="text-sm text-white space-y-6 pt-2 text-left">
@@ -184,9 +183,9 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                         {testResults.openai.success ? <Check className="h-6 w-6 text-white" /> : <X className="h-6 w-6 text-white" />}
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-xs text-muted-foreground uppercase opacity-50">OpenAI API Connection</span>
+                        <span className="text-xs text-muted-foreground uppercase opacity-50">OpenAI API</span>
                         <span className={testResults.openai.success ? 'text-emerald-400' : 'text-red-400'}>
-                          {testResults.openai.success ? '연결 성공' : '연결 실패 (키 확인 요망)'}
+                          {testResults.openai.success ? '연결 성공' : '연결 실패'}
                         </span>
                       </div>
                     </div>
@@ -197,9 +196,9 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                         {testResults.gemini.success ? <Check className="h-6 w-6 text-white" /> : <X className="h-6 w-6 text-white" />}
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-xs text-muted-foreground uppercase opacity-50">Gemini API Connection</span>
+                        <span className="text-xs text-muted-foreground uppercase opacity-50">Gemini API</span>
                         <span className={testResults.gemini.success ? 'text-emerald-400' : 'text-red-400'}>
-                          {testResults.gemini.success ? '연결 성공' : '연결 실패 (키 확인 요망)'}
+                          {testResults.gemini.success ? '연결 성공' : '연결 실패'}
                         </span>
                       </div>
                     </div>
