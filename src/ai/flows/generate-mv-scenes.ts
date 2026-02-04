@@ -2,7 +2,6 @@
 
 /**
  * @fileOverview 가사와 MV 설정을 바탕으로 씬별 미드저니 프롬프트와 핵심 프롬프트 3종을 생성합니다.
- * 504 타임아웃 방지를 위해 응답 품질은 유지하면서 프롬프트 로직을 최적화한 버전입니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -43,28 +42,27 @@ const prompt = ai.definePrompt({
     sceneCount: z.number()
   })},
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `You are a professional MV director and Midjourney expert. 
-Analyze the song lyrics and generate detailed image prompts for a music video.
+  prompt: `당신은 전문 MV 감독이자 미드저니 전문가입니다. 가사를 분석하여 뮤직비디오용 이미지 생성 프롬프트를 생성하세요.
 
-【SONG INFO】
-Lyrics: {{{cleanLyrics}}}
-Style: {{{stylePrompt}}}
+【곡 정보】
+가사: {{{cleanLyrics}}}
+스타일: {{{stylePrompt}}}
 
-【MV SETTINGS】
-Era: {{{settings.era}}}, Country: {{{settings.country}}}, Lighting: {{{settings.lighting}}}, Camera: {{{settings.cameraWork}}}, Mood: {{{settings.mood}}}
-Locations: {{#if settings.locations}}{{#each settings.locations}}{{{this}}}, {{/each}}{{/if}}
-Characters: {{#if settings.characters}}{{#each settings.characters}}Person(gender:{{gender}}, age:{{age}}, style:{{style}}), {{/each}}{{/if}}
+【MV 상세 설정】
+시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}, 분위기: {{{settings.mood}}}
+장소 목록: {{#if settings.locations}}{{#each settings.locations}}{{{this}}}, {{/each}}{{/if}}
+등장인물: {{#if settings.characters}}{{#each settings.characters}}성별:{{gender}}, 연령:{{age}}, 스타일:{{style}}; {{/each}}{{/if}}
 
-【REQUIRED OUTPUT】
-1. Generate exactly {{{sceneCount}}} chronological scenes for the music video timeline.
-2. For EACH scene, provide 'promptEn' as a detailed Midjourney prompt (60+ words) and 'promptKo' as its Korean translation.
-3. Midjourney prompts MUST include high-quality keywords: "photorealistic, 8k, cinematic lighting, hyper-detailed, unreal engine 5, masterwork".
-4. Also generate 3 Core Prompts at the end:
-   - thumbnailPrompt: Representing the song's soul.
-   - backgroundPrompt: Atmospheric location-only shot.
-   - characterPrompt: Detailed portrait focusing on emotion.
+【생성 요구사항】
+1. 가사의 흐름에 따라 정확히 {{{sceneCount}}}개의 장면(scenes)을 순서대로 생성하세요.
+2. 각 씬마다 'promptEn'은 미드저니 최적화 상세 영문 프롬프트(60단어 이상)를, 'promptKo'는 그에 대한 상세 한글 해석을 작성하세요.
+3. 영문 프롬프트에는 반드시 다음 고품질 키워드를 포함하세요: "photorealistic, 8k, cinematic lighting, hyper-detailed, unreal engine 5, masterwork".
+4. 마지막으로 다음 3대 핵심 프롬프트를 별도로 생성하세요:
+   - thumbnailPrompt: 곡의 영혼을 담은 썸네일용.
+   - backgroundPrompt: 인물 없이 장소의 분위기만 극대화한 배경용.
+   - characterPrompt: 인물의 감정과 특징에 집중한 인물 상세용.
 
-Output MUST be a pure JSON object. No conversational text.`,
+응답은 반드시 순수 JSON 객체여야 합니다.`,
 });
 
 export async function generateMVScenes(input: any) {
@@ -75,6 +73,7 @@ export async function generateMVScenes(input: any) {
   const sec = Number(input.settings.durationSec) || 0;
   const interval = Number(input.settings.interval) || 8;
   const totalSeconds = (min * 60) + sec;
+  // 3대 핵심 프롬프트를 제외한 순수 타임라인 씬 수
   const baseSceneCount = Math.ceil(totalSeconds / interval);
 
   try {
