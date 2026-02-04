@@ -5,8 +5,7 @@ import {openAI} from 'genkitx-openai';
 export const ai = genkit({
   plugins: [
     googleAI(),
-    // 환경 변수가 없을 때만 최소한의 플레이스홀더 사용
-    // 실제 호출 시 클라이언트에서 전달된 apiKey가 config를 통해 적용됩니다.
-    openAI({apiKey: process.env.OPENAI_API_KEY || 'sk-placeholder-key-for-init'})
+    // 초기화 시에는 최소한의 설정만 유지하며, 실제 호출 시 Flow에서 전달된 apiKey를 사용합니다.
+    openAI()
   ],
 });
