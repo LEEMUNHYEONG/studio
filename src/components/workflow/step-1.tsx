@@ -87,7 +87,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
       data: { 
         ...project.data, 
         originalLyrics: lyrics,
-        sunoLyrics: lyrics // 2단계로 자동 연동을 위해 즉시 저장
+        sunoLyrics: lyrics // 즉시 2단계 필드에 동기화
       },
       lastStep: Math.max(project.lastStep, 1)
     });
@@ -95,8 +95,9 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
     onNext();
   };
 
-  const handleNextWithSync = () => {
-    if (!project.data.sunoLyrics && project.data.originalLyrics) {
+  const handleManualNext = () => {
+    // 직접 작성 시에도 sunoLyrics가 비어있으면 복제
+    if (project.data.originalLyrics && !project.data.sunoLyrics) {
       onUpdate({
         data: {
           ...project.data,
@@ -208,11 +209,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                 ))}
               </div>
               
-              <Button 
-                onClick={handleGenerate} 
-                disabled={loading} 
-                className="w-full h-16 text-lg font-bold bg-white text-black hover:bg-white/90 rounded-2xl shadow-xl gap-3"
-              >
+              <Button onClick={handleGenerate} disabled={loading} className="w-full h-16 text-lg font-bold bg-white text-black hover:bg-white/90 rounded-2xl shadow-xl gap-3">
                 <Sparkles className="h-6 w-6 text-purple-600" />
                 {loading ? "AI가 영감을 얻는 중..." : "AI로 4개 가사 선택지 생성하기"}
               </Button>
@@ -220,7 +217,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
           )}
 
           <div className="flex justify-center pt-6">
-            <Button onClick={handleNextWithSync} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5]">
+            <Button onClick={handleManualNext} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5]">
               다음 단계로 <ChevronDown className="h-4 w-4 ml-2" />
             </Button>
           </div>

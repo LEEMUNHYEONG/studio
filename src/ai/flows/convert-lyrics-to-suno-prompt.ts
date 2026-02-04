@@ -41,7 +41,11 @@ export async function convertLyricsToSunoPrompt(
     return await convertLyricsToSunoPromptFlow(input);
   } catch (error: any) {
     console.error("AI Flow Error (convertLyricsToSunoPrompt):", error);
-    throw new Error(error.message || "AI 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.");
+    // 에러 발생 시 사용자 키가 누락되었는지 확인하여 더 구체적인 안내 제공
+    if (error.message?.includes('API_KEY')) {
+      throw new Error("API 키가 올바르지 않거나 설정되지 않았습니다. 관리자 메뉴에서 키를 확인해 주세요.");
+    }
+    throw new Error(error.message || "AI 생성 중 오류가 발생했습니다.");
   }
 }
 
@@ -82,12 +86,12 @@ const convertLyricsToSunoPromptFlow = ai.defineFlow(
     outputSchema: ConvertLyricsToSunoPromptOutputSchema,
   },
   async input => {
-    // 동적 API 키 적용을 위해 모델 문자열과 설정을 분리하여 사용
     const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
     
     const {output} = await prompt(input, {
       model: modelId,
       config: {
+        // 클라이언트에서 전달된 실제 API 키를 최우선 적용
         apiKey: input.apiKey,
       }
     });

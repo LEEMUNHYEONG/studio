@@ -87,18 +87,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       }
 
       setTestResults(results);
-      
-      const someFailed = (results.gemini.tested && !results.gemini.success) || 
-                         (results.openai.tested && !results.openai.success);
-      
-      if (someFailed) {
-        toast({
-          variant: "destructive",
-          title: "연결 테스트 실패",
-          description: "일부 키의 연결을 확인해 주세요."
-        });
-      }
-
       setTestModalOpen(true);
     } catch (e) {
       toast({
@@ -121,7 +109,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        {/* ShadCN 기본 닫기 버튼이 있으므로 상단 X 버튼 제거 */}
         <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl">
           <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
@@ -159,7 +146,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 placeholder="AIzaSy... 형식의 API 키"
                 className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-0 placeholder:text-gray-600" 
               />
-              <p className="text-[12px] text-gray-400 font-medium px-1">Google AI Studio에서 발급받은 키 입력</p>
               {geminiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidGemini ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
                   {isValidGemini ? <CheckCircle2 className="h-5 w-5 fill-white" /> : <AlertCircle className="h-5 w-5" />}
@@ -177,7 +163,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 placeholder="sk-... 형식의 API 키"
                 className="h-14 bg-[#1e293b] border-none text-white text-base rounded-2xl px-5 focus:ring-0 placeholder:text-gray-600" 
               />
-              <p className="text-[12px] text-gray-400 font-medium px-1">OpenAI Platform에서 발급받은 키 입력</p>
               {openaiKey && (
                 <div className={`flex items-center gap-2 h-12 px-4 rounded-xl border-l-[6px] ${isValidOpenAI ? 'bg-[#f0fdf4] border-[#22c55e] text-[#16a34a]' : 'bg-red-50 border-red-500 text-red-600'}`}>
                   {isValidOpenAI ? <CheckCircle2 className="h-5 w-5 fill-white" /> : <AlertCircle className="h-5 w-5" />}
@@ -188,28 +173,12 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
           </div>
 
           <div className="p-6 bg-[#1e293b] flex flex-row justify-end gap-3 border-t border-white/5">
-            <Button 
-              variant="ghost" 
-              onClick={handleReset} 
-              className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px]"
-            >
-              기본값
-            </Button>
-            <Button 
-              variant="ghost" 
-              onClick={handleTestAll}
-              disabled={testing}
-              className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] gap-2"
-            >
+            <Button variant="ghost" onClick={handleReset} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px]">기본값</Button>
+            <Button variant="ghost" onClick={handleTestAll} disabled={testing} className="h-12 px-8 bg-[#0f172a] hover:bg-black text-white font-bold rounded-xl text-[14px] gap-2">
               {testing && <Loader2 className="h-4 w-4 animate-spin" />}
               연결 테스트
             </Button>
-            <Button 
-              onClick={handleSave} 
-              className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px] shadow-xl shadow-purple-500/20"
-            >
-              저장
-            </Button>
+            <Button onClick={handleSave} className="h-12 px-10 bg-[#a78bfa] hover:bg-[#8b5cf6] text-white font-bold rounded-xl text-[14px] shadow-xl shadow-purple-500/20">저장</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -217,13 +186,9 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       <AlertDialog open={testModalOpen} onOpenChange={setTestModalOpen}>
         <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[24px] max-w-[400px] p-8 shadow-2xl">
           <AlertDialogHeader className="space-y-4">
-            <div className="flex flex-col gap-1 text-left">
-              <span className="text-xs text-gray-400 font-bold uppercase tracking-widest">이 페이지 내용:</span>
-              <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2 text-left">
-                📡 API 연결 테스트 결과
-              </AlertDialogTitle>
-            </div>
-            {/* 하이드레이션 오류 해결: asChild 사용 및 div로 래핑 */}
+            <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2 text-left">
+              📡 API 연결 테스트 결과
+            </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="text-sm text-white space-y-6 pt-4 text-left">
                 <div className="space-y-3 font-bold text-[14px]">
@@ -244,7 +209,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                     </div>
                   )}
                 </div>
-                
                 {allSuccess && (
                   <div className="flex items-center gap-3 font-bold text-[14px] pt-2 text-[#22c55e]">
                     <div className="w-5 h-5 rounded-full bg-[#22c55e] flex items-center justify-center">
@@ -257,12 +221,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8">
-            <AlertDialogAction 
-              onClick={() => setTestModalOpen(false)}
-              className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs shadow-lg shadow-blue-500/20"
-            >
-              확인
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-10 px-8 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold rounded-full text-xs shadow-lg shadow-blue-500/20">확인</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
