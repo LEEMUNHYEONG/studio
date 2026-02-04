@@ -69,7 +69,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
-  // 예상 생성 씬 수: (영상 길이 / 간격) + 핵심 3종(썸네일, 배경, 인물)
+  // 예상 생성 씬 수: (가사 기반 씬) + 3(썸네일, 배경, 인물)
   const totalSeconds = (parseInt(mvSettings.durationMin || "0") * 60) + parseInt(mvSettings.durationSec || "0");
   const baseScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
   const totalExpectedScenes = baseScenes > 0 ? baseScenes + 3 : 3;
