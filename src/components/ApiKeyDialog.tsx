@@ -56,7 +56,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
 
   const handleSave = () => {
     storage.saveApiKeys({ gemini: geminiKey, openai: openaiKey });
-    toast({ title: "API 키 저장 완료", description: "브라우저 보안 저장소에 암호화되어 저장되었습니다." });
+    toast({ title: "API 키 저장 완료", description: "브라우저 보안 저장소에 저장되었습니다." });
     onOpenChange(false);
   };
 
@@ -97,7 +97,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[500px] p-0 overflow-hidden border-none bg-white rounded-[2.5rem] shadow-[0_30px_100px_rgba(0,0,0,0.4)] [&>button]:hidden">
+        <DialogContent className="max-w-[500px] p-0 overflow-hidden border-none bg-white rounded-[2.5rem] shadow-2xl [&>button]:hidden">
           <DialogHeader className="p-10 bg-[#1e293b] text-white space-y-3 text-left relative overflow-hidden">
             <div className="absolute top-0 right-0 p-10 opacity-10">
               <ShieldCheck className="h-24 w-24" />
@@ -114,16 +114,16 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 <ShieldCheck className="h-4 w-4" /> 보안 안내
               </h4>
               <ul className="space-y-2.5 text-[13px] text-gray-500 font-bold leading-relaxed">
-                <li className="flex gap-2"><span>•</span> <span><strong>Gemini API 키</strong>: Google AI Studio 발급 (무료)</span></li>
-                <li className="flex gap-2"><span>•</span> <span><strong>OpenAI API 키</strong>: OpenAI Platform 발급 (유료)</span></li>
-                <li className="flex gap-2"><span>•</span> <span>입력된 키는 소스 코드에 절대 노출되지 않으며 암호화 저장됩니다.</span></li>
+                <li className="flex gap-2"><span>•</span> <span><strong>Gemini API 키</strong>: Google AI Studio 발급</span></li>
+                <li className="flex gap-2"><span>•</span> <span><strong>OpenAI API 키</strong>: OpenAI Platform 발급</span></li>
+                <li className="flex gap-2"><span>•</span> <span>입력된 키는 소스 코드에 노출되지 않으며 브라우저에만 저장됩니다.</span></li>
               </ul>
             </div>
 
             <div className="space-y-4 text-left">
               <Label className="text-[14px] font-black text-gray-400 uppercase tracking-widest ml-1">Gemini API Key</Label>
               <Input 
-                type="text"
+                type="password"
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
                 placeholder="AIzaSy... 형식의 API 키"
@@ -140,7 +140,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             <div className="space-y-4 text-left">
               <Label className="text-[14px] font-black text-gray-400 uppercase tracking-widest ml-1">OpenAI API Key</Label>
               <Input 
-                type="text"
+                type="password"
                 value={openaiKey}
                 onChange={(e) => setOpenaiKey(e.target.value)}
                 placeholder="sk-... 형식의 API 키"
@@ -167,7 +167,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
       </Dialog>
 
       <AlertDialog open={testModalOpen} onOpenChange={setTestModalOpen}>
-        <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[2.5rem] max-w-[450px] p-12 shadow-[0_40px_120px_rgba(0,0,0,0.6)]">
+        <AlertDialogContent className="bg-[#1e293b] border-none text-white rounded-[2.5rem] max-w-[450px] p-12 shadow-2xl">
           <AlertDialogHeader className="space-y-8">
             <AlertDialogTitle className="text-2xl font-black flex items-center gap-4 text-left uppercase tracking-tighter">
               <div className="p-3 bg-blue-500/20 rounded-2xl">
@@ -209,7 +209,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-12">
-            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-16 w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-black rounded-[1.5rem] text-base transition-all uppercase tracking-widest shadow-[0_15px_40px_rgba(59,130,246,0.3)]">확인 완료</AlertDialogAction>
+            <AlertDialogAction onClick={() => setTestModalOpen(false)} className="h-16 w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-black rounded-[1.5rem] text-base transition-all uppercase tracking-widest">확인 완료</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
