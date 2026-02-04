@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -122,14 +121,10 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
-          <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0">
-            <div className="flex justify-between items-center">
-              <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-              <button onClick={() => onOpenChange(false)} className="text-white/60 hover:text-white transition-colors">
-                <X className="h-6 w-6" />
-              </button>
-            </div>
+        {/* ShadCN 기본 닫기 버튼이 있으므로 상단 X 버튼 제거 */}
+        <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl">
+          <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left">
+            <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
@@ -138,11 +133,11 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
               <ul className="space-y-2 text-[13px] text-gray-500 font-medium">
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span><span className="font-bold">Gemini API 키:</span> <a href="https://aistudio.google.com/apikey" target="_blank" className="text-[#a78bfa] underline">Google AI Studio</a>에서 무료로 발급</span>
+                  <span><span className="font-bold">Gemini API 키:</span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="text-[#a78bfa] underline">Google AI Studio</a>에서 무료로 발급</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
-                  <span><span className="font-bold">OpenAI API 키:</span> <a href="https://platform.openai.com/api-keys" target="_blank" className="text-[#a78bfa] underline">OpenAI Platform</a>에서 발급 (유료)</span>
+                  <span><span className="font-bold">OpenAI API 키:</span> <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-[#a78bfa] underline">OpenAI Platform</a>에서 발급 (유료)</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-gray-400 rounded-full shrink-0" />
@@ -228,6 +223,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 📡 API 연결 테스트 결과
               </AlertDialogTitle>
             </div>
+            {/* 하이드레이션 오류 해결: asChild 사용 및 div로 래핑 */}
             <AlertDialogDescription asChild>
               <div className="text-sm text-white space-y-6 pt-4 text-left">
                 <div className="space-y-3 font-bold text-[14px]">

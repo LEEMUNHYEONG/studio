@@ -6,7 +6,7 @@ import {openAI} from 'genkitx-openai';
 export const ai = genkit({
   plugins: [
     googleAI(),
-    // 서버 기동 시 환경 변수 누락으로 인한 크래시 방지를 위해 더미 키 설정
-    openAI({ apiKey: process.env.OPENAI_API_KEY || 'dummy-key-for-initialization' })
+    // 초기화 시 더미 키를 제거하여 클라이언트에서 전달되는 동적 키가 정상 작동하도록 함
+    openAI()
   ],
 });
