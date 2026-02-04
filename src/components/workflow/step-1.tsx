@@ -78,10 +78,26 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
   const selectLyrics = (lyrics: string) => {
     onUpdate({ 
       title: lyrics.split('\n')[0].replace(/[\[\]]/g, ''),
-      data: { ...project.data, originalLyrics: lyrics },
+      data: { 
+        ...project.data, 
+        originalLyrics: lyrics,
+        sunoLyrics: project.data.sunoLyrics || lyrics // 2단계로 자동 연동을 위해 미리 저장
+      },
       lastStep: Math.max(project.lastStep, 1)
     });
     setShowOptions(false);
+    onNext();
+  };
+
+  const handleNextWithSync = () => {
+    if (!project.data.sunoLyrics && project.data.originalLyrics) {
+      onUpdate({
+        data: {
+          ...project.data,
+          sunoLyrics: project.data.originalLyrics
+        }
+      });
+    }
     onNext();
   };
 
@@ -168,9 +184,9 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {Object.entries(CATEGORIES).map(([key, cat]) => (
                   <div key={key} className="space-y-3">
-                    <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{cat.label}</Label>
+                    <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest text-left">{cat.label}</Label>
                     <div className="flex flex-wrap gap-1.5">
-                      {cat.items.slice(0, 15).map(item => {
+                      {cat.items.map(item => {
                         const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
                         return (
                           <Badge 
@@ -198,7 +214,7 @@ export function Step1({ project, onUpdate, onNext }: Step1Props) {
           )}
 
           <div className="flex justify-center pt-6">
-            <Button onClick={onNext} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5]">
+            <Button onClick={handleNextWithSync} className="h-12 px-16 text-base font-bold rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5]">
               다음 단계로 <ChevronDown className="h-4 w-4 ml-2" />
             </Button>
           </div>

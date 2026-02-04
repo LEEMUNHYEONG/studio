@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Sidebar } from "@/components/Sidebar";
 import { storage } from '@/lib/storage';
@@ -53,6 +54,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+const generateId = () => {
+  if (typeof window !== 'undefined' && window.crypto?.randomUUID) {
+    return `proj_${Date.now()}_${window.crypto.randomUUID().slice(0, 8)}`;
+  }
+  return `proj_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
+
 export default function LyricFlowApp() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
@@ -65,9 +73,11 @@ export default function LyricFlowApp() {
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(true);
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
+  const [mounted, setMounted] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
+    setMounted(true);
     const loadedProjects = storage.getProjects();
     setProjects(loadedProjects);
     if (loadedProjects.length > 0) {
@@ -79,9 +89,9 @@ export default function LyricFlowApp() {
     setEditMode(settings.editMode);
   }, []);
 
-  const handleNewProject = () => {
+  const handleNewProject = useCallback(() => {
     const newProject: Project = {
-      id: `proj_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
+      id: generateId(),
       title: "",
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -96,25 +106,29 @@ export default function LyricFlowApp() {
     const updated = storage.getProjects();
     setProjects(updated);
     setActiveProject(newProject);
-  };
+  }, []);
 
-  const updateProject = (updates: Partial<Project>) => {
-    if (!activeProject) return;
-    
-    const updatedData = updates.data ? { ...activeProject.data, ...updates.data } : activeProject.data;
-    
-    const updated = { 
-      ...activeProject, 
-      ...updates,
-      data: updatedData,
-      updatedAt: Date.now(),
-      lastStep: Math.max(activeProject.lastStep, updates.currentStep || activeProject.currentStep || 1)
-    };
-    
-    setActiveProject(updated);
-    storage.saveProject(updated);
-    setProjects(storage.getProjects());
-  };
+  const updateProject = useCallback((updates: Partial<Project>) => {
+    setActiveProject(prev => {
+      if (!prev) return null;
+      const updatedData = updates.data ? { ...prev.data, ...updates.data } : prev.data;
+      const updated = { 
+        ...prev, 
+        ...updates,
+        data: updatedData,
+        updatedAt: Date.now(),
+        lastStep: Math.max(prev.lastStep || 1, updates.currentStep || prev.currentStep || 1)
+      };
+      
+      // 스토리지 저장은 비동기적으로 처리하거나 최적화 필요
+      setTimeout(() => {
+        storage.saveProject(updated);
+        setProjects(storage.getProjects());
+      }, 0);
+      
+      return updated;
+    });
+  }, []);
 
   const handleSelectProject = (id: string) => {
     const project = projects.find(p => p.id === id);
@@ -136,7 +150,7 @@ export default function LyricFlowApp() {
     if (source) {
       const duplicated: Project = {
         ...source,
-        id: `proj_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`,
+        id: generateId(),
         title: `${source.title} (복사본)`,
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -222,6 +236,8 @@ export default function LyricFlowApp() {
       default: return <Step1 project={activeProject} onUpdate={updateProject} onNext={() => updateProject({ currentStep: 2 })} />;
     }
   };
+
+  if (!mounted) return null;
 
   return (
     <SidebarProvider defaultOpen={true}>

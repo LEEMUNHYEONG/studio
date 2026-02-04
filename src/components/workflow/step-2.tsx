@@ -30,14 +30,21 @@ interface Step2Props {
 
 export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
   const [loading, setLoading] = useState(false);
+  const [synced, setSynced] = useState(false);
   const { toast } = useToast();
 
-  // 1단계 가사가 2단계 수노용 가사 필드에 비어있을 경우 자동으로 복사
+  // 1단계 가사가 2단계 수노용 가사 필드에 비어있을 경우 자동으로 복사 (마운트 시 1회)
   useEffect(() => {
-    if (!project.data.sunoLyrics && project.data.originalLyrics) {
-      onUpdate({ data: { ...project.data, sunoLyrics: project.data.originalLyrics } });
+    if (!synced && !project.data.sunoLyrics && project.data.originalLyrics) {
+      onUpdate({
+        data: {
+          ...project.data,
+          sunoLyrics: project.data.originalLyrics
+        }
+      });
+      setSynced(true);
     }
-  }, [project.data.sunoLyrics, project.data.originalLyrics, onUpdate, project.data]);
+  }, [project.data.sunoLyrics, project.data.originalLyrics, synced, onUpdate, project.data]);
 
   const handleToggleTag = (field: keyof Project['data'], item: string) => {
     const current = (project.data[field] as string[]) || [];
@@ -94,7 +101,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="space-y-6">
+        <div className="space-y-6 text-left">
           <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
             <CardContent className="p-6 space-y-6">
               <div className="space-y-3">
@@ -111,7 +118,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
                 <Textarea 
                   value={project.data.sunoLyrics || ''} 
                   onChange={(e) => onUpdate({ data: { ...project.data, sunoLyrics: e.target.value } })} 
-                  className="bg-[#1e293b]/40 border-white/10 min-h-[600px] text-sm font-mono leading-relaxed" 
+                  className="bg-[#1e293b]/40 border-white/10 min-h-[600px] text-sm font-mono leading-relaxed text-purple-200" 
                   placeholder="지침서에 따른 [ ] 태그와 지시어가 포함됩니다."
                 />
               </div>
@@ -119,7 +126,7 @@ export function Step2({ project, onUpdate, onNext, onPrev }: Step2Props) {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 text-left">
           <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
             <CardContent className="p-6 space-y-8">
               <div className="space-y-4">
