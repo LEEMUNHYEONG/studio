@@ -105,7 +105,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
     onUpdate({
       data: { 
         ...project.data, 
-        sunoLyrics: project.data.sunoLyrics || project.data.originalLyrics 
+        sunoLyrics: project.data.originalLyrics || project.data.sunoLyrics 
       }
     });
     onNext();

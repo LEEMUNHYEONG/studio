@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -35,6 +34,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
   const { toast } = useToast();
 
   useEffect(() => {
+    // 1단계에서 2단계로 넘어올 때 가사가 비어있으면 자동 복사
     if (!project.data.sunoLyrics && project.data.originalLyrics) {
       onUpdate({
         data: {
@@ -66,6 +66,10 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
       const settings = storage.getSettings();
       const keys = storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+
+      if (!apiKey) {
+        throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
+      }
 
       const result = await convertLyricsToSunoPrompt({
         lyrics: lyricsToUse,

@@ -49,7 +49,8 @@ export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyr
   
   try {
     const {output} = await finalEvalPrompt(input, {
-      model: ai.model(modelId, { apiKey: input.apiKey })
+      model: modelId,
+      config: { apiKey: input.apiKey }
     });
     return output!;
   } catch (error: any) {

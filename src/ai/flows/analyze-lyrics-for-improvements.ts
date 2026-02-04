@@ -69,7 +69,8 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
     
     try {
       const {output} = await prompt(input, {
-        model: ai.model(modelId, { apiKey: input.apiKey })
+        model: modelId,
+        config: { apiKey: input.apiKey }
       });
       return output!;
     } catch (error: any) {
