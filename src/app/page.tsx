@@ -174,18 +174,18 @@ export default function LyricFlowApp() {
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
           <header className="flex flex-col items-center pt-10 pb-6 px-10 border-b border-white/5 bg-[#020617]/80 backdrop-blur-md z-10">
-            <div className="flex items-center gap-3 text-4xl font-black tracking-tighter">
-              <Music2 className="h-10 w-10 text-[#a855f7]" />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-200 to-gray-400">Music Creator</span>
+            <div className="flex items-center gap-3 text-5xl font-black tracking-tighter">
+              <Music2 className="h-12 w-12 text-[#a855f7]" />
+              <span className="text-white">Music</span>
             </div>
-            <p className="mt-3 text-[13px] font-black text-muted-foreground/60 tracking-widest uppercase text-center">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
+            <p className="mt-3 text-[13px] font-black text-muted-foreground/60 tracking-tight text-center">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
-            <div className="w-full flex justify-between items-center mt-8">
+            <div className="w-full flex justify-between items-center mt-10">
               <div className="flex items-center gap-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-black text-white min-w-[160px] rounded-xl hover:bg-white/5 shadow-lg">
-                      {aiModel === 'ChatGPT' ? '🤖 ChatGPT (Writer)' : '🔮 Gemini (Analysis)'} <ChevronDown className="h-3 w-3 opacity-50" />
+                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#1e293b]/50 border-white/10 text-xs font-bold text-white min-w-[160px] rounded-xl hover:bg-white/5 transition-all">
+                      {aiModel === 'ChatGPT' ? <><span className="text-purple-400">🤖</span> ChatGPT (Writer)</> : <><span className="text-purple-400">🔮</span> Gemini (Analysis)</>} <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="bg-[#0f172a] border-white/20 text-white p-1 rounded-xl shadow-2xl w-48">
@@ -197,7 +197,7 @@ export default function LyricFlowApp() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <div className="text-[10px] font-black px-4 py-2 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter shadow-sm">AI Workflow Active</div>
+                <div className="text-[10px] font-black px-4 py-2 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-tighter shadow-sm">AI WORKFLOW ACTIVE</div>
               </div>
 
               <div className="flex items-center gap-2">
@@ -238,8 +238,8 @@ export default function LyricFlowApp() {
             </div>
           </header>
 
-          <div className="px-10 mt-8">
-            <div className="flex items-center gap-1.5 bg-[#1e293b]/30 p-1.5 rounded-2xl border border-white/5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide shadow-inner">
+          <div className="px-10 mt-10">
+            <div className="flex items-center gap-4 bg-transparent p-1.5 max-w-5xl mx-auto overflow-x-auto scrollbar-hide">
               {steps.map((step) => {
                 const Icon = step.icon;
                 const isActive = (activeProject?.currentStep || 1) === step.id;
@@ -248,8 +248,8 @@ export default function LyricFlowApp() {
                   <button
                     key={step.id}
                     onClick={() => updateProject({ currentStep: step.id })}
-                    className={`flex items-center gap-2.5 px-6 py-3 rounded-xl text-[13px] font-black transition-all whitespace-nowrap relative ${
-                      isActive ? 'bg-[#a855f7] text-white shadow-xl scale-105 z-10' : 'text-muted-foreground hover:text-white hover:bg-white/5'
+                    className={`flex items-center gap-2.5 px-8 py-3.5 rounded-full text-[13px] font-black transition-all whitespace-nowrap border ${
+                      isActive ? 'bg-[#a855f7] text-white border-[#a855f7] shadow-xl shadow-purple-500/30' : 'text-muted-foreground hover:text-white hover:bg-white/5 border-white/5'
                     }`}
                   >
                     <Icon className={`h-4 w-4 ${isActive ? 'text-white' : isCompleted ? 'text-emerald-400' : 'text-muted-foreground'}`} />
