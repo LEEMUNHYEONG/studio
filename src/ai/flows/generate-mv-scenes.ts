@@ -9,7 +9,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const MVSceneSchema = z.object({
-  time: z.string().describe('씬 시작 시간 (00:00)'),
+  time: z.string().describe('씬 시작 시간 (MM:SS)'),
   scene: z.string().describe('장면 요약 (한글)'),
   promptKo: z.string().describe('미드저니용 한글 상세 프롬프트 (60단어 이상)'),
   promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (60단어 이상)'),
@@ -57,14 +57,14 @@ Locations: {{#each settings.locations}}{{{this}}}, {{/each}}
 Characters: {{#each settings.characters}}Person(gender:{{gender}}, age:{{age}}, style:{{style}}), {{/each}}
 
 【REQUIRED OUTPUT】
-1. Exactly {{{sceneCount}}} chronological scenes.
-2. Each 'promptEn' must be 60+ words, Midjourney ready: "photorealistic, 8k, cinematic lighting, hyper-detailed".
+1. Generate exactly {{{sceneCount}}} chronological scenes.
+2. Each 'promptEn' and 'promptKo' must be 60+ words, Midjourney ready: "photorealistic, 8k, cinematic lighting, hyper-detailed".
 3. Also generate 3 Core Prompts:
-   - thumbnailPrompt: Striking hero image.
-   - backgroundPrompt: Location only (no people).
-   - characterPrompt: Best portrait of the main character.
+   - thumbnailPrompt: Striking hero image for the song.
+   - backgroundPrompt: Location-only atmospheric shot (no people).
+   - characterPrompt: Detailed portrait of the main character.
 
-Output MUST be a pure JSON object following the schema. Do not add conversational text.`,
+Output MUST be a pure JSON object. No conversational text.`,
 });
 
 export async function generateMVScenes(input: any) {
@@ -97,12 +97,12 @@ export async function generateMVScenes(input: any) {
     });
 
     if (!output || !output.scenes) {
-      throw new Error("AI가 유효한 씬 데이터를 생성하지 못했습니다.");
+      throw new Error("AI가 유효한 데이터를 생성하지 못했습니다.");
     }
 
     return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
-    throw new Error(error.message || "서버 응답 오류가 발생했습니다. 생성을 다시 시도해 주세요.");
+    throw new Error(error.message || "서버 응답 오류가 발생했습니다. 설정을 확인하고 다시 시도해 주세요.");
   }
 }

@@ -205,10 +205,10 @@ export default function LyricFlowApp() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="bg-[#0f172a] border-white/10 text-white p-2 rounded-2xl shadow-2xl w-56">
                     <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-3 cursor-pointer py-3 text-xs font-bold rounded-xl focus:bg-white/5">
-                      🤖 ChatGPT (Writer)
+                      <Check className="h-4 w-4" /> ChatGPT (Writer)
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-3 cursor-pointer py-3 text-xs font-bold rounded-xl focus:bg-white/5">
-                      🔮 Gemini (Analyst)
+                      <Zap className="h-4 w-4" /> Gemini (Analyst)
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

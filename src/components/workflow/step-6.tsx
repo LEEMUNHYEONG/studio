@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,14 +10,12 @@ import {
   Megaphone, 
   Copy, 
   ChevronLeft, 
-  RefreshCw, 
   Sparkles, 
   Youtube, 
   Music2, 
   Hash, 
   Video, 
   Subtitles, 
-  Bot,
   Clock,
   Layers,
   MapPin,
@@ -38,8 +36,7 @@ import { storage } from '@/lib/storage';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { MV_ERAS, MV_COUNTRIES, MV_LOCATIONS, MV_LIGHTING, MV_CAMERA, MV_MOODS } from '@/lib/constants';
+import { MV_ERAS, MV_COUNTRIES, MV_LOCATIONS, MV_LIGHTING, MV_CAMERA } from '@/lib/constants';
 
 interface Step6Props {
   project: Project;
@@ -69,10 +66,11 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
     customSettings: ""
   });
 
-  // 예상 생성 씬 수: (가사 기반 씬) + 3(썸네일, 배경, 인물)
-  const totalSeconds = (parseInt(mvSettings.durationMin || "0") * 60) + parseInt(mvSettings.durationSec || "0");
-  const baseScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
-  const totalExpectedScenes = baseScenes > 0 ? baseScenes + 3 : 3;
+  const totalExpectedScenes = useMemo(() => {
+    const totalSeconds = (parseInt(mvSettings.durationMin || "0") * 60) + parseInt(mvSettings.durationSec || "0");
+    const baseScenes = Math.ceil(totalSeconds / (parseInt(mvSettings.interval || "8") || 8));
+    return baseScenes > 0 ? baseScenes + 3 : 3;
+  }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
     const updated = { ...mvSettings, ...updates };
@@ -403,7 +401,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel }: Step6Pr
         </TabsContent>
 
         <TabsContent value="youtube" className="space-y-6">
-          <div className="flex justify-end"><Button onClick={handleGenerateMarketing} disabled={loading} className="bg-[#6366f1] h-14 px-10 font-black rounded-2xl gap-3">{loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />} AI 마케팅 에셋 생성</Button></div>
+          <div className="flex justify-end"><Button onClick={handleGenerateMarketing} disabled={loading} className="bg-[#6366f1] h-14 px-10 font-black rounded-2xl gap-3">AI 마케팅 에셋 생성</Button></div>
           <Card className="bg-[#0f172a] border-white/5 rounded-[2.5rem] shadow-2xl"><CardContent className="p-12 space-y-6"><Label className="text-xl font-black flex items-center gap-3 text-red-400"><Youtube className="h-6 w-6" /> 유튜브 상세 설명란</Label><Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[450px] bg-black/40 border-none rounded-[1.5rem] p-10 font-medium" /></CardContent></Card>
         </TabsContent>
       </Tabs>
