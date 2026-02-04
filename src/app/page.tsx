@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -178,7 +179,7 @@ export default function LyricFlowApp() {
               <Music2 className="h-10 w-10 text-[#a855f7]" />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-purple-200 to-gray-400">Music Creator</span>
             </div>
-            <p className="mt-3 text-[13px] font-black text-muted-foreground/60 tracking-widest uppercase">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
+            <p className="mt-3 text-[13px] font-black text-muted-foreground/60 tracking-widest uppercase text-center">AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기</p>
             
             <div className="w-full flex justify-between items-center mt-8">
               <div className="flex items-center gap-4">
@@ -203,7 +204,7 @@ export default function LyricFlowApp() {
               <div className="flex items-center gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-black transition-all">
+                    <Button variant="outline" size="sm" className="h-10 px-5 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-bold transition-all">
                       <Settings className="h-4 w-4" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
                     </Button>
                   </DropdownMenuTrigger>

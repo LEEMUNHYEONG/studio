@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -99,8 +100,8 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
         <DialogContent className="max-w-[480px] p-0 overflow-hidden border-none bg-white rounded-[32px] shadow-2xl [&>button]:hidden">
           <DialogHeader className="p-6 bg-[#1e293b] text-white space-y-0 text-left relative">
             <DialogTitle className="text-xl font-bold tracking-tight">API 키 설정</DialogTitle>
-            <DialogDescription asChild>
-              <div className="sr-only">Gemini 및 OpenAI API 키를 설정합니다.</div>
+            <DialogDescription className="text-xs text-white/60">
+              AI 모델을 사용하기 위한 API 키를 입력하고 관리합니다.
             </DialogDescription>
           </DialogHeader>
 

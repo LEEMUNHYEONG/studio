@@ -1,3 +1,4 @@
+
 export const CATEGORIES = {
   era: {
     label: "⌛ 시대 (다중 선택 가능)",
