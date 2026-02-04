@@ -3,8 +3,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
-import {openAI} from 'genkitx-openai';
 
 const GenerateLyricsFromThemeInputSchema = z.object({
   theme: z.string().describe('노래의 주제.'),
@@ -57,12 +55,13 @@ const generateLyricsFromThemeFlow = ai.defineFlow(
     outputSchema: GenerateLyricsFromThemeOutputSchema,
   },
   async input => {
-    const selectedModel = input.model === 'ChatGPT' 
-      ? openAI.model('gpt-4o-mini', { apiKey: input.apiKey })
-      : googleAI.model('gemini-1.5-flash', { apiKey: input.apiKey });
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
 
     const {output} = await generateLyricsPrompt(input, {
-      model: selectedModel,
+      model: modelId,
+      config: {
+        apiKey: input.apiKey,
+      }
     });
     return output!;
   }

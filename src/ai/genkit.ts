@@ -6,7 +6,7 @@ import {openAI} from 'genkitx-openai';
 export const ai = genkit({
   plugins: [
     googleAI(),
-    // 환경 변수가 없을 경우 startup crash를 방지하기 위해 플레이스홀더 설정
-    openAI({ apiKey: process.env.OPENAI_API_KEY || 'undefined' })
+    // 서버 기동 시 환경 변수 누락으로 인한 크래시 방지를 위해 더미 키 설정
+    openAI({ apiKey: process.env.OPENAI_API_KEY || 'dummy-key-for-initialization' })
   ],
 });

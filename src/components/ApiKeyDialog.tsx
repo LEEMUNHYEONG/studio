@@ -130,9 +130,6 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
                 <X className="h-6 w-6" />
               </button>
             </div>
-            <DialogDescription className="sr-only">
-              AI 기능을 사용하기 위한 Gemini 및 OpenAI API 키를 관리합니다.
-            </DialogDescription>
           </DialogHeader>
 
           <div className="p-8 space-y-8 bg-white max-h-[70vh] overflow-y-auto scrollbar-hide">
@@ -227,7 +224,7 @@ export function ApiKeyDialog({ open, onOpenChange }: ApiKeyDialogProps) {
           <AlertDialogHeader className="space-y-4">
             <div className="flex flex-col gap-1 text-left">
               <span className="text-xs text-gray-400 font-bold uppercase tracking-widest">이 페이지 내용:</span>
-              <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2">
+              <AlertDialogTitle className="text-[16px] font-bold flex items-center gap-2 text-left">
                 📡 API 연결 테스트 결과
               </AlertDialogTitle>
             </div>
