@@ -1,5 +1,8 @@
-
 'use server';
+
+/**
+ * @fileOverview 가사를 수노용 프롬프트로 변환하는 AI 플로우입니다.
+ */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
@@ -50,14 +53,19 @@ const prompt = ai.definePrompt({
 
 export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyricsToSunoPromptInputSchema>) {
   try {
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
+    const isChatGPT = input.model === 'ChatGPT';
+    const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-1.5-flash';
+    
+    // Genkit 1.x에서 API 키를 동적으로 전달하는 방식
     const {output} = await prompt(input, {
       model: modelId,
-      config: { apiKey: input.apiKey }
+      config: { 
+        apiKey: input.apiKey // 사용자가 입력한 키를 우선 적용
+      }
     });
     return output!;
   } catch (error: any) {
-    console.error("AI Flow Error:", error);
+    console.error("AI Flow Error (convertLyricsToSunoPrompt):", error);
     throw new Error(error.message || "AI 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.");
   }
 }

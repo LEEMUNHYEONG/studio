@@ -1,4 +1,3 @@
-
 export const CATEGORIES = {
   era: {
     label: "⌛ 시대 (다중 선택 가능)",
@@ -35,10 +34,10 @@ export const CATEGORIES = {
 };
 
 export const SOUND_SETTINGS = ["스테레오", "와이드 스테레오", "모노", "공간 오디오", "몰입형"];
-export const LOCATIONS = Array.from(new Set(["실외", "야외", "공원", "해변", "실내", "스튜디오", "공연장", "라이브 하우스", "카페", "거리"]));
+export const LOCATIONS = ["실외", "야외", "공원", "해변", "실내", "스튜디오", "공연장", "라이브 하우스", "카페", "거리"];
 export const VOCAL_STYLES = [
   "👩 여성 (감성)", "👩‍💼 여성 (파워풀)", "👨 남성 (저음)", "👨‍🎤 남성 (고음)", "👫 듀엣 (하모니)"
 ];
-export const INSTRUMENTS = Array.from(new Set([
+export const INSTRUMENTS = [
   "피아노", "어쿠스틱 기타", "일렉트릭 기타", "베이스 기타", "드럼", "현악기", "브라스", "신시사이저", "오르간", "하모니카"
-]));
+];
