@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a music creation project, storing information about the lyrics, style, and marketing materials.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the project."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the project."
+        },
+        "originalLyrics": {
+          "type": "string",
+          "description": "The original lyrics of the song."
+        },
+        "manualStylePrompt": {
+          "type": "string",
+          "description": "User-defined style prompt for Suno."
+        },
+        "step1Tags": {
+          "type": "array",
+          "description": "Tags associated with the first step (lyric creation).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reference": {
+          "type": "string",
+          "description": "Reference lyrics used for inspiration."
+        },
+        "sunoLyrics": {
+          "type": "string",
+          "description": "Lyrics formatted for Suno input."
+        },
+        "stylePrompt": {
+          "type": "string",
+          "description": "The generated style prompt for Suno."
+        },
+        "step2Tags": {
+          "type": "array",
+          "description": "Tags associated with the second step (Suno conversion).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tempo": {
+          "type": "number",
+          "description": "Tempo of the song."
+        },
+        "vocalPartAssignments": {
+          "type": "string",
+          "description": "Assignments of vocal parts to different sections."
+        },
+        "analysis": {
+          "type": "string",
+          "description": "Analysis of the lyrics by Gemini."
+        },
+        "feedbacks": {
+          "type": "string",
+          "description": "Feedback on the lyrics from Gemini."
+        },
+        "finalizedLyrics": {
+          "type": "string",
+          "description": "Finalized lyrics after applying improvements."
+        },
+        "finalizedStyle": {
+          "type": "string",
+          "description": "Finalized style after applying improvements."
+        },
+        "marketing": {
+          "type": "string",
+          "description": "Marketing information for project."
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ]
+    },
+    "Settings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Settings",
+      "type": "object",
+      "description": "Represents user-specific settings for the application, such as API keys and theme preferences.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the settings entity."
+        },
+        "geminiApiKey": {
+          "type": "string",
+          "description": "API key for Gemini."
+        },
+        "openAiApiKey": {
+          "type": "string",
+          "description": "API key for OpenAI."
+        },
+        "theme": {
+          "type": "string",
+          "description": "The user's preferred theme (e.g., light or dark)."
+        },
+        "guidelines": {
+          "type": "string",
+          "description": "Guidelines to influence lyrics and prompt creation."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores music creation projects for each user. Includes the project id, lyrics, style prompts, and marketing materials.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "projectId",
+              "description": "The unique identifier for the project."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/settings/{settingsId}",
+        "definition": {
+          "entityName": "Settings",
+          "schema": {
+            "$ref": "#/backend/entities/Settings"
+          },
+          "description": "Stores user-specific settings, such as API keys and theme preferences.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "settingsId",
+              "description": "The unique identifier for the settings document (e.g., 'default')."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and QAPs. Each user has a dedicated collection for their projects and settings, located under `/users/{userId}/projects/{projectId}` and `/users/{userId}/settings`. This path-based ownership makes security rules simple and efficient and ensures authorization independence. Settings are stored separately to make rules clearer.\n\n*   **Authorization Independence:** Achieved by avoiding `get()` calls in security rules. Ownership is enforced directly via path-based rules (`/users/{userId}`).\n*   **QAPs (Rules are not Filters):** Supported by the structural segregation. Listing projects is secured by the path-based ownership."
+  }
+}
