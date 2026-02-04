@@ -47,6 +47,10 @@ const prompt = ai.definePrompt({
 });
 
 export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInput): Promise<GenerateLyricsFromThemeOutput> {
+  if (!input.apiKey || input.apiKey.trim() === '') {
+    throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
+  }
+
   try {
     const isChatGPT = input.model === 'ChatGPT';
     const modelId = isChatGPT ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
@@ -60,6 +64,9 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
     return output!;
   } catch (error: any) {
     console.error("Lyric Generation Error:", error);
+    if (error.message?.includes('401') || error.message?.includes('Incorrect API key')) {
+      throw new Error("유효하지 않은 API 키입니다. 관리자 메뉴에서 올바른 API 키를 다시 입력해 주세요.");
+    }
     throw new Error(error.message || "가사 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.");
   }
 }
