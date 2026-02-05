@@ -1,4 +1,3 @@
-
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 import {openAI} from 'genkitx-openai';
@@ -9,8 +8,8 @@ import {openAI} from 'genkitx-openai';
 if (typeof process !== 'undefined' && !process.env.OPENAI_API_KEY) {
   process.env.OPENAI_API_KEY = 'temporary-dummy-key';
 }
-if (typeof process !== 'undefined' && !process.env.GEMINI_API_KEY) {
-  process.env.GEMINI_API_KEY = 'temporary-dummy-key';
+if (typeof process !== 'undefined' && !process.env.GOOGLE_GENAI_API_KEY) {
+  process.env.GOOGLE_GENAI_API_KEY = 'temporary-dummy-key';
 }
 
 export const ai = genkit({

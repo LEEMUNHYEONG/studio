@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 고도화된 AI 플로우입니다.
- * 씬 개수가 많을 때 발생하는 타임아웃(504)을 방지하기 위해 응답 구조를 최적화했습니다.
+ * 서버 액션 제약 사항을 준수하기 위해 상수를 제거하고 비동기 함수만 내보냅니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -77,8 +77,9 @@ export async function generateMVScenes(input: any) {
     throw new Error("API 키가 누락되었습니다. 관리자 메뉴에서 설정해주세요.");
   }
 
-  // API 인증 강제 주입
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  
+  // API 인증 강제 주입
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
   } else {
@@ -110,6 +111,6 @@ export async function generateMVScenes(input: any) {
     return output;
   } catch (error: any) {
     console.error("MV Scene Generation Server Error:", error);
-    throw new Error(error.message || "MV 프롬프트 생성 중 서버 오류가 발생했습니다.");
+    throw new Error(error.message || "MV 프롬프트 생성 중 서버 오류가 발생했습니다. API 키나 네트워크를 확인해주세요.");
   }
 }
