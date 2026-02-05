@@ -83,6 +83,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const interval = parseInt(mvSettings.interval) || 8;
     const totalSec = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSec / interval);
+    // 총 합계 = 비디오 장면 수 + 핵심 에셋 3종(썸네일, 배경, 인물)
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -354,7 +355,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </div>
 
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합</span>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes + 3 Assets)</span>
                 <span className="text-4xl font-black text-primary">{calculation.total}</span>
               </div>
 
@@ -396,9 +397,18 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 placeholder="인물 외모, 특정 오브제 등 추가 상세 설정..." 
               />
 
-              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 text-sm uppercase tracking-widest shadow-2xl">
-                {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
-                MV 프롬프트 생성 시작 ({calculation.total} Images)
+              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 text-sm uppercase tracking-widest shadow-2xl group">
+                {mvLoading ? (
+                  <>
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                    대규모 장면 생성 중 (최대 5분 소요)...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-6 w-6 group-hover:scale-125 transition-transform" />
+                    MV 프롬프트 생성 시작 ({calculation.total} Images)
+                  </>
+                )}
               </Button>
             </Card>
           ) : (
