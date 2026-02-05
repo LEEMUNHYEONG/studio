@@ -15,8 +15,6 @@ import { useToast } from '@/hooks/use-toast';
 import { ApiKeyDialog } from '@/components/ApiKeyDialog';
 import { InstructionDialog } from '@/components/InstructionDialog';
 import { BackupDialog } from '@/components/BackupDialog';
-import { ResetStepDialog } from '@/components/ResetStepDialog';
-import { ResetFullDialog } from '@/components/ResetFullDialog';
 import { HelpDialog } from '@/components/HelpDialog';
 import { 
   Music2, 
@@ -69,8 +67,6 @@ export default function LyricFlowApp() {
   const [apiKeyDialogOpen, setApiKeyDialogOpen] = useState(false);
   const [instructionDialogOpen, setInstructionDialogOpen] = useState(false);
   const [backupDialogOpen, setBackupDialogOpen] = useState(false);
-  const [resetStepDialogOpen, setResetStepDialogOpen] = useState(false);
-  const [resetFullDialogOpen, setResetFullDialogOpen] = useState(false);
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const [mounted, setMounted] = useState(false);
@@ -307,8 +303,6 @@ export default function LyricFlowApp() {
       <InstructionDialog open={instructionDialogOpen} onOpenChange={setInstructionDialogOpen} />
       <BackupDialog open={backupDialogOpen} onOpenChange={setBackupDialogOpen} />
       <HelpDialog open={helpDialogOpen} onOpenChange={setHelpDialogOpen} />
-      <ResetStepDialog open={resetStepDialogOpen} onOpenChange={setResetStepDialogOpen} onConfirm={() => {}} />
-      <ResetFullDialog open={resetFullDialogOpen} onOpenChange={setResetFullDialogOpen} onConfirm={() => {}} />
       <Toaster />
     </SidebarProvider>
   );

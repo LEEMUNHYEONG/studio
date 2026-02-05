@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 주제 및 설정을 바탕으로 4가지 가사 선택지를 생성하는 AI 플로우입니다.
- * 인증 오류 해결을 위해 apiKey 주입 방식을 보강했습니다.
+ * 인증 오류 해결을 위해 apiKey 주입 방식을 보완했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -52,14 +52,13 @@ const prompt = ai.definePrompt({
 아티스트: {{{referenceLyrics.artist}}}
 내용:
 {{{referenceLyrics.content}}}
-참고 가사의 감성, 어휘 선택, 문체 등을 분석하여 이와 유사한 깊이와 스타일을 생성물에 반영하되, 내용은 완전히 새롭게 창작하세요.
 {{/if}}
 
 생성 규칙:
 1. 각 선택지는 반드시 [제목(English)] 형식의 첫 줄로 시작해야 합니다.
 2. 한글 중심의 가사를 작성하되, 영어는 30% 이내로 보조적으로 사용하세요.
 3. [Intro], [Verse 1], [Chorus], [Outro] 등 섹션 구조 태그를 엄격히 사용하세요.
-4. Suno AI 지시어([Breath], [Tempo: 82 BPM], [Vocal: Clean], [Final Fade] 등)를 가사 흐름에 맞게 포함하세요.
+4. Suno AI 지시어([Breath], [Tempo: 82 BPM] 등)를 포함하세요.
 5. 4가지 선택지는 각각 다른 분위기를 가져야 합니다.`,
 });
 
@@ -67,7 +66,7 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   
   if (!input.apiKey) {
-    throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
+    throw new Error("API 키가 누락되었습니다.");
   }
 
   try {
@@ -80,15 +79,12 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
     });
     
     if (!output || !output.options || output.options.length < 4) {
-      throw new Error("AI가 충분한 가사 선택지를 생성하지 못했습니다. 다시 시도해 주세요.");
+      throw new Error("AI가 충분한 가사 선택지를 생성하지 못했습니다.");
     }
 
     return output;
   } catch (error: any) {
     console.error("Lyric Generation Error:", error);
-    if (error.message?.includes('401') || error.message?.includes('Incorrect API key')) {
-      throw new Error("유효하지 않은 API 키입니다. 관리자 메뉴에서 올바른 API 키를 다시 입력해 주세요.");
-    }
-    throw new Error(error.message || "가사 생성 중 오류가 발생했습니다. API 키를 확인해 주세요.");
+    throw new Error(error.message || "가사 생성 중 오류가 발생했습니다.");
   }
 }

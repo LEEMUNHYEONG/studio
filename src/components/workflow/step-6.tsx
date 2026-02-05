@@ -26,7 +26,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { storage } from '@/lib/storage';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { MV_ERAS, MV_LIGHTING } from '@/lib/constants';
+import { MV_ERAS } from '@/lib/constants';
 
 interface Step6Props {
   project: Project;
@@ -50,12 +50,16 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     mood: "Emotional",
   });
 
-  const totalExpectedScenes = useMemo(() => {
+  const calculation = useMemo(() => {
     const min = Number(mvSettings.durationMin || 0);
     const sec = Number(mvSettings.durationSec || 0);
     const interval = Number(mvSettings.interval || 8);
-    const baseScenes = Math.ceil(((min * 60) + sec) / interval);
-    return baseScenes + 3; // 가사 씬 + 핵심 3종(썸네일, 배경, 인물)
+    const totalSec = (min * 60) + sec;
+    const baseScenes = Math.ceil(totalSec / interval);
+    return {
+      base: baseScenes,
+      total: baseScenes + 3 // 썸네일, 배경, 인물 포함
+    };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
@@ -71,7 +75,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
       
       if (!apiKey) {
-        toast({ variant: "destructive", title: "API Key missing", description: "관리자 메뉴에서 키를 설정해 주세요." });
+        toast({ variant: "destructive", title: "API 키 누락", description: "관리자 메뉴에서 API 키를 먼저 설정해 주세요." });
         setMvLoading(false);
         return;
       }
@@ -147,7 +151,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">변경 간격 (초)</Label>
+                      <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">장면 변경 간격 (초)</Label>
                       <Select value={mvSettings.interval} onValueChange={(val) => handleUpdateMvSettings({ interval: val })}>
                         <SelectTrigger className="h-9 bg-slate-900 border-none rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
                         <SelectContent>{["2", "4", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}s</SelectItem>)}</SelectContent>
@@ -155,9 +159,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </div>
                   </div>
 
-                  <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 flex justify-between items-center">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 수</span>
-                    <span className="text-xl font-black text-primary">{totalExpectedScenes} <span className="text-[8px] opacity-60">IMG</span></span>
+                  <div className="p-4 bg-primary/10 rounded-xl border border-primary/20 flex flex-col gap-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">예상 생성 씬 수</span>
+                      <span className="text-xl font-black text-primary">{calculation.total} <span className="text-[8px] opacity-60">IMG</span></span>
+                    </div>
+                    <p className="text-[8px] text-slate-500 leading-tight">식: ceil(총초 / 간격) + 3(썸네일, 배경, 인물)</p>
                   </div>
 
                   <div className="space-y-1.5">
