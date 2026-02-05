@@ -69,11 +69,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     characterCount: project.data.mvSettings?.characterCount || "1",
   });
 
-  const [srtSettings, setSrtSettings] = useState({
-    displayDuration: project.data.srtSettings?.displayDuration || "16",
-    linesPerSubtitle: project.data.srtSettings?.linesPerSubtitle || "2",
-  });
-
   const calculation = useMemo(() => {
     const min = parseInt(mvSettings.durationMin) || 0;
     const sec = parseInt(mvSettings.durationSec) || 0;
@@ -164,6 +159,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         <TabsContent value="mv">
           {mvStage === 'setup' && (
             <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
+              {/* 1. 최상단: 노래 길이 및 간격 설정 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden border-t-primary/20 border-t-2">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center justify-between border-b border-white/5 pb-5">
@@ -234,6 +230,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </CardContent>
               </Card>
 
+              {/* 2. 중간: 비주얼 상세 설정 및 생성 버튼 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="flex items-center gap-3 border-b border-white/5 pb-5">
                   <div className="p-2 bg-indigo-500/10 rounded-xl"><Settings2 className="h-5 w-5 text-indigo-400" /></div>
@@ -306,7 +303,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         <Loader2 className="h-7 w-7 animate-spin" />
                         <div className="flex flex-col items-start">
                           <span>대규모 시퀀스 생성 중 (누락 방지 모드)...</span>
-                          <span className="text-[10px] opacity-60 font-bold">최대 5분이 소요될 수 있습니다.</span>
+                          <span className="text-[10px] opacity-60 font-bold">정확히 {calculation.total}개의 프롬프트를 작성 중입니다.</span>
                         </div>
                       </div>
                     ) : (
@@ -433,11 +430,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white/5 p-8 rounded-3xl border border-white/5">
                 <div className="space-y-4">
                   <Label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">자막당 노출 시간 (초)</Label>
-                  <Input type="number" value={srtSettings.displayDuration} onChange={(e) => setSrtSettings({...srtSettings, displayDuration: e.target.value})} className="h-12 bg-slate-900 border-white/10 rounded-xl text-lg font-black text-center text-white" />
+                  <Input type="number" value={calculation.interval} disabled className="h-12 bg-slate-900 border-white/10 rounded-xl text-lg font-black text-center text-white opacity-50" />
+                  <p className="text-[10px] text-slate-500 font-bold ml-1">* MV 장면 간격({calculation.interval}초)과 동기화됩니다.</p>
                 </div>
                 <div className="space-y-4">
                   <Label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">자막당 최대 줄 수</Label>
-                  <Select value={srtSettings.linesPerSubtitle} onValueChange={(val) => setSrtSettings({...srtSettings, linesPerSubtitle: val})}>
+                  <Select defaultValue="2">
                     <SelectTrigger className="h-12 bg-slate-900 border-white/10 rounded-xl text-sm font-black text-white px-6"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
                       {["1", "2", "3"].map(n => <SelectItem key={n} value={n} className="font-bold">{n}줄씩 묶기</SelectItem>)}
@@ -451,8 +449,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   const lines = rawLyrics.split('\n').map(l => l.replace(/\[[^\]]*\]/g, '').trim()).filter(l => l.length > 0);
                   let srt = "";
                   let time = 0;
-                  const dur = parseInt(srtSettings.displayDuration) || 16;
-                  const step = parseInt(srtSettings.linesPerSubtitle) || 2;
+                  const dur = calculation.interval;
+                  const step = 2; 
                   for (let i = 0; i < lines.length; i += step) {
                     const subLines = lines.slice(i, i + step);
                     const format = (s: number) => {
