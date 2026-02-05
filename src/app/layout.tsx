@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   description: '가사 생성, Suno 프롬프트 변환 및 마케팅 자료 생성을 위한 AI 기반 6단계 워크플로우.',
 };
 
+// 서버 액션 및 API 경로의 제한 시간을 3분(180초)으로 설정
+export const maxDuration = 180;
+
 export default function RootLayout({
   children,
 }: Readonly<{

@@ -317,7 +317,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         <TabsContent value="mv">
           {mvStage === 'setup' && (
             <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
-              {/* MV Configuration Card - NOW AT THE TOP */}
+              {/* 1. MV Configuration - 최상단 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center gap-3 border-b border-white/5 pb-5">
@@ -333,14 +333,14 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                           type="number" 
                           value={mvSettings.durationMin} 
                           onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} 
-                          className="h-14 flex-1 bg-slate-900 border-white/10 text-center rounded-2xl text-xl font-black text-white focus:ring-primary/50" 
+                          className="h-14 flex-1 bg-slate-900 border-white/10 text-center rounded-2xl text-2xl font-black text-white focus:ring-primary/50" 
                         />
                         <span className="text-white/20 text-2xl font-black">:</span>
                         <Input 
                           type="number" 
                           value={mvSettings.durationSec} 
                           onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} 
-                          className="h-14 flex-1 bg-slate-900 border-white/10 text-center rounded-2xl text-xl font-black text-white focus:ring-primary/50" 
+                          className="h-14 flex-1 bg-slate-900 border-white/10 text-center rounded-2xl text-2xl font-black text-white focus:ring-primary/50" 
                         />
                       </div>
                     </div>
@@ -357,18 +357,18 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </div>
                   </div>
 
-                  <div className="p-8 bg-primary/5 rounded-3xl border border-primary/10 flex flex-col items-center gap-3 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform"><ImageIcon className="h-24 w-24" /></div>
-                    <div className="flex justify-between items-center w-full max-w-md">
-                      <span className="text-[12px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 총합</span>
-                      <span className="text-4xl font-black text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.4)]">{calculation.total} <span className="text-sm opacity-60 font-bold">장</span></span>
+                  <div className="p-10 bg-primary/5 rounded-3xl border border-primary/10 flex flex-col items-center gap-4 relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform"><ImageIcon className="h-32 w-32" /></div>
+                    <div className="flex justify-between items-center w-full max-w-lg">
+                      <span className="text-sm font-black text-slate-400 uppercase tracking-widest">예상 이미지 총합</span>
+                      <span className="text-5xl font-black text-primary drop-shadow-[0_0_20px_rgba(168,85,247,0.5)]">{calculation.total} <span className="text-base opacity-60 font-bold">장</span></span>
                     </div>
-                    <p className="text-[11px] text-slate-500 font-bold">가사 기반 씬({calculation.base}) + 핵심 이미지 3종</p>
+                    <p className="text-[12px] text-slate-500 font-bold">가사 기반 씬({calculation.base}) + 핵심 이미지 3종 (Thumbnail, Background, Character)</p>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Detail Settings Card */}
+              {/* 2. Detail Settings - 중단 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div className="space-y-3">
@@ -396,7 +396,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
 
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">장소 유형</Label>
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">장소 유형 (다중 선택)</Label>
                   <div className="flex flex-wrap gap-2 p-5 bg-black/20 rounded-2xl border border-white/5">
                     {MV_LOCATIONS.map(loc => (
                       <button key={loc} onClick={() => handleToggleLocation(loc)} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${mvSettings.selectedLocations?.includes(loc) ? 'bg-primary text-white border-transparent shadow-lg shadow-primary/20' : 'bg-white/5 text-slate-500 border-white/5 hover:bg-white/10'}`}>
@@ -437,15 +437,17 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정</Label>
-                  <Textarea value={mvSettings.customSettings} onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} className="h-28 bg-slate-900 border-none text-xs rounded-2xl p-5 leading-relaxed scrollbar-hide" placeholder="추가 요청 사항..." />
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정 (수기 입력)</Label>
+                  <Textarea value={mvSettings.customSettings} onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} className="h-28 bg-slate-900 border-none text-xs rounded-2xl p-5 leading-relaxed scrollbar-hide" placeholder="추가 요청 사항을 입력하세요..." />
                 </div>
 
-                {/* MV Generate Button - AT THE BOTTOM OF DETAIL CARD */}
-                <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all">
-                  {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
-                  MV 프롬프트 생성 시작
-                </Button>
+                {/* 3. MV Generate Button - 최하단 배치 */}
+                <div className="pt-6">
+                  <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all">
+                    {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
+                    MV 프롬프트 생성 시작
+                  </Button>
+                </div>
               </Card>
             </div>
           )}
