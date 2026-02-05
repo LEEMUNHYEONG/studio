@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 고도화된 AI 플로우입니다.
- * 서버 액션 제약 사항을 준수하기 위해 상수 내보내기를 제거하고 응답 구조를 최적화했습니다.
+ * 32개 이상의 대량 씬 생성 시 타임아웃을 방지하기 위해 응답 속도를 최적화했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -51,12 +51,12 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 전문 뮤직비디오 감독이자 미드저니 프롬프트 엔지니어입니다.
 
-[절대 준수 규칙]
-1. 가사의 흐름에 맞게 정확히 **{{{sceneCount}}}개**의 장면을 'scenes' 배열에 생성하세요. 단 하나의 장면도 누락해서는 안 됩니다.
+[절대 준수 규칙 - 타임아웃 방지를 위해 핵심 데이터만 생성]
+1. 가사의 흐름에 맞게 정확히 **{{{sceneCount}}}개**의 장면을 'scenes' 배열에 생성하세요. 단 하나도 누락하지 마세요.
 2. 시간 구간은 0:00부터 시작하여 {{{interval}}}초 간격으로 설정하세요. (예: 0:00-0:08, 0:08-0:16...)
 3. promptKo: 미드저니 고화질 실사(Photorealistic, 8k, Cinematic) 키워드를 포함한 60단어 이상의 한글 프롬프트.
 4. promptEn: promptKo를 완벽하게 영문으로 번역한 60단어 이상의 프롬프트.
-5. location: 장면 배경을 영어로 상세히 묘사하세요. 장소 유형({{{settings.selectedLocations}}})을 활용하세요.
+5. 인물 설정({{{settings.characterCount}}}명)과 장소 유형({{{settings.selectedLocations}}})을 모든 장면에서 일관되게 유지하세요.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -64,10 +64,6 @@ const prompt = ai.definePrompt({
 
 【MV 설정】
 시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}, 분위기: {{{settings.mood}}}
-인물수: {{{settings.characterCount}}}명
-
-【지침서 내용】
-{{{instructionManual}}}
 
 출력 형식: 반드시 순수 JSON 데이터만 반환하세요. 인사말이나 추가 설명은 절대 금지합니다.`,
 });

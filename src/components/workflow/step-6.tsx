@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,7 +26,6 @@ import {
   Check,
   Wand2,
   ChevronRight,
-  Layers,
   Settings,
   Monitor,
   Apple
@@ -61,7 +60,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
 
-  // MV Settings with explicit defaults to prevent uncontrolled input warning
+  // Controlled Input 경고 방지를 위해 명확한 초기값 설정
   const [mvSettings, setMvSettings] = useState({
     durationMin: project.data.mvSettings?.durationMin || "3",
     durationSec: project.data.mvSettings?.durationSec || "30",
@@ -82,9 +81,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   });
 
   const calculation = useMemo(() => {
-    const min = Number(mvSettings.durationMin || 0);
-    const sec = Number(mvSettings.durationSec || 0);
-    const interval = Number(mvSettings.interval || 8);
+    const min = parseInt(mvSettings.durationMin) || 0;
+    const sec = parseInt(mvSettings.durationSec) || 0;
+    const interval = parseInt(mvSettings.interval) || 8;
     const totalSec = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSec / interval);
     return {
@@ -97,6 +96,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
     const updated = { ...mvSettings, ...updates };
     setMvSettings(updated);
+    // 프로젝트 데이터 즉시 동기화
     onUpdate({ data: { ...project.data, mvSettings: updated } });
   };
 
@@ -154,7 +154,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         stylePrompt: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
         settings: mvSettings,
         sceneCount: calculation.base,
-        interval: Number(mvSettings.interval),
+        interval: parseInt(mvSettings.interval),
         apiKey,
         model: aiModel,
         instructionManual: settings.instructionBase
@@ -178,7 +178,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       setMvStage('overview');
       toast({ title: "MV 씬 개요 생성 완료" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message });
+      console.error("MV Generation Error:", error);
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요." });
     } finally {
       setMvLoading(false);
     }
@@ -317,7 +318,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         <TabsContent value="mv">
           {mvStage === 'setup' && (
             <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
-              {/* 1. MV Configuration - 최상단 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center gap-3 border-b border-white/5 pb-5">
@@ -368,7 +368,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </CardContent>
               </Card>
 
-              {/* 2. Detail Settings - 중단 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div className="space-y-3">
@@ -441,9 +440,15 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <Textarea value={mvSettings.customSettings} onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} className="h-28 bg-slate-900 border-none text-xs rounded-2xl p-5 leading-relaxed scrollbar-hide" placeholder="추가 요청 사항을 입력하세요..." />
                 </div>
 
-                {/* 3. MV Generate Button - 최하단 배치 */}
                 <div className="pt-6">
-                  <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all">
+                  <Button 
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleGenerateMV();
+                    }} 
+                    disabled={mvLoading} 
+                    className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all"
+                  >
                     {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
                     MV 프롬프트 생성 시작
                   </Button>
