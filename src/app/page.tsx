@@ -34,7 +34,8 @@ import {
   Zap,
   Heart,
   Loader2,
-  Circle
+  Circle,
+  RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {

@@ -47,6 +47,10 @@ JSON 형식으로 응답하세요.`,
 export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyricsInputSchema>) {
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   
+  if (input.model === 'ChatGPT' && input.apiKey) {
+    process.env.OPENAI_API_KEY = input.apiKey;
+  }
+
   try {
     const {output} = await finalEvalPrompt(input, {
       model: modelId,

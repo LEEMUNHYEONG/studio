@@ -62,6 +62,10 @@ const applyImprovementsFlow = ai.defineFlow(
       throw new Error("API 키가 누락되었습니다.");
     }
 
+    if (input.model === 'ChatGPT') {
+      process.env.OPENAI_API_KEY = input.apiKey;
+    }
+
     try {
       const {output} = await prompt(input, {
         model: modelId,
