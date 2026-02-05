@@ -1,25 +1,28 @@
 'use server';
 
 /**
- * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 고부하 AI 플로우입니다.
- * 대규모 데이터(32개 이상의 씬) 생성 시 응답 누락 및 타임아웃을 방지하기 위해 최적화되었습니다.
+ * @fileOverview 뮤직비디오 씬 및 핵심 에셋 프롬프트를 생성하는 고부하 AI 플로우입니다.
+ * 32개 이상의 대규모 씬 생성 시 AI의 생략(Laziness)을 방지하고 한글 번역본을 포함하도록 최적화되었습니다.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const MVSceneSchema = z.object({
-  time: z.string().describe('0:00-0:08 형식'),
+  time: z.string().describe('0:00-0:08 형식의 시간 구간'),
   scene: z.string().describe('장면 요약(한글)'),
-  promptKo: z.string().describe('상세 묘사(한글)'),
-  promptEn: z.string().describe('Midjourney 상세 프롬프트(영어)'),
+  promptKo: z.string().describe('상세 시각 묘사(한글 번역본)'),
+  promptEn: z.string().describe('Midjourney용 상세 시각 프롬프트(영어)'),
 });
 
 const GenerateMVScenesOutputSchema = z.object({
-  scenes: z.array(MVSceneSchema).describe('가사 흐름에 따른 장면 배열'),
-  thumbnailPromptEn: z.string().describe('썸네일용 영어 프롬프트'),
-  backgroundPromptEn: z.string().describe('배경용 영어 프롬프트'),
-  characterPromptEn: z.string().describe('인물용 영어 프롬프트'),
+  scenes: z.array(MVSceneSchema).describe('가사 흐름에 따른 전체 장면 배열'),
+  thumbnailPromptEn: z.string().describe('썸네일용 영문 프롬프트'),
+  thumbnailPromptKo: z.string().describe('썸네일용 한글 번역본'),
+  backgroundPromptEn: z.string().describe('배경용 영문 프롬프트'),
+  backgroundPromptKo: z.string().describe('배경용 한글 번역본'),
+  characterPromptEn: z.string().describe('인물용 영문 프롬프트'),
+  characterPromptKo: z.string().describe('인물용 한글 번역본'),
 });
 
 function extractLyricsOnly(lyrics: string) {
@@ -43,23 +46,23 @@ const prompt = ai.definePrompt({
     })
   },
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `당신은 전문 MV 감독이자 미드저니 프롬프트 전문가입니다.
+  prompt: `당신은 전문 뮤직비디오 감독이자 미드저니(Midjourney) 프롬프트 전문가입니다.
 
-[시스템 긴급 지시: 데이터 무결성 보장]
-1. 가사 전체를 분석하여 **정확히 {{sceneCount}}개**의 장면 배열을 생성하세요.
-2. **중요: 데이터 양이 많으므로 절대 중간에 생략(etc, ...)하거나 20개 내외에서 멈추지 마세요.**
-3. 0:00부터 {{interval}}초 간격으로 끝까지 모든 구간을 채워야 합니다.
-4. 모든 프롬프트는 8k, Photorealistic, Unreal Engine 5 키워드를 포함한 실사 스타일로 작성하세요.
-5. 인물 수({{settings.characterCount}}명)와 시대({{settings.era}}), 분위기({{settings.mood}})의 일관성을 철저히 유지하세요.
+[치명적 지시: 데이터 완전성 보장]
+1. 당신은 가사를 분석하여 **정확히 {{sceneCount}}개**의 장면(scenes)을 생성해야 합니다.
+2. **중요: 절대로 20개 내외에서 멈추거나 생략(etc...)하지 마세요. 끝까지 {{sceneCount}}개를 채우는 것이 당신의 최우선 임무입니다.**
+3. 모든 영문 프롬프트는 8k, Photorealistic, Cinematic, Unreal Engine 5 키워드를 포함하세요.
+4. 각 영문 프롬프트에 대응하는 **정확한 한글 번역본**을 함께 제공하세요.
 
-【곡 및 가사 정보】
+【곡 정보】
 가사: {{{cleanLyrics}}}
-스타일: {{{stylePrompt}}}
+음악 스타일: {{{stylePrompt}}}
 
 【비주얼 설정】
-시대: {{settings.era}}, 국가: {{settings.country}}, 조명: {{settings.lighting}}, 분위기: {{settings.mood}}
+시대: {{settings.era}}, 국가: {{settings.country}}, 인물 수: {{settings.characterCount}}, 조명: {{settings.lighting}}, 분위기: {{settings.mood}}, 카메라: {{settings.cameraWork}}
+추가 요청: {{{settings.customSettings}}}
 
-반드시 요청한 {{sceneCount}}개의 JSON 데이터를 끝까지 완벽하게 반환하세요.`,
+반드시 {{sceneCount}}개의 장면을 포함한 JSON 데이터를 끝까지 완벽하게 반환하세요.`,
 });
 
 export async function generateMVScenes(input: any) {
@@ -67,7 +70,6 @@ export async function generateMVScenes(input: any) {
 
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   
-  // API 인증 강제 주입
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
   } else {
@@ -88,17 +90,17 @@ export async function generateMVScenes(input: any) {
       config: { 
         apiKey: input.apiKey,
         temperature: 0.7,
-        maxOutputTokens: 8192 // 대규모 씬 생성을 위해 출력 토큰 최대화
+        maxOutputTokens: 8192 // 대규모 데이터 출력을 위해 토큰 최대화
       }
     });
 
     if (!output || !output.scenes || output.scenes.length === 0) {
-      throw new Error("AI가 장면을 생성하지 못했습니다. 다시 시도해 주세요.");
+      throw new Error("AI가 장면 생성에 실패했습니다. 다시 시도해 주세요.");
     }
 
     return output;
   } catch (error: any) {
-    console.error("MV Server Action Error:", error);
-    throw new Error(error.message || "서버 응답 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+    console.error("MV AI Error:", error);
+    throw new Error(error.message || "서버 응답 오류가 발생했습니다.");
   }
 }
