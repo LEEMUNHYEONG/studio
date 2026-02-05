@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 고도화된 AI 플로우입니다.
- * 타임아웃 방지를 위해 응답 속도를 최적화하고 순수 JSON 반환을 강제합니다.
+ * 타임아웃 및 출력 누락 방지를 위해 출력 토큰을 최대치로 상향하고 지시어를 강화했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -51,12 +51,12 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 전문 MV 감독이자 미드저니 프롬프트 엔지니어입니다.
 
-[절대 준수 규칙 - 타임아웃 방지를 위해 즉시 JSON만 반환]
-1. 가사의 흐름에 맞게 정확히 **{{{sceneCount}}}개**의 장면을 생성하세요.
-2. 시간 구간은 0:00부터 {{{interval}}}초 간격으로 설정하세요. (예: 0:00-0:08, 0:08-0:16...)
-3. promptKo/promptEn: 미드저니 고화질 실사(Photorealistic, 8k, Cinematic, Unreal Engine 5) 키워드를 포함한 60단어 이상의 매우 상세한 프롬프트.
-4. 인물({{{settings.characterCount}}}명)과 장소({{{settings.selectedLocations}}}) 설정을 모든 장면에 일관되게 적용하세요.
-5. location/characterAction은 가사 내용을 기반으로 매우 구체적이고 예술적으로 묘사하세요.
+[절대 준수 규칙 - 누락 방지]
+1. 가사의 처음부터 끝까지 모든 흐름을 반영하여 **정확히 {{{sceneCount}}}개**의 장면을 생성하세요. 
+2. **중요: 절대로 20개 내외에서 멈추거나 생략하지 마세요. 반드시 배열의 요소 개수가 {{{sceneCount}}}개가 되어야 합니다.**
+3. 시간 구간은 0:00부터 {{{interval}}}초 간격으로 설정하세요. (예: 0:00-0:08, 0:08-0:16...)
+4. promptKo/promptEn: 미드저니 고화질 실사(Photorealistic, 8k, Cinematic, Unreal Engine 5) 키워드를 포함한 60단어 이상의 매우 상세한 프롬프트.
+5. 인물({{{settings.characterCount}}}명)과 장소({{{settings.selectedLocations}}}) 설정을 모든 장면에 일관되게 적용하세요.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -65,7 +65,7 @@ const prompt = ai.definePrompt({
 【MV 설정】
 시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}, 분위기: {{{settings.mood}}}
 
-반드시 순수 JSON 데이터만 반환하세요.`,
+반드시 요청한 개수만큼의 JSON 데이터를 끝까지 생성하세요.`,
 });
 
 export async function generateMVScenes(input: any) {
@@ -97,16 +97,20 @@ export async function generateMVScenes(input: any) {
       config: { 
         apiKey: input.apiKey,
         temperature: 0.7,
+        maxOutputTokens: 8192, // 출력 제한을 최대치로 상향하여 긴 응답 보장
       }
     });
 
     if (!output || !output.scenes || output.scenes.length === 0) {
-      throw new Error("AI가 장면 데이터를 생성하지 못했습니다. 다시 시도해 주세요.");
+      throw new Error("AI가 장면 데이터를 생성하지 못했습니다.");
     }
+
+    // 요청한 개수와 생성된 개수 비교 (로그용)
+    console.log(`Requested: ${input.sceneCount}, Generated: ${output.scenes.length}`);
 
     return output;
   } catch (error: any) {
     console.error("MV Scene Generation Error:", error);
-    throw new Error(error.message || "MV 프롬프트 생성 중 서버 오류가 발생했습니다. (타임아웃 또는 API 오류)");
+    throw new Error(error.message || "MV 프롬프트 생성 중 오류가 발생했습니다.");
   }
 }
