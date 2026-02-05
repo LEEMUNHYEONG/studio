@@ -31,7 +31,8 @@ import {
   MessageSquare,
   Info,
   Zap,
-  Layout
+  Layout,
+  Terminal
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -190,6 +191,27 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     toast({ title: "SRT 자막 생성 완료" });
   };
 
+  const handleDownloadSRT = (platform: 'mac' | 'windows') => {
+    if (!srtContent) return;
+    
+    let content = srtContent;
+    // 윈도우는 CRLF 줄바꿈을 선호함
+    if (platform === 'windows') {
+      content = srtContent.replace(/\n/g, '\r\n');
+    }
+    
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${project.title || 'subtitle'}_${platform}.srt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast({ title: `${platform === 'mac' ? 'Mac' : 'Windows'}용 자막 다운로드 시작` });
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-20 text-left">
       <div className="flex flex-col gap-1 items-center text-center">
@@ -208,7 +230,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           </TabsList>
         </div>
 
-        {/* 탭 1: 마케팅 자료 (유튜브, 틱톡, 해시태그, 썸네일, 가이드) */}
+        {/* 탭 1: 마케팅 자료 */}
         <TabsContent value="content" className="space-y-6">
           <div className="flex justify-end mb-4">
             <Button 
@@ -446,13 +468,16 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <ScrollArea className="h-96 bg-black/40 border border-white/5 rounded-2xl p-8">
                   <pre className="text-[12px] font-mono text-slate-400 leading-relaxed">{srtContent}</pre>
                 </ScrollArea>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-12 rounded-xl text-[10px] font-black uppercase tracking-widest">📋 전체 복사</Button>
-                  <Button onClick={() => {
-                    const blob = new Blob([srtContent], { type: 'text/plain;charset=utf-8' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a'); a.href = url; a.download = `${project.title || 'subtitle'}.srt`; a.click();
-                  }} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10"><Apple className="h-4 w-4" /> 맥용 다운로드</Button>
+                  
+                  <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10">
+                    <Apple className="h-4 w-4" /> 맥용 다운로드
+                  </Button>
+                  
+                  <Button onClick={() => handleDownloadSRT('windows')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10">
+                    <Monitor className="h-4 w-4" /> 윈도우용 다운로드
+                  </Button>
                 </div>
               </div>
             )}
