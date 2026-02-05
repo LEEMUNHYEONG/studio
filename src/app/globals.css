@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 222 47% 4%;
+    --background: 222 47% 2%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 6%;
+    --card: 222 47% 4%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 5%;
+    --popover: 222 47% 3%;
     --popover-foreground: 210 40% 98%;
-    --primary: 263 70% 50%;
+    --primary: 263 70% 55%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 217 32% 12%;
+    --secondary: 217 32% 10%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 12%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 32% 12%;
+    --muted: 217 32% 10%;
+    --muted-foreground: 215 20% 60%;
+    --accent: 217 32% 10%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 32% 12%;
-    --input: 217 32% 12%;
-    --ring: 263 70% 50%;
-    --radius: 0.75rem;
+    --border: 217 32% 10%;
+    --input: 217 32% 10%;
+    --ring: 263 70% 55%;
+    --radius: 1rem;
   }
 }
 
@@ -45,13 +45,13 @@
 }
 
 .glass-panel {
-  @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl;
-}
-
-.step-node-active {
-  @apply bg-primary text-white shadow-[0_0_15px_rgba(168,85,247,0.4)];
+  @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl;
 }
 
 input, textarea, select {
-  @apply bg-slate-900/50 border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all outline-none;
+  @apply bg-slate-900/40 border-white/5 focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all outline-none rounded-xl;
+}
+
+.step-node-active {
+  @apply bg-primary text-white shadow-[0_0_20px_rgba(168,85,247,0.3)];
 }

@@ -59,7 +59,7 @@ const prompt = ai.definePrompt({
 인물: {{#if settings.characters}}{{#each settings.characters}}성별:{{gender}}, 연령:{{age}}, 스타일:{{style}}; {{/each}}{{/if}}
 
 【생성 규칙】
-1. 'scenes' 배열에 가사의 감정 선을 따라 정확히 {{{sceneCount}}}개의 장면을 설계하세요.
+1. 'scenes' 배열에 가사의 감정 선을 따라 정확히 {{{sceneCount}}}개의 장면을 설계하세요. (요청된 개수를 절대 누락하지 마세요)
 2. 각 장면의 'promptEn'은 미드저니에 최적화된 60단어 이상의 아주 상세한 영문 묘사여야 합니다. 절대 공백으로 두지 마세요.
 3. photorealistic, 8k, cinematic lighting, masterpiece 키워드를 필수로 포함하세요.
 4. 별도로 다음 3대 핵심 영문 프롬프트를 반드시 생성하세요:
