@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -29,9 +28,10 @@ interface Step2Props {
   onNext: () => void;
   onPrev: () => void;
   aiModel: 'Gemini' | 'ChatGPT';
+  cloudKeys?: { gemini?: string; openai?: string };
 }
 
-export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props) {
+export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }: Step2Props) {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
@@ -58,14 +58,14 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
     const lyricsToUse = project.data.sunoLyrics || project.data.originalLyrics;
     
     if (!lyricsToUse) {
-      toast({ variant: "destructive", title: "원본 가사 없음", description: "1단계에서 가사를 먼저 작성해 주세요." });
+      toast({ variant: "destructive", title: "Lyrics missing", description: "Return to Step 1 and provide lyrics." });
       return;
     }
 
     setLoading(true);
     try {
       const settings = storage.getSettings();
-      const keys = storage.getApiKeys();
+      const keys = cloudKeys || storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
 
       const result = await convertLyricsToSunoPrompt({
@@ -90,102 +90,89 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel }: Step2Props
           sunoStylePromptTranslation: result.translation
         }
       });
-      toast({ title: "AI 프롬프트 생성 완료", description: "지침서 규칙이 가사에 반영되었습니다." });
+      toast({ title: "AI Prompt Created" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "AI 생성 실패", description: error.message });
+      toast({ variant: "destructive", title: "AI Error", description: error.message });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full">
-      <div className="flex flex-col items-center gap-2 text-center mb-6">
-        <h2 className="text-2xl font-bold flex items-center gap-3">
-          <Music className="h-6 w-6 text-[#a855f7]" />
-          수노 AI 가사 변환
+    <div className="space-y-6 animate-in fade-in duration-500 pb-10">
+      <div className="flex flex-col gap-1 items-center text-center">
+        <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
+          <Music className="h-5 w-5 text-primary" /> Suno AI Conversion
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="space-y-6 text-left">
-          <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
-            <CardContent className="p-6 space-y-6">
-              <div className="space-y-3">
-                <Label className="text-[14px] font-semibold text-muted-foreground">제목</Label>
-                <Input 
-                  value={project.title} 
-                  onChange={(e) => onUpdate({ title: e.target.value })} 
-                  className="bg-[#1e293b]/40 border-white/10 h-12"
-                  placeholder="제목(English) 형식으로 입력"
-                />
-              </div>
-              <div className="space-y-3">
-                <Label className="text-[14px] font-semibold text-muted-foreground">수노용 가사 (지시어 포함)</Label>
-                <Textarea 
-                  value={project.data.sunoLyrics || ''} 
-                  onChange={(e) => onUpdate({ data: { ...project.data, sunoLyrics: e.target.value } })} 
-                  className="bg-[#1e293b]/40 border-white/10 min-h-[600px] text-sm font-mono leading-relaxed text-purple-200" 
-                  placeholder="지침서에 따른 [ ] 태그와 지시어가 포함됩니다."
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="bg-slate-950/50 border-white/5 rounded-xl text-left">
+          <CardContent className="p-5 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Title</Label>
+              <Input 
+                value={project.title} 
+                onChange={(e) => onUpdate({ title: e.target.value })} 
+                className="bg-slate-900/50 border-white/5 h-10 text-[11px] font-bold"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Optimized Lyrics</Label>
+              <Textarea 
+                value={project.data.sunoLyrics || ''} 
+                onChange={(e) => onUpdate({ data: { ...project.data, sunoLyrics: e.target.value } })} 
+                className="bg-slate-900/50 border-white/5 min-h-[400px] text-[13px] font-mono leading-relaxed text-slate-300"
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-        <div className="space-y-6 text-left">
-          <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
-            <CardContent className="p-6 space-y-8">
-              <div className="space-y-3">
-                <Label className="text-[14px] font-bold flex items-center gap-2">
-                  <Palette className="h-4 w-4 text-[#a855f7]" /> 스타일 프롬프트
-                </Label>
-                <Textarea 
-                  value={project.data.sunoStylePromptFull || ''} 
-                  onChange={(e) => onUpdate({ data: { ...project.data, sunoStylePromptFull: e.target.value } })} 
-                  className="bg-black/40 border-white/10 min-h-[120px] text-xs font-mono leading-relaxed text-muted-foreground" 
-                  placeholder="Suno AI에 입력할 스타일 프롬프트입니다."
-                />
-              </div>
+        <Card className="bg-slate-950/50 border-white/5 rounded-xl text-left">
+          <CardContent className="p-5 space-y-6">
+            <div className="space-y-2">
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+                <Palette className="h-3.5 w-3.5 text-primary" /> Style Prompt
+              </Label>
+              <Textarea 
+                value={project.data.sunoStylePromptFull || ''} 
+                onChange={(e) => onUpdate({ data: { ...project.data, sunoStylePromptFull: e.target.value } })} 
+                className="bg-slate-900/50 border-white/5 min-h-[100px] text-[11px] font-mono leading-relaxed text-slate-400"
+              />
+            </div>
 
-              <div className="space-y-4">
-                <Label className="text-[13px] font-bold">🔊 음향 설정</Label>
-                <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="space-y-2">
+                <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Sound Setting</Label>
+                <div className="flex flex-wrap gap-1">
                   {SOUND_SETTINGS.map(item => (
-                    <Badge key={item} variant={project.data.soundSetting === item ? "default" : "secondary"} className="cursor-pointer" onClick={() => onUpdate({ data: { ...project.data, soundSetting: item } })}>{item}</Badge>
+                    <Badge key={item} variant={project.data.soundSetting === item ? "default" : "secondary"} className="cursor-pointer text-[8px] px-2 py-0.5 rounded-md" onClick={() => onUpdate({ data: { ...project.data, soundSetting: item } })}>{item}</Badge>
                   ))}
                 </div>
               </div>
-              <div className="space-y-4">
-                <Label className="text-[13px] font-bold">🎵 연주 장소</Label>
-                <div className="flex flex-wrap gap-1.5">
-                  {LOCATIONS.map(item => (
-                    <Badge key={item} variant={project.data.performanceLocations?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('performanceLocations', item)}>{item}</Badge>
-                  ))}
-                </div>
-              </div>
-              <div className="space-y-4">
-                <Label className="text-[13px] font-bold">🎸 악기 구성</Label>
-                <ScrollArea className="h-40 bg-black/20 p-3 rounded-xl border border-white/5">
-                  <div className="flex flex-wrap gap-1.5">
+              <div className="space-y-2">
+                <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Instruments</Label>
+                <ScrollArea className="h-32 bg-black/20 p-2 rounded-lg border border-white/5">
+                  <div className="flex flex-wrap gap-1">
                     {INSTRUMENTS.map(item => (
-                      <Badge key={item} variant={project.data.selectedInstruments?.includes(item) ? "default" : "secondary"} className="cursor-pointer" onClick={() => handleToggleTag('selectedInstruments', item)}>{item}</Badge>
+                      <Badge key={item} variant={project.data.selectedInstruments?.includes(item) ? "default" : "secondary"} className="cursor-pointer text-[8px] px-2 py-0.5 rounded-md" onClick={() => handleToggleTag('selectedInstruments', item)}>{item}</Badge>
                     ))}
                   </div>
                 </ScrollArea>
               </div>
-              <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-14 bg-[#a855f7] hover:bg-[#9333ea] font-bold rounded-xl gap-2 shadow-xl shadow-purple-500/20 transition-all text-white">
-                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
-                AI 프롬프트 생성 (지침서 반영)
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+
+            <Button onClick={handleGenerateAI} disabled={loading} className="w-full h-12 bg-primary hover:bg-primary/90 font-black rounded-xl gap-2 shadow-lg text-[10px] uppercase tracking-widest text-white transition-all">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              Apply Style & Build Prompt
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="flex justify-center gap-4 mt-8">
-        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl gap-2"><ChevronLeft className="h-4 w-4" /> 이전</Button>
-        <Button onClick={onNext} className="h-12 px-16 bg-[#6366f1] text-white rounded-xl gap-2">다음 단계로 <ChevronRight className="h-4 w-4" /></Button>
+      <div className="flex justify-center gap-2 pt-4">
+        <Button variant="ghost" onClick={onPrev} className="h-10 px-8 rounded-lg text-[10px] font-black uppercase tracking-widest">Back</Button>
+        <Button onClick={onNext} className="h-10 px-12 bg-primary text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg">Next <ChevronRight className="h-4 w-4" /></Button>
       </div>
     </div>
   );

@@ -29,9 +29,10 @@ interface Step1Props {
   onUpdate: (data: Partial<Project>) => void;
   onNext: () => void;
   aiModel: 'Gemini' | 'ChatGPT';
+  cloudKeys?: { gemini?: string; openai?: string };
 }
 
-export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
+export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Props) {
   const [loading, setLoading] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const { toast } = useToast();
@@ -47,7 +48,7 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   };
 
   const handleGenerate = async () => {
-    const keys = storage.getApiKeys();
+    const keys = cloudKeys || storage.getApiKeys();
     const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
     if (!apiKey) {
       toast({ variant: "destructive", title: "API Key missing", description: "Please set your API key in the admin menu." });
@@ -89,34 +90,34 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
 
   if (showOptions && project.data.lyricOptions) {
     return (
-      <div className="space-y-8 animate-in slide-in-from-right duration-500 pb-20">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold text-white">Select your favorite lyrics</h2>
-          <p className="text-sm text-slate-500">Pick one to refine in the next steps.</p>
+      <div className="space-y-6 animate-in slide-in-from-right duration-500 pb-10">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xl font-black text-white uppercase tracking-tight">Select Draft</h2>
+          <p className="text-[10px] text-slate-500 uppercase tracking-widest">Choose the best inspiration for your track</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {project.data.lyricOptions.map((opt, i) => (
-            <Card key={i} className="bg-slate-900 border-white/5 hover:border-primary/50 transition-all cursor-pointer group rounded-2xl overflow-hidden" onClick={() => selectLyrics(opt)}>
-              <CardContent className="p-6 space-y-4">
+            <Card key={i} className="bg-slate-900/50 border-white/5 hover:border-primary/40 transition-all cursor-pointer group rounded-xl overflow-hidden" onClick={() => selectLyrics(opt)}>
+              <CardContent className="p-4 space-y-3">
                 <div className="flex justify-between items-center">
-                  <Badge className="bg-primary/10 text-primary border-primary/20 font-bold px-3 py-1 rounded-lg text-[10px]">Option {i + 1}</Badge>
-                  <CheckCircle2 className="h-5 w-5 text-primary opacity-0 group-hover:opacity-100 transition-all" />
+                  <Badge className="bg-primary/10 text-primary border-primary/20 font-black px-2 py-0.5 rounded-md text-[8px]">Draft {i + 1}</Badge>
+                  <CheckCircle2 className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 transition-all" />
                 </div>
-                <ScrollArea className="h-[300px] w-full rounded-xl bg-black/20 p-6 shadow-inner">
-                  <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed text-slate-400 group-hover:text-slate-200 transition-colors">
+                <ScrollArea className="h-[240px] w-full rounded-lg bg-black/20 p-4 shadow-inner">
+                  <pre className="text-[11px] font-mono whitespace-pre-wrap leading-relaxed text-slate-400 group-hover:text-slate-200 transition-colors">
                     {opt}
                   </pre>
                 </ScrollArea>
-                <Button className="w-full h-11 bg-white/5 border border-white/10 group-hover:bg-primary group-hover:text-white transition-all font-bold text-xs rounded-xl">
-                  Select this draft
+                <Button className="w-full h-10 bg-white/5 border border-white/10 group-hover:bg-primary group-hover:text-white transition-all font-black text-[10px] uppercase tracking-widest rounded-lg">
+                  Select Draft
                 </Button>
               </CardContent>
             </Card>
           ))}
         </div>
-        <div className="flex justify-center pt-8">
-          <Button variant="ghost" onClick={() => setShowOptions(false)} className="text-slate-500 hover:text-white gap-2">
-            <ArrowLeft className="h-4 w-4" /> Change generation options
+        <div className="flex justify-center pt-4">
+          <Button variant="ghost" onClick={() => setShowOptions(false)} className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white gap-2">
+            <ArrowLeft className="h-3 w-3" /> Change Settings
           </Button>
         </div>
       </div>
@@ -124,81 +125,81 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
   }
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-500 pb-24">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-2xl font-bold text-white">Step 1: Lyric Composition</h2>
-        <p className="text-sm text-slate-500">Start by creating the soul of your song.</p>
+    <div className="space-y-6 animate-in fade-in duration-500 pb-10">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-black text-white uppercase tracking-tight">Lyric Composition</h2>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Create the soul of your song</p>
       </div>
 
-      <div className="flex gap-2 p-1 bg-slate-900 rounded-xl border border-white/5 w-fit mx-auto shadow-xl">
+      <div className="flex gap-1 p-1 bg-slate-900 rounded-lg border border-white/5 w-fit mx-auto shadow-xl">
         <Button 
           variant={project.data.isManualEntry ? "secondary" : "ghost"} 
-          className={`h-10 px-8 rounded-lg text-xs font-bold transition-all gap-2 ${project.data.isManualEntry ? 'bg-white/10 text-white' : 'text-slate-500'}`}
+          className={`h-8 px-6 rounded-md text-[9px] font-black uppercase tracking-widest transition-all gap-2 ${project.data.isManualEntry ? 'bg-white/10 text-white' : 'text-slate-500'}`}
           onClick={() => onUpdate({ data: { ...project.data, isManualEntry: true } })}
         >
-          <PenTool className="h-4 w-4" /> Manual Entry
+          <PenTool className="h-3.5 w-3.5" /> Manual
         </Button>
         <Button 
           variant={!project.data.isManualEntry ? "secondary" : "ghost"} 
-          className={`h-10 px-8 rounded-lg text-xs font-bold transition-all gap-2 ${!project.data.isManualEntry ? 'bg-primary text-white' : 'text-slate-500'}`}
+          className={`h-8 px-6 rounded-md text-[9px] font-black uppercase tracking-widest transition-all gap-2 ${!project.data.isManualEntry ? 'bg-primary text-white' : 'text-slate-500'}`}
           onClick={() => onUpdate({ data: { ...project.data, isManualEntry: false } })}
         >
-          <Sparkles className="h-4 w-4" /> AI Generation
+          <Sparkles className="h-3.5 w-3.5" /> AI Draft
         </Button>
       </div>
 
-      <Card className="bg-slate-950/50 border-white/5 rounded-2xl overflow-hidden text-left relative">
-        <CardContent className="p-8 space-y-10">
+      <Card className="bg-slate-950/50 border-white/5 rounded-xl overflow-hidden text-left relative">
+        <CardContent className="p-6 space-y-8">
           {project.data.isManualEntry ? (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                     <History className="h-3 w-3" /> Song Title
                   </Label>
                   <Input 
-                    placeholder="e.g., Under the Starlight (별빛 아래서)" 
-                    className="h-12 bg-slate-900/50 border-white/10 text-sm rounded-xl px-5 font-medium"
+                    placeholder="e.g., Starlight" 
+                    className="h-10 bg-slate-900/50 border-white/5 text-[11px] rounded-lg px-4 font-bold"
                     value={project.title} 
                     onChange={(e) => onUpdate({ title: e.target.value })}
                   />
                 </div>
-                <div className="space-y-3">
-                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                    <Palette className="h-3 w-3" /> Style Prompt (Optional)
+                <div className="space-y-2">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+                    <Palette className="h-3 w-3" /> Style Hint
                   </Label>
                   <Input 
-                    placeholder="e.g., K-Pop Ballad, emotional, 72 BPM"
-                    className="h-12 bg-slate-900/50 border-white/10 text-sm rounded-xl px-5 font-medium"
+                    placeholder="e.g., K-Pop, Ballad"
+                    className="h-10 bg-slate-900/50 border-white/5 text-[11px] rounded-lg px-4 font-bold"
                     value={project.data.manualStylePrompt || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
                   />
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Lyrics Content</Label>
+              <div className="space-y-2">
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Lyrics Content</Label>
                 <Textarea 
-                  placeholder={`[Verse 1]\nYour eyes are like the sea...\n\n[Chorus]\nOh, let's dance together...`}
-                  className="min-h-[400px] bg-slate-900/50 border-white/10 rounded-2xl font-mono text-base leading-relaxed p-8 transition-all scrollbar-hide"
+                  placeholder={`[Verse 1]\nEnter your lyrics here...`}
+                  className="min-h-[300px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 transition-all scrollbar-hide"
                   value={project.data.originalLyrics || ''}
                   onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value, sunoLyrics: e.target.value } })}
                 />
               </div>
             </div>
           ) : (
-            <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <div key={key} className="space-y-4 p-6 bg-slate-900/50 rounded-2xl border border-white/5 shadow-inner">
-                    <Label className="text-[10px] font-bold text-primary uppercase tracking-widest block border-b border-white/10 pb-3">{cat.label}</Label>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div key={key} className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5">
+                    <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{cat.label}</Label>
+                    <div className="flex flex-wrap gap-1">
                       {cat.items.slice(0, 8).map(item => {
                         const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
                         return (
                           <button 
                             key={item} 
-                            className={`h-7 px-3 text-[10px] font-bold rounded-lg transition-all border ${
+                            className={`h-6 px-2 text-[8px] font-black rounded-md transition-all border uppercase tracking-widest ${
                               isSelected 
                                 ? 'bg-primary text-white border-transparent' 
                                 : 'bg-black/20 text-slate-500 hover:text-slate-300 border-white/5'
@@ -214,14 +215,14 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-black/20 rounded-2xl border border-white/5">
-                <div className="space-y-4">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Lyrics Length</Label>
-                  <div className="flex gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-black/20 rounded-xl border border-white/5">
+                <div className="space-y-3">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Length</Label>
+                  <div className="flex gap-1.5">
                     {['short', 'medium', 'long'].map(len => (
                       <button
                         key={len}
-                        className={`h-10 flex-1 text-[10px] font-bold rounded-xl border transition-all uppercase tracking-widest ${
+                        className={`h-9 flex-1 text-[9px] font-black rounded-lg border transition-all uppercase tracking-widest ${
                           project.data.lyricsLength === len 
                             ? 'bg-primary text-white border-transparent' 
                             : 'bg-slate-900/50 text-slate-500 border-white/10 hover:bg-slate-800'
@@ -233,11 +234,11 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
                     ))}
                   </div>
                 </div>
-                <div className="space-y-4">
-                  <Label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Additional Keywords</Label>
+                <div className="space-y-3">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Extra Keywords</Label>
                   <Input 
-                    placeholder="e.g., Summer night, Coffee, Memories"
-                    className="h-10 bg-slate-900/50 border-white/10 rounded-xl text-xs px-5 font-medium"
+                    placeholder="Keywords..."
+                    className="h-9 bg-slate-900/50 border-white/5 rounded-lg text-[10px] px-4 font-bold"
                     value={project.data.additionalKeywords || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
                   />
@@ -247,28 +248,28 @@ export function Step1({ project, onUpdate, onNext, aiModel }: Step1Props) {
               <Button 
                 onClick={handleGenerate} 
                 disabled={loading} 
-                className="w-full h-16 text-lg font-bold bg-primary hover:bg-primary/90 text-white rounded-2xl shadow-xl shadow-primary/20 gap-3 transition-all"
+                className="w-full h-12 text-[11px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg shadow-primary/20 gap-2 transition-all"
               >
-                {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
-                {loading ? "Generating inspiration..." : "Generate 4 High-Quality Drafts"}
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                Generate AI Drafts
               </Button>
             </div>
           )}
         </CardContent>
       </Card>
 
-      <div className="flex justify-center pt-8">
+      <div className="flex justify-center pt-4">
         <Button 
           onClick={() => {
             if (!project.data.originalLyrics?.trim() && !showOptions) {
-              toast({ variant: "destructive", title: "Missing lyrics", description: "Please enter or generate lyrics first." });
+              toast({ variant: "destructive", title: "Lyrics Required", description: "Write or generate lyrics first." });
               return;
             }
             onNext();
           }}
-          className="h-14 px-24 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-bold text-base transition-all gap-3 shadow-2xl"
+          className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
         >
-          Proceed to Suno Conversion <ChevronRight className="h-5 w-5" />
+          Next: Suno Conversion <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
