@@ -60,22 +60,17 @@ export interface Project {
 
     // 6단계: 마케팅 자료
     marketing?: {
-      youtubeDescription: string;
-      tiktokDescription: string;
-      hashtags: string;
-      thumbnailIdeas: string;
-      mvPrompts: string;
-      srtSubtitles: string;
-      uploadGuide: string;
-      mvScenes?: MVScene[];
+      youtubeDescription?: string;
+      tiktokDescription?: string;
+      hashtags?: string;
       thumbnails?: string[];
+      srtSubtitles?: string;
+      uploadGuide?: string;
+      mvScenes?: MVScene[];
       // 3대 핵심 프롬프트
       thumbnailPromptEn?: string;
-      thumbnailPromptKo?: string;
       backgroundPromptEn?: string;
-      backgroundPromptKo?: string;
       characterPromptEn?: string;
-      characterPromptKo?: string;
     };
     mvSettings?: {
       durationMin?: string;
@@ -83,13 +78,15 @@ export interface Project {
       interval?: string;
       era?: string;
       country?: string;
-      locations?: string[];
-      characterCount?: string;
-      characters?: MVCharacter[];
+      selectedLocations?: string[];
       lighting?: string;
       cameraWork?: string;
       mood?: string;
       customSettings?: string;
+    };
+    srtSettings?: {
+      displayDuration?: string;
+      linesPerSubtitle?: string;
     };
   };
 }
@@ -99,20 +96,6 @@ export interface MVScene {
   scene: string;
   promptEn: string;
   promptKo: string;
-  location?: string;
-  emotion?: string;
-  mood?: string;
-  lighting?: string;
-  characterAction?: string;
-  cameraWork?: string;
-  lyrics?: string;
-}
-
-export interface MVCharacter {
-  gender: string;
-  age: string;
-  race: string;
-  style: string;
 }
 
 export interface AppSettings {
