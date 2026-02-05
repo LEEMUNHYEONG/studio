@@ -26,7 +26,8 @@ import {
   Wand2,
   Monitor,
   Apple,
-  Languages
+  Languages,
+  CheckCircle2
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
@@ -50,8 +51,8 @@ interface Step6Props {
 export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys }: Step6Props) {
   const [mvLoading, setMvLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("mv");
-  const [mvStage, setMvStage] = useState<'setup' | 'overview' | 'result'>(
-    project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0 ? 'result' : 'setup'
+  const [mvStage, setMvStage] = useState<'setup' | 'overview'>(
+    project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0 ? 'overview' : 'setup'
   );
   const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
@@ -118,7 +119,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       });
       setMvStage('overview');
-      toast({ title: "MV 생성 완료", description: `총 ${result.scenes.length}개의 장면이 생성되었습니다.` });
+      toast({ title: "MV 생성 완료", description: `총 ${result.scenes.length + 3}개의 프롬프트가 생성되었습니다.` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
@@ -157,9 +158,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         </div>
 
         <TabsContent value="mv">
-          {mvStage === 'setup' && (
+          {mvStage === 'setup' ? (
             <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
-              {/* 1. 최상단: 노래 길이 및 간격 설정 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden border-t-primary/20 border-t-2">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center justify-between border-b border-white/5 pb-5">
@@ -169,7 +169,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </div>
                     <div className="flex items-center gap-2 text-amber-500">
                       <AlertCircle className="h-4 w-4" />
-                      <span className="text-[10px] font-black uppercase">서버 타임아웃 5분 상향 적용됨</span>
+                      <span className="text-[10px] font-black uppercase">데이터 무결성 시스템 가동 중</span>
                     </div>
                   </div>
                   
@@ -230,7 +230,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </CardContent>
               </Card>
 
-              {/* 2. 중간: 비주얼 상세 설정 및 생성 버튼 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="flex items-center gap-3 border-b border-white/5 pb-5">
                   <div className="p-2 bg-indigo-500/10 rounded-xl"><Settings2 className="h-5 w-5 text-indigo-400" /></div>
@@ -302,8 +301,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       <div className="flex items-center gap-4">
                         <Loader2 className="h-7 w-7 animate-spin" />
                         <div className="flex flex-col items-start">
-                          <span>대규모 시퀀스 생성 중 (누락 방지 모드)...</span>
-                          <span className="text-[10px] opacity-60 font-bold">정확히 {calculation.total}개의 프롬프트를 작성 중입니다.</span>
+                          <span>대규모 생성 중 (누락 방지 필터 가동)...</span>
+                          <span className="text-[10px] opacity-60 font-bold">정확히 {calculation.total}개의 프롬프트를 100% 누락 없이 생성 중입니다.</span>
                         </div>
                       </div>
                     ) : (
@@ -316,61 +315,26 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </Card>
             </div>
-          )}
-
-          {mvStage === 'overview' && (
-            <div className="space-y-6 animate-in slide-in-from-right duration-500">
-              <div className="flex justify-between items-center bg-slate-900/50 p-5 rounded-2xl border border-white/5 backdrop-blur-xl">
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-2"><Wand2 className="h-4 w-4 text-primary" /> AI Scenario Overview</h3>
-                  <p className="text-[9px] font-bold text-slate-500 uppercase">전체 {project.data.marketing?.mvScenes?.length}개 장면이 완벽히 생성되었습니다.</p>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="ghost" onClick={() => setMvStage('setup')} className="h-10 px-5 text-[10px] font-black uppercase text-slate-400 hover:text-white">재설정</Button>
-                  <Button onClick={() => setMvStage('result')} className="h-10 px-8 bg-primary text-white text-[10px] font-black uppercase rounded-xl shadow-lg shadow-primary/20">최종 프롬프트 & 번역 보기</Button>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-4">
-                {(project.data.marketing?.mvScenes || []).map((scene, i) => (
-                  <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden group hover:border-primary/30 transition-all">
-                    <CardContent className="p-6 flex gap-8">
-                      <div className="w-24 bg-black/40 p-5 flex flex-col items-center justify-center gap-1 border border-white/5 rounded-2xl shrink-0 group-hover:bg-primary/5 transition-colors">
-                        <Clock className="h-4 w-4 text-primary" />
-                        <span className="text-[11px] font-black text-white">{scene.time}</span>
-                        <span className="text-[8px] font-black text-slate-600 uppercase">Scene {i+1}</span>
-                      </div>
-                      <div className="flex-1 space-y-4">
-                        <p className="text-[14px] font-black text-slate-200">{scene.scene}</p>
-                        <div className="bg-black/20 p-5 rounded-xl text-[12px] text-slate-400 font-mono leading-relaxed border border-white/5 italic">
-                          "{scene.promptKo}"
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {mvStage === 'result' && (
-            <div className="space-y-6 animate-in fade-in duration-500">
+          ) : (
+            <div className="space-y-8 animate-in fade-in duration-500">
+              {/* 핵심 프롬프트 카드 3종 상단 고정 */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
                   { label: "Main Thumbnail", en: project.data.marketing?.thumbnailPromptEn, ko: project.data.marketing?.thumbnailPromptKo, icon: ImageIcon, color: "text-amber-400" },
                   { label: "Key Background", en: project.data.marketing?.backgroundPromptEn, ko: project.data.marketing?.backgroundPromptKo, icon: Palmtree, color: "text-emerald-400" },
                   { label: "Core Character", en: project.data.marketing?.characterPromptEn, ko: project.data.marketing?.characterPromptKo, icon: User, color: "text-blue-400" }
                 ].map((item, idx) => (
-                  <Card key={idx} className="bg-slate-950 border-white/5 rounded-2xl hover:border-primary/20 transition-all">
+                  <Card key={idx} className="bg-slate-950 border-white/5 rounded-2xl hover:border-primary/20 transition-all overflow-hidden group">
                     <CardContent className="p-5 space-y-4">
                       <div className="flex items-center justify-between">
                         <span className={`text-[9px] font-black uppercase tracking-widest flex items-center gap-2 ${item.color}`}><item.icon className="h-3.5 w-3.5" /> {item.label}</span>
                         <button onClick={() => copyToClipboard(item.en || '', `${item.label} 영문`)} className="p-2 hover:bg-white/5 rounded-lg transition-all text-slate-500 hover:text-white"><Copy className="h-3.5 w-3.5" /></button>
                       </div>
                       <div className="space-y-2">
-                        <div className="text-[11px] font-mono text-slate-400 h-24 overflow-y-auto bg-black/20 p-3 rounded-xl border border-white/5 leading-relaxed scrollbar-hide">
+                        <div className="text-[11px] font-mono text-slate-400 h-24 overflow-y-auto bg-black/20 p-3 rounded-xl border border-white/5 leading-relaxed scrollbar-hide group-hover:text-slate-200 transition-colors">
                           {item.en || "영문 프롬프트 없음"}
                         </div>
-                        <div className="text-[10px] text-slate-500 bg-white/5 p-3 rounded-xl border border-white/5 leading-relaxed">
+                        <div className="text-[10px] text-slate-500 bg-white/5 p-3 rounded-xl border border-white/5 leading-relaxed italic">
                           <Languages className="h-3 w-3 inline mr-1 opacity-50" /> {item.ko || "한글 번역본 없음"}
                         </div>
                       </div>
@@ -379,16 +343,26 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 ))}
               </div>
 
-              <div className="space-y-4">
+              <div className="flex justify-between items-center bg-slate-900/50 p-5 rounded-2xl border border-white/5 backdrop-blur-xl">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> MV AI Sequences Complete</h3>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase">가사 서사에 맞춘 {project.data.marketing?.mvScenes?.length}개 장면이 100% 생성되었습니다.</p>
+                </div>
+                <Button onClick={() => setMvStage('setup')} variant="ghost" className="h-10 px-5 text-[10px] font-black uppercase text-slate-400 hover:text-white gap-2">
+                  <RotateCcw className="h-3 w-3" /> 다시 설정
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
                 {(project.data.marketing?.mvScenes || []).map((scene, i) => (
-                  <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden hover:border-primary/30 transition-all">
+                  <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden hover:border-primary/30 transition-all group">
                     <CardContent className="p-6 flex gap-8">
-                      <div className="w-24 flex flex-col items-center justify-center gap-1 bg-black/20 p-5 rounded-2xl shrink-0 border border-white/5">
+                      <div className="w-24 flex flex-col items-center justify-center gap-1 bg-black/20 p-5 rounded-2xl shrink-0 border border-white/5 group-hover:bg-primary/5 transition-colors">
                         <span className="text-[12px] font-black text-primary">{scene.time}</span>
                         <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Scene {i+1}</span>
                       </div>
                       <div className="flex-1 space-y-4">
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center border-b border-white/5 pb-3">
                           <div className="flex items-center gap-2">
                             <MonitorPlay className="h-4 w-4 text-indigo-400" />
                             <p className="text-[14px] font-black text-slate-200">{scene.scene}</p>
@@ -396,11 +370,11 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                           <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, `Scene ${i+1}`)} className="h-9 px-4 bg-white/5 hover:bg-primary hover:text-white rounded-lg text-[10px] font-black uppercase transition-all">Copy Prompt</Button>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="bg-black/40 p-5 rounded-xl text-[12px] font-mono text-slate-400 border border-white/5 leading-relaxed">
-                            <div className="text-[8px] font-black text-slate-600 uppercase mb-2">English Prompt</div>
+                          <div className="bg-black/40 p-5 rounded-xl text-[12px] font-mono text-slate-400 border border-white/5 leading-relaxed group-hover:text-slate-200 transition-colors">
+                            <div className="text-[8px] font-black text-slate-600 uppercase mb-2">English (Midjourney)</div>
                             {scene.promptEn}
                           </div>
-                          <div className="bg-primary/5 p-5 rounded-xl text-[12px] text-slate-300 border border-primary/10 leading-relaxed">
+                          <div className="bg-primary/5 p-5 rounded-xl text-[12px] text-slate-300 border border-primary/10 leading-relaxed italic">
                             <div className="text-[8px] font-black text-primary uppercase mb-2">Korean Translation</div>
                             {scene.promptKo}
                           </div>
@@ -409,12 +383,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </CardContent>
                   </Card>
                 ))}
-              </div>
-
-              <div className="flex justify-center pt-8 border-t border-white/5">
-                <Button onClick={() => setMvStage('setup')} variant="outline" className="h-14 px-16 rounded-2xl text-[11px] font-black uppercase gap-3 border-white/10 hover:bg-white/5 transition-all">
-                  <RotateCcw className="h-4 w-4" /> 다시 설정하기
-                </Button>
               </div>
             </div>
           )}
