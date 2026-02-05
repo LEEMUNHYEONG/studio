@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -323,6 +322,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         <TabsContent value="mv">
           {mvStage === 'setup' && (
             <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
+              {/* 핵심 구성 카드 - 최상단 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center gap-3 border-b border-white/5 pb-5">
@@ -373,6 +373,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </CardContent>
               </Card>
 
+              {/* 세부 설정 카드 - 중간 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div className="space-y-3">
@@ -445,6 +446,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <Textarea value={mvSettings.customSettings} onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} className="h-28 bg-slate-900 border-none text-xs rounded-2xl p-5 leading-relaxed scrollbar-hide" placeholder="추가 요청 사항을 입력하세요..." />
                 </div>
 
+                {/* 생성 버튼 - 최하단 이동 */}
                 <div className="pt-6">
                   <Button 
                     onClick={handleGenerateMV} 
