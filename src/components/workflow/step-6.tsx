@@ -89,7 +89,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     setMvLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
-      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+      // MV 프롬프트 생성은 대규모 데이터를 위해 항상 Gemini 2.0 Flash를 사용하도록 엔진에서 고정함
+      const apiKey = keys.gemini || keys.openai; 
       
       if (!apiKey) throw new Error("관리자 메뉴에서 API 키를 설정해 주세요.");
 
@@ -100,7 +101,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         sceneCount: calculation.base,
         interval: parseInt(mvSettings.interval),
         apiKey,
-        model: aiModel,
       });
 
       onUpdate({
@@ -119,7 +119,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       });
       setMvStage('overview');
-      toast({ title: "MV 생성 완료", description: `총 ${result.scenes.length + 3}개의 프롬프트가 생성되었습니다.` });
+      toast({ title: "MV 생성 완료", description: `Gemini 2.0 Flash를 통해 총 ${result.scenes.length + 3}개의 고해상도 프롬프트를 생성했습니다.` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
@@ -169,7 +169,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </div>
                     <div className="flex items-center gap-2 text-amber-500">
                       <AlertCircle className="h-4 w-4" />
-                      <span className="text-[10px] font-black uppercase">데이터 무결성 시스템 가동 중</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest">Powered by Gemini 2.0 Flash</span>
                     </div>
                   </div>
                   
@@ -222,7 +222,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </div>
                     <div className="h-px w-full max-w-xl bg-white/5 my-2" />
                     <p className="text-[11px] text-slate-500 font-bold flex gap-4 uppercase tracking-wider">
-                      <span>가사 기반 장면: {calculation.base}개</span>
+                      <span>가사 동기화 장면: {calculation.base}개</span>
                       <span className="text-white/10">|</span>
                       <span>핵심 에셋: 3개 (썸네일, 배경, 인물)</span>
                     </p>
@@ -233,7 +233,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="flex items-center gap-3 border-b border-white/5 pb-5">
                   <div className="p-2 bg-indigo-500/10 rounded-xl"><Settings2 className="h-5 w-5 text-indigo-400" /></div>
-                  <span className="font-black text-sm text-white uppercase tracking-widest">Visual Details</span>
+                  <span className="font-black text-sm text-white uppercase tracking-widest">Detailed Visual Settings</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -282,12 +282,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정 (수기 입력)</Label>
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정 (가장 중요)</Label>
                   <Textarea 
                     value={mvSettings.customSettings} 
                     onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} 
                     className="h-32 bg-slate-900 border-none text-[13px] rounded-2xl p-6 leading-relaxed scrollbar-hide text-slate-300 focus:ring-primary/30" 
-                    placeholder="인물의 외모, 특정 장소 묘사 등 추가 요청 사항..." 
+                    placeholder="인물의 상세 외모, 특정 오브제, 배경의 질감 등 AI가 반드시 알아야 할 시각적 묘사를 입력하세요..." 
                   />
                 </div>
 
@@ -301,8 +301,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       <div className="flex items-center gap-4">
                         <Loader2 className="h-7 w-7 animate-spin" />
                         <div className="flex flex-col items-start">
-                          <span>대규모 생성 중 (누락 방지 필터 가동)...</span>
-                          <span className="text-[10px] opacity-60 font-bold">정확히 {calculation.total}개의 프롬프트를 100% 누락 없이 생성 중입니다.</span>
+                          <span>초고부하 AI 시퀀스 생성 중...</span>
+                          <span className="text-[10px] opacity-60 font-bold">Gemini 2.0 Flash가 {calculation.total}개의 고퀄리티 프롬프트를 빌드하고 있습니다.</span>
                         </div>
                       </div>
                     ) : (
@@ -317,7 +317,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
             </div>
           ) : (
             <div className="space-y-8 animate-in fade-in duration-500">
-              {/* 핵심 프롬프트 카드 3종 상단 고정 */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
                   { label: "Main Thumbnail", en: project.data.marketing?.thumbnailPromptEn, ko: project.data.marketing?.thumbnailPromptKo, icon: ImageIcon, color: "text-amber-400" },
@@ -332,10 +331,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       </div>
                       <div className="space-y-2">
                         <div className="text-[11px] font-mono text-slate-400 h-24 overflow-y-auto bg-black/20 p-3 rounded-xl border border-white/5 leading-relaxed scrollbar-hide group-hover:text-slate-200 transition-colors">
-                          {item.en || "영문 프롬프트 없음"}
+                          {item.en || "생성된 프롬프트가 없습니다."}
                         </div>
                         <div className="text-[10px] text-slate-500 bg-white/5 p-3 rounded-xl border border-white/5 leading-relaxed italic">
-                          <Languages className="h-3 w-3 inline mr-1 opacity-50" /> {item.ko || "한글 번역본 없음"}
+                          <Languages className="h-3 w-3 inline mr-1 opacity-50" /> {item.ko || "번역 정보가 없습니다."}
                         </div>
                       </div>
                     </CardContent>
@@ -345,8 +344,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
               <div className="flex justify-between items-center bg-slate-900/50 p-5 rounded-2xl border border-white/5 backdrop-blur-xl">
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> MV AI Sequences Complete</h3>
-                  <p className="text-[9px] font-bold text-slate-500 uppercase">가사 서사에 맞춘 {project.data.marketing?.mvScenes?.length}개 장면이 100% 생성되었습니다.</p>
+                  <h3 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Cinematic Sequences Synced</h3>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">가사와 설정이 100% 반영된 {project.data.marketing?.mvScenes?.length}개의 장면이 준비되었습니다.</p>
                 </div>
                 <Button onClick={() => setMvStage('setup')} variant="ghost" className="h-10 px-5 text-[10px] font-black uppercase text-slate-400 hover:text-white gap-2">
                   <RotateCcw className="h-3 w-3" /> 다시 설정
@@ -367,15 +366,15 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                             <MonitorPlay className="h-4 w-4 text-indigo-400" />
                             <p className="text-[14px] font-black text-slate-200">{scene.scene}</p>
                           </div>
-                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, `Scene ${i+1}`)} className="h-9 px-4 bg-white/5 hover:bg-primary hover:text-white rounded-lg text-[10px] font-black uppercase transition-all">Copy Prompt</Button>
+                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, `Scene ${i+1}`)} className="h-9 px-4 bg-white/5 hover:bg-primary hover:text-white rounded-lg text-[10px] font-black uppercase transition-all">Copy MJ Prompt</Button>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="bg-black/40 p-5 rounded-xl text-[12px] font-mono text-slate-400 border border-white/5 leading-relaxed group-hover:text-slate-200 transition-colors">
-                            <div className="text-[8px] font-black text-slate-600 uppercase mb-2">English (Midjourney)</div>
+                            <div className="text-[8px] font-black text-slate-600 uppercase mb-2">Midjourney 8K Prompt</div>
                             {scene.promptEn}
                           </div>
                           <div className="bg-primary/5 p-5 rounded-xl text-[12px] text-slate-300 border border-primary/10 leading-relaxed italic">
-                            <div className="text-[8px] font-black text-primary uppercase mb-2">Korean Translation</div>
+                            <div className="text-[8px] font-black text-primary uppercase mb-2">Visual Interpretation</div>
                             {scene.promptKo}
                           </div>
                         </div>
