@@ -31,7 +31,6 @@ import {
   Megaphone,
   Key,
   Download,
-  RotateCcw,
   BookOpen,
   Check,
   Zap,
@@ -76,6 +75,16 @@ export default function LyricFlowApp() {
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (mounted && !isUserLoading && !user && auth) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [mounted, user, isUserLoading, auth]);
+
   // Fetch Cloud API Keys
   const settingsRef = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -89,16 +98,6 @@ export default function LyricFlowApp() {
   }, [db, user]);
 
   const { data: projects, isLoading: isProjectsLoading } = useCollection<Project>(projectsQuery);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (mounted && !isUserLoading && !user && auth) {
-      initiateAnonymousSignIn(auth);
-    }
-  }, [mounted, user, isUserLoading, auth]);
 
   useEffect(() => {
     if (projects && projects.length > 0 && !activeProjectId) {
@@ -199,26 +198,26 @@ export default function LyricFlowApp() {
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex items-center justify-between h-14 px-8 border-b border-white/5 bg-slate-950/80 backdrop-blur-2xl z-20 sticky top-0">
+          <header className="flex items-center justify-between h-12 px-8 border-b border-white/5 bg-slate-950/80 backdrop-blur-2xl z-20 sticky top-0">
             <div className="flex items-center gap-4">
-              <div className="bg-primary/20 p-2 rounded-lg border border-primary/30">
-                <Music2 className="h-4 w-4 text-primary" />
+              <div className="bg-primary/20 p-1.5 rounded-lg border border-primary/30">
+                <Music2 className="h-3.5 w-3.5 text-primary" />
               </div>
-              <h1 className="text-sm font-black tracking-tight text-white uppercase">Music Creator</h1>
+              <h1 className="text-xs font-black tracking-tight text-white uppercase">Music Creator</h1>
               <div className="h-4 w-px bg-white/10 mx-2" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2.5 px-3 py-1 bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-widest rounded-md hover:bg-white/10 transition-all outline-none">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <button className="flex items-center gap-2 px-2.5 py-1 bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-widest rounded-md hover:bg-white/10 transition-all outline-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     {aiModel}
                     <ChevronDown className="h-2.5 w-2.5 opacity-40" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="bg-slate-900 border-white/10 text-white p-1 rounded-lg shadow-2xl w-40">
-                  <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer py-1.5 text-[9px] font-black uppercase tracking-widest rounded-md">
+                  <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer py-1.5 text-[9px] font-black uppercase tracking-widest rounded-md focus:bg-primary/10">
                     {aiModel === 'ChatGPT' ? <Check className="h-3 w-3 text-primary" /> : <Circle className="h-3 w-3 opacity-20" />} ChatGPT
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer py-1.5 text-[9px] font-black uppercase tracking-widest rounded-md">
+                  <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer py-1.5 text-[9px] font-black uppercase tracking-widest rounded-md focus:bg-primary/10">
                     {aiModel === 'Gemini' ? <Check className="h-3 w-3 text-primary" /> : <Circle className="h-3 w-3 opacity-20" />} Gemini
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -233,14 +232,14 @@ export default function LyricFlowApp() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-48 bg-slate-900 border-white/10 text-white p-1 rounded-lg shadow-2xl">
-                  <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-2 py-2 cursor-pointer rounded-md text-[9px] font-black uppercase tracking-widest">
+                  <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-2 py-2 cursor-pointer rounded-md text-[9px] font-black uppercase tracking-widest focus:bg-primary/10">
                     <Key className="h-3.5 w-3.5 text-primary" /> API Settings
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-2 py-2 cursor-pointer rounded-md text-[9px] font-black uppercase tracking-widest">
+                  <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-2 py-2 cursor-pointer rounded-md text-[9px] font-black uppercase tracking-widest focus:bg-primary/10">
                     <BookOpen className="h-3.5 w-3.5 text-emerald-500" /> Instructions
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="bg-white/5 mx-1" />
-                  <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-2 py-2 cursor-pointer rounded-md text-[9px] font-black uppercase tracking-widest">
+                  <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-2 py-2 cursor-pointer rounded-md text-[9px] font-black uppercase tracking-widest focus:bg-primary/10">
                     <Download className="h-3.5 w-3.5 text-blue-500" /> Backup Data
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -253,7 +252,7 @@ export default function LyricFlowApp() {
           </header>
 
           <div className="flex-1 overflow-y-auto w-full scrollbar-hide pb-20 bg-slate-950/40">
-            <div className="max-w-5xl mx-auto px-8 pt-8">
+            <div className="max-w-5xl mx-auto px-8 pt-6">
               <div className="flex items-center justify-between mb-8 bg-slate-900/50 p-1 rounded-xl border border-white/5 overflow-x-auto scrollbar-hide backdrop-blur-xl">
                 {steps.map((step) => {
                   const Icon = step.icon;
@@ -263,9 +262,9 @@ export default function LyricFlowApp() {
                     <button
                       key={step.id}
                       onClick={() => updateProject({ currentStep: step.id })}
-                      className={`flex flex-1 items-center justify-center gap-2 px-3 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
+                      className={`flex flex-1 items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all whitespace-nowrap border ${
                         isActive 
-                          ? 'bg-primary text-white border-primary/20 shadow-lg shadow-primary/10' 
+                          ? 'bg-primary text-white border-primary/20 shadow-lg' 
                           : isCompleted
                             ? 'text-emerald-400 border-transparent hover:bg-emerald-500/5'
                             : 'text-slate-500 border-transparent hover:text-slate-300'
@@ -289,7 +288,7 @@ export default function LyricFlowApp() {
             </div>
           </div>
 
-          <footer className="w-full py-3 px-8 border-t border-white/5 bg-slate-950/90 backdrop-blur-3xl z-20 flex justify-between items-center">
+          <footer className="w-full py-2.5 px-8 border-t border-white/5 bg-slate-950/90 backdrop-blur-3xl z-20 flex justify-between items-center">
             <div className="flex items-center gap-2 text-[9px] font-black text-slate-500 uppercase tracking-widest">
               <div className="p-1 bg-primary/10 rounded-md"><Music2 className="h-3 w-3 text-primary" /></div>
               Music Creator Pro
