@@ -7,7 +7,10 @@ export const metadata: Metadata = {
   description: '가사 생성, Suno 프롬프트 변환 및 마케팅 자료 생성을 위한 AI 기반 6단계 워크플로우.',
 };
 
-// 대규모 MV 씬 생성 및 복잡한 AI 분석 시의 504 타임아웃을 완벽하게 방지하기 위해 5분(300초)으로 설정
+/**
+ * 대규모 MV 씬 생성 및 복잡한 AI 분석 시의 504 Gateway Timeout을 방지하기 위해 
+ * 서버 액션 제한 시간을 최장 시간인 5분(300초)으로 설정합니다.
+ */
 export const maxDuration = 300;
 
 export default function RootLayout({

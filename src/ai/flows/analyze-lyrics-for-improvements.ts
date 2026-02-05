@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Gemini 2.0-flash를 사용하여 가사와 스타일을 정밀 분석합니다.
- * 인증 오류 해결을 위해 apiKey 주입 방식을 보강했습니다.
+ * 인증 오류 해결을 위해 apiKey 주입 로직을 전면 보강했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -64,14 +64,16 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
     outputSchema: AnalyzeLyricsForImprovementsOutputSchema,
   },
   async input => {
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
-    
     if (!input.apiKey) {
       throw new Error("API 키가 누락되었습니다.");
     }
 
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+    
     if (input.model === 'ChatGPT') {
       process.env.OPENAI_API_KEY = input.apiKey;
+    } else {
+      process.env.GOOGLE_GENAI_API_KEY = input.apiKey;
     }
 
     try {

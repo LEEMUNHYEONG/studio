@@ -63,14 +63,16 @@ const prompt = ai.definePrompt({
 });
 
 export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInput): Promise<GenerateLyricsFromThemeOutput> {
-  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
-  
   if (!input.apiKey) {
     throw new Error("API 키가 누락되었습니다.");
   }
 
+  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
+  } else {
+    process.env.GOOGLE_GENAI_API_KEY = input.apiKey;
   }
 
   try {

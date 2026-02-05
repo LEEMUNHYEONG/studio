@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 선택된 개선 사항을 가사와 스타일 프롬프트에 반영하여 최종본을 생성합니다.
- * 인증 오류 해결을 위해 apiKey 주입 방식을 보강했습니다.
+ * 인증 오류 해결을 위해 apiKey 주입 로직을 강화했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -56,14 +56,16 @@ const applyImprovementsFlow = ai.defineFlow(
     outputSchema: ApplyImprovementsOutputSchema,
   },
   async input => {
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
-
     if (!input.apiKey) {
       throw new Error("API 키가 누락되었습니다.");
     }
 
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+
     if (input.model === 'ChatGPT') {
       process.env.OPENAI_API_KEY = input.apiKey;
+    } else {
+      process.env.GOOGLE_GENAI_API_KEY = input.apiKey;
     }
 
     try {
