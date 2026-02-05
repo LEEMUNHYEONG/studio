@@ -67,12 +67,12 @@ export interface Project {
       srtSubtitles?: string;
       uploadGuide?: string;
       mvScenes?: MVScene[];
-      // 3대 핵심 프롬프트
+      // 핵심 프롬프트
       thumbnailPromptEn?: string;
-      backgroundPromptEn?: string;
-      characterPromptEn?: string;
       thumbnailPromptKo?: string;
+      backgroundPromptEn?: string;
       backgroundPromptKo?: string;
+      characterPromptEn?: string;
       characterPromptKo?: string;
     };
     mvSettings?: {
@@ -87,6 +87,12 @@ export interface Project {
       mood?: string;
       customSettings?: string;
       characterCount?: string;
+      characters?: Array<{
+        gender: string;
+        age: string;
+        race: string;
+        appearance: string;
+      }>;
     };
     srtSettings?: {
       displayDuration?: string;
@@ -106,6 +112,7 @@ export interface MVScene {
   lighting?: string;
   characterAction?: string;
   cameraWork?: string;
+  lyricsExcerpt?: string;
 }
 
 export interface AppSettings {

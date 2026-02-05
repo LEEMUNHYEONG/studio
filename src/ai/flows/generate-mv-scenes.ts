@@ -2,8 +2,8 @@
 'use server';
 
 /**
- * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 AI 플로우입니다.
- * 가사 기반의 씬 상세 정보와 미드저니 프롬프트를 일괄 생성합니다.
+ * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 고도화된 AI 플로우입니다.
+ * 가사 기반의 씬 상세 정보와 미드저니 프롬프트를 정확한 개수만큼 일괄 생성합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -12,20 +12,24 @@ import {z} from 'genkit';
 const MVSceneSchema = z.object({
   time: z.string().describe('씬 시간 구간 (예: 0:00-0:08)'),
   scene: z.string().describe('장면 요약 설명 (한글)'),
-  location: z.string().describe('장소에 대한 상세 영문 묘사 (20단어 이상)'),
-  characterAction: z.string().describe('인물의 동작 및 외양 영문 묘사 (15단어 이상)'),
+  location: z.string().describe('장소 상세 영문 묘사 (20단어 이상)'),
+  characterAction: z.string().describe('인물 동작/표정 영문 묘사 (15단어 이상)'),
   promptKo: z.string().describe('미드저니용 한글 상세 프롬프트 (60단어 이상)'),
   promptEn: z.string().describe('미드저니용 영문 상세 프롬프트 (60단어 이상)'),
+  emotion: z.string().optional(),
+  mood: z.string().optional(),
+  lighting: z.string().optional(),
+  cameraWork: z.string().optional(),
 });
 
 const GenerateMVScenesOutputSchema = z.object({
   scenes: z.array(MVSceneSchema).describe('가사 기반 장면들'),
-  thumbnailPromptEn: z.string().describe('썸네일용 상세 영문 프롬프트'),
-  thumbnailPromptKo: z.string().describe('썸네일용 상세 한글 프롬프트'),
-  backgroundPromptEn: z.string().describe('배경 전용 상세 영문 프롬프트'),
-  backgroundPromptKo: z.string().describe('배경 전용 상세 한글 프롬프트'),
-  characterPromptEn: z.string().describe('인물 전용 상세 영문 프롬프트'),
-  characterPromptKo: z.string().describe('인물 전용 상세 한글 프롬프트'),
+  thumbnailPromptEn: z.string().describe('썸네일용 영문 프롬프트'),
+  thumbnailPromptKo: z.string().describe('썸네일용 한글 프롬프트'),
+  backgroundPromptEn: z.string().describe('배경 전용 영문 프롬프트'),
+  backgroundPromptKo: z.string().describe('배경 전용 한글 프롬프트'),
+  characterPromptEn: z.string().describe('인물 전용 영문 프롬프트'),
+  characterPromptKo: z.string().describe('인물 전용 한글 프롬프트'),
 });
 
 function extractLyricsOnly(lyrics: string) {
@@ -45,32 +49,33 @@ const prompt = ai.definePrompt({
       stylePrompt: z.string(),
       settings: z.any(),
       sceneCount: z.number(),
-      interval: z.number()
+      interval: z.number(),
+      instructionManual: z.string().optional()
     })
   },
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 전문 뮤직비디오 감독이자 미드저니 프롬프트 엔지니어입니다.
 
-[절대 규칙]
-1. 가사의 흐름에 맞게 정확히 **{{{sceneCount}}}개**의 장면을 'scenes' 배열에 생성하세요. 
+[절대 준수 규칙]
+1. 가사의 흐름에 맞게 정확히 **{{{sceneCount}}}개**의 장면을 'scenes' 배열에 생성하세요. (하나라도 누락하면 안 됩니다)
 2. 시간 구간은 0:00부터 시작하여 {{{interval}}}초 간격으로 설정하세요. (예: 0:00-0:08, 0:08-0:16...)
-3. 각 장면은 가사의 서사를 시각적으로 완벽하게 묘사해야 합니다.
+3. location: 장면 배경을 20단어 이상의 영어로 상세히 묘사하세요. 장소 유형({{{settings.selectedLocations}}})을 골고루 활용하세요.
+4. characterAction: 인물의 동작, 표정, 외양({{{settings.characterCount}}}명 기준)을 15단어 이상의 영어로 묘사하세요.
+5. promptKo: 미드저니 고화질 실사(Photorealistic, 8k, Cinematic) 키워드를 포함한 60단어 이상의 한글 프롬프트.
+6. promptEn: promptKo를 완벽하게 영문으로 번역한 60단어 이상의 프롬프트.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
 스타일: {{{stylePrompt}}}
 
 【MV 설정】
-시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 장소 유형: {{#each settings.selectedLocations}}{{{this}}}, {{/each}}
-조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}, 분위기: {{{settings.mood}}}
+시대: {{{settings.era}}}, 국가: {{{settings.country}}}, 조명: {{{settings.lighting}}}, 카메라: {{{settings.cameraWork}}}, 분위기: {{{settings.mood}}}
+기타 설정: {{{settings.customSettings}}}
 
-【출력 지침】
-1. 'scenes' 배열에 정확히 {{{sceneCount}}}개의 객체를 포함하세요. (중간 생략 금지)
-2. location: 장면의 배경을 20단어 이상의 영어로 아주 상세히 묘사하세요.
-3. characterAction: 인물의 행동, 표정, 의상을 15단어 이상의 영어로 묘사하세요.
-4. promptKo: 미드저니 고화질 실사(Photorealistic, 8k) 키워드를 포함한 60단어 이상의 한글 프롬프트.
-5. promptEn: promptKo의 내용을 완벽하게 번역한 60단어 이상의 영문 프롬프트.
-6. thumbnail/background/character 프롬프트도 각각 영문과 한글로 상세히 생성하세요.`,
+【지침서 내용】
+{{{instructionManual}}}
+
+출력 형식: 순수 JSON 데이터만 반환하세요.`,
 });
 
 export async function generateMVScenes(input: any) {
@@ -78,7 +83,7 @@ export async function generateMVScenes(input: any) {
   const cleanLyrics = extractLyricsOnly(input.lyrics);
   
   if (!input.apiKey) {
-    throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 설정해주세요.");
+    throw new Error("API 키가 누락되었습니다.");
   }
 
   // API 인증 오류 해결을 위해 강제 주입
@@ -94,7 +99,8 @@ export async function generateMVScenes(input: any) {
       stylePrompt: input.stylePrompt,
       settings: input.settings,
       sceneCount: input.sceneCount,
-      interval: input.interval
+      interval: input.interval,
+      instructionManual: input.instructionManual
     }, {
       model: modelId,
       config: { 
@@ -103,7 +109,7 @@ export async function generateMVScenes(input: any) {
       }
     });
 
-    if (!output) throw new Error("AI가 유효한 데이터를 생성하지 못했습니다.");
+    if (!output || !output.scenes) throw new Error("AI 응답 데이터가 유효하지 않습니다.");
     return output;
   } catch (error: any) {
     console.error("MV Scene Flow Error:", error);
