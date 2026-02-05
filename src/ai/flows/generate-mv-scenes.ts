@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview Gemini 2.0-flash 고정 모델을 사용하여 초정밀 MV 씬 및 에셋 프롬프트를 생성합니다.
- * 설정값(Configuration), 전체 가사 서사, 각 장면의 가사 맥락을 100% 통합합니다.
+ * 고화질 실사진 배경, 인물, 조명, 카메라 위치 등을 극도로 세밀하게 묘사하도록 프롬프트를 고도화했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -11,7 +11,7 @@ import {z} from 'genkit';
 const MVSceneSchema = z.object({
   time: z.string().describe('0:00-0:08 형식의 시간 구간'),
   scene: z.string().describe('장면 요약(한글)'),
-  promptEn: z.string().describe('미드저니용 초정밀 영문 시각 프롬프트 (설정값 및 가사 반영)'),
+  promptEn: z.string().describe('초정밀 영문 시각 프롬프트 (배경, 인물, 조명, 카메라 상세 묘사)'),
   promptKo: z.string().describe('장면의 상세 시각 묘사 한글 번역'),
 });
 
@@ -45,26 +45,29 @@ const prompt = ai.definePrompt({
     })
   },
   output: {schema: GenerateMVScenesOutputSchema},
-  prompt: `당신은 세계 최고의 뮤직비디오 감독이자 미드저니 프롬프트 전문가입니다. 
+  prompt: `당신은 세계 최고의 비주얼 디렉터이자 실사 사진 프롬프트 전문가입니다.
 Gemini 2.0 Flash 엔진을 사용하여 **정확히 {{sceneCount}}개**의 장면과 핵심 에셋 3종을 생성하세요.
 
-[중요: 누락 방지 지침]
-- 반드시 1번부터 {{sceneCount}}번까지 배열을 가득 채워야 합니다. 중간에 생략(etc...)하는 것은 시스템 오류입니다.
-- 데이터가 많으므로 영문 프롬프트는 핵심 키워드(Midjourney 6.1 최적화) 위주로 압축하되 매우 상세하게 작성하세요.
+[필독: 프롬프트 작성 원칙]
+1. 모든 영문 프롬프트는 'Photorealistic', 'Ultra-high definition', '8k', 'Cinematic lighting'을 기본으로 포함합니다.
+2. 배경(Environment): 질감, 날씨, 세부 사물, 원근감을 극도로 상세히 묘사하세요.
+3. 인물(Character): 피부 질감, 눈동자, 표정, 의상의 재질, 머리카락의 디테일을 실사처럼 묘사하세요.
+4. 조명(Lighting): 빛의 방향(Rim light, Volumetric light), 색온도, 그림자의 깊이를 정의하세요.
+5. 카메라(Camera): 렌즈 종류(35mm, 85mm), 앵글(Low angle, Bird's eye view), 피사체와의 거리를 명시하세요.
+6. **절대로 "Midjourney 6.1 최적화"라는 문구를 프롬프트 내용에 포함하지 마십시오.** 오직 시각적 묘사 텍스트만 작성하세요.
+7. 반드시 1번부터 {{sceneCount}}번까지 모든 장면을 누락 없이 생성해야 합니다.
 
-【비주얼 가이드라인 (반드시 모든 프롬프트에 반영)】
+【비주얼 가이드라인 (설정값)】
 - 시대: {{settings.era}}, 국가: {{settings.country}}, 인물 수: {{settings.characterCount}}명
 - 조명: {{settings.lighting}}, 분위기: {{settings.mood}}, 카메라워크: {{settings.cameraWork}}
 - 상세 요청: {{{settings.customSettings}}}
 
-【가사 서사 및 맥락】
-전체 가사:
+【가사 서사】
 {{{cleanLyrics}}}
 
 생성 규칙:
-1. scenes: 가사 전체를 {{sceneCount}}개 구간으로 나누어 서사 흐름에 맞게 배치하세요.
-2. promptEn: 설정값과 해당 구간의 가사 맥락이 녹아든 미드저니용 영문 실사 프롬프트를 작성하세요 (8K, Photorealistic, Cinematic 등 포함).
-3. 썸네일, 배경, 인물용 핵심 에셋 3종도 설정값에 맞춰 영문/한글 쌍으로 생성하세요.`,
+- scenes: 가사를 {{sceneCount}}개 구간으로 나누어 서사 흐름에 맞게 배치하세요.
+- promptEn: 위 원칙에 따라 배경, 인물, 조명, 카메라가 통합된 초정밀 영문 실사 프롬프트를 작성하세요.`,
 });
 
 export async function generateMVScenes(input: any) {
