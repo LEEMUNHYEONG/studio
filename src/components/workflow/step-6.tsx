@@ -373,7 +373,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         <TabsContent value="mv">
           {mvStage === 'setup' && (
             <div className="flex flex-col gap-8 animate-in slide-in-from-bottom-2 duration-500 max-w-4xl mx-auto">
-              {/* 상단 구성 카드 (첨부 이미지 요청 사항) */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center gap-3 border-b border-white/5 pb-5">
@@ -422,15 +421,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     <div className="h-px w-full max-w-md bg-white/5 my-1" />
                     <p className="text-[11px] text-slate-500 font-bold">가사 기반 씬({calculation.base}) + 핵심 이미지 3종 (썸네일, 배경, 인물)</p>
                   </div>
-
-                  <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all hover:translate-y-[-2px]">
-                    {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
-                    MV 프롬프트 생성 시작
-                  </Button>
                 </CardContent>
               </Card>
 
-              {/* 하단 상세 설정 카드 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div className="space-y-3">
@@ -502,6 +495,11 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정 (수기 입력)</Label>
                   <Textarea value={mvSettings.customSettings} onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} className="h-28 bg-slate-900 border-none text-xs rounded-2xl p-5 leading-relaxed scrollbar-hide focus:ring-primary/30" placeholder="AI 감독에게 전달할 추가적인 시각적 요구사항이나 인물 묘사 등을 자유롭게 입력하세요..." />
                 </div>
+
+                <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all hover:translate-y-[-2px] mt-10">
+                  {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
+                  MV 프롬프트 생성 시작
+                </Button>
               </Card>
             </div>
           )}
