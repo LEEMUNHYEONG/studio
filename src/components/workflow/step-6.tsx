@@ -197,7 +197,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
   // --- SRT Logic ---
   const formatSRTTime = (seconds: number) => {
-    const date = new Date(seconds * 1000);
     const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
     const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
     const ss = String(seconds % 60).padStart(2, '0');
@@ -214,7 +213,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const duration = parseInt(srtSettings.displayDuration || "16");
     const linesPerSub = parseInt(srtSettings.linesPerSubtitle || "2");
     
-    // Clean lyrics: remove [tags], trim, remove empty lines
     const lyricsLines = rawLyrics
       .split('\n')
       .map(line => line.replace(/\[[^\]]*\]/g, '').trim())
@@ -386,15 +384,25 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       <div className="space-y-2">
                         <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">노래 총 길이 (분:초)</Label>
                         <div className="flex items-center gap-2">
-                          <Input type="number" value={mvSettings.durationMin} onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} className="h-10 bg-slate-900 border-none text-center rounded-xl text-xs font-bold" />
-                          <span className="text-white/20">:</span>
-                          <Input type="number" value={mvSettings.durationSec} onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} className="h-10 bg-slate-900 border-none text-center rounded-xl text-xs font-bold" />
+                          <Input 
+                            type="number" 
+                            value={mvSettings.durationMin} 
+                            onChange={(e) => handleUpdateMvSettings({ durationMin: e.target.value })} 
+                            className="h-12 flex-1 bg-slate-900 border-white/5 text-center rounded-xl text-base font-black text-white focus:ring-primary/50" 
+                          />
+                          <span className="text-white/20 font-bold">:</span>
+                          <Input 
+                            type="number" 
+                            value={mvSettings.durationSec} 
+                            onChange={(e) => handleUpdateMvSettings({ durationSec: e.target.value })} 
+                            className="h-12 flex-1 bg-slate-900 border-white/5 text-center rounded-xl text-base font-black text-white focus:ring-primary/50" 
+                          />
                         </div>
                       </div>
                       <div className="space-y-2">
                         <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">장면 간격 (초)</Label>
                         <Select value={mvSettings.interval} onValueChange={(val) => handleUpdateMvSettings({ interval: val })}>
-                          <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-xs font-bold"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-12 bg-slate-900 border-white/5 rounded-xl text-xs font-black text-white focus:ring-primary/50"><SelectValue /></SelectTrigger>
                           <SelectContent className="bg-slate-900 border-white/10 text-white">
                             {["2", "4", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}초 {s === "8" && "(권장)"}</SelectItem>)}
                           </SelectContent>
