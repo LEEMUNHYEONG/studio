@@ -23,7 +23,7 @@
     --border: 217 32% 12%;
     --input: 217 32% 12%;
     --ring: 263 70% 50%;
-    --radius: 1.25rem;
+    --radius: 0.75rem;
   }
 }
 
@@ -32,10 +32,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#020617] text-foreground font-body antialiased;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-headline font-bold tracking-tight;
+    @apply bg-[#020617] text-foreground font-sans antialiased;
   }
 }
 
@@ -47,18 +44,14 @@
   scrollbar-width: none;
 }
 
-::selection {
-  @apply bg-primary/40 text-white;
+.glass-panel {
+  @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl;
 }
 
-input, textarea {
-  @apply bg-black/30 border-white/10 focus:border-primary/50 focus:ring-0 transition-all outline-none;
+.step-node-active {
+  @apply bg-primary text-white shadow-[0_0_15px_rgba(168,85,247,0.4)];
 }
 
-.glass-card {
-  @apply bg-[#0f172a]/80 backdrop-blur-xl border border-white/5 shadow-2xl;
-}
-
-.workflow-tab-active {
-  @apply bg-white/10 text-white border-white/20 shadow-[0_0_20px_rgba(168,85,247,0.15)] scale-105;
+input, textarea, select {
+  @apply bg-slate-900/50 border-white/10 focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all outline-none;
 }

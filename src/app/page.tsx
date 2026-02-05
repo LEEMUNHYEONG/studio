@@ -35,11 +35,10 @@ import {
   RefreshCw,
   BookOpen,
   Check,
-  Edit3,
   Zap,
-  LayoutGrid,
   Heart,
-  Loader2
+  Loader2,
+  Circle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -77,7 +76,6 @@ export default function LyricFlowApp() {
   const [aiModel, setAiModel] = useState<'Gemini' | 'ChatGPT'>('ChatGPT');
   const [mounted, setMounted] = useState(false);
 
-  // Firestore Collections
   const projectsQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
     return collection(db, 'users', user.uid, 'projects');
@@ -87,7 +85,6 @@ export default function LyricFlowApp() {
 
   useEffect(() => {
     setMounted(true);
-    // useAuth()에서 가져온 auth 인스턴스를 사용하여 안전하게 로그인 시도
     if (!isUserLoading && !user && auth) {
       initiateAnonymousSignIn(auth);
     }
@@ -106,7 +103,7 @@ export default function LyricFlowApp() {
     const id = `proj_${Date.now()}`;
     const newProject: any = {
       id,
-      title: "제목 없는 프로젝트",
+      title: "New Project",
       createdAt: Date.now(),
       updatedAt: Date.now(),
       lastStep: 1,
@@ -115,15 +112,7 @@ export default function LyricFlowApp() {
         isManualEntry: true, 
         step1Tags: {}, 
         lyricOptions: [],
-        marketing: {
-          youtubeDescription: '',
-          tiktokDescription: '',
-          hashtags: '',
-          thumbnailIdeas: '',
-          mvPrompts: '',
-          srtSubtitles: '',
-          uploadGuide: ''
-        }
+        marketing: {}
       }
     };
     const docRef = doc(db, 'users', user.uid, 'projects', id);
@@ -144,12 +133,12 @@ export default function LyricFlowApp() {
   }, [db, user, activeProjectId, activeProject]);
 
   const steps = [
-    { id: 1, label: "가사 작성", icon: PenTool },
-    { id: 2, label: "수노 변환", icon: Music },
-    { id: 3, label: "AI 분석", icon: Search },
-    { id: 4, label: "개선안", icon: Lightbulb },
-    { id: 5, label: "최종 출력", icon: FileText },
-    { id: 6, label: "마케팅", icon: Megaphone },
+    { id: 1, label: "Lyrics", icon: PenTool },
+    { id: 2, label: "Suno", icon: Music },
+    { id: 3, label: "Analyze", icon: Search },
+    { id: 4, label: "Refine", icon: Lightbulb },
+    { id: 5, label: "Output", icon: FileText },
+    { id: 6, label: "Market", icon: Megaphone },
   ];
 
   const renderStep = () => {
@@ -177,17 +166,14 @@ export default function LyricFlowApp() {
   if (!mounted || isUserLoading) {
     return (
       <div className="h-screen w-full bg-[#020617] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-12 w-12 text-[#a855f7] animate-spin" />
-          <p className="text-muted-foreground font-black animate-pulse uppercase tracking-widest text-xs">Cloud Connecting...</p>
-        </div>
+        <Loader2 className="h-8 w-8 text-primary animate-spin" />
       </div>
     );
   }
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex min-h-screen w-full bg-[#020617] overflow-hidden text-[#f8fafc]">
+      <div className="flex min-h-screen w-full bg-[#020617] overflow-hidden text-slate-200">
         <Sidebar 
           projects={projects || []} 
           activeProjectId={activeProjectId}
@@ -198,134 +184,109 @@ export default function LyricFlowApp() {
             const docRef = doc(db, 'users', user.uid, 'projects', id);
             deleteDoc(docRef);
           }}
-          onSaveProject={() => { updateProject({}); toast({ title: "저장되었습니다." }); }}
+          onSaveProject={() => { updateProject({}); toast({ title: "Saved successfully" }); }}
         />
         
         <SidebarInset className="flex flex-col h-screen overflow-hidden bg-[#020617]">
-          <header className="flex flex-col items-center pt-8 pb-6 px-10 border-b border-white/5 bg-[#020617]/90 backdrop-blur-xl z-20 sticky top-0">
-            <div className="flex flex-col items-center gap-1 group">
-              <div className="flex items-center gap-3">
-                <Music2 className="h-10 w-10 text-[#a855f7] drop-shadow-[0_0_15px_rgba(168,85,247,0.5)]" />
-                <h1 className="text-4xl font-black tracking-tighter text-white">Music Creator</h1>
-              </div>
-              <p className="text-[13px] font-bold text-muted-foreground/80 tracking-wide uppercase opacity-70 text-center">
-                AI 기반 가사 제작 & 수노 프롬프트 & 마케팅 자료 생성기
-              </p>
+          <header className="flex items-center justify-between h-14 px-6 border-b border-white/5 bg-slate-950/50 backdrop-blur-xl z-20 sticky top-0">
+            <div className="flex items-center gap-3">
+              <Music2 className="h-5 w-5 text-primary" />
+              <h1 className="text-base font-bold tracking-tight text-white">Music Creator</h1>
+              <div className="h-3 w-px bg-white/10 mx-1" />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 px-2.5 py-1 bg-white/5 border border-white/10 text-[10px] font-medium rounded-md hover:bg-white/10 transition-all outline-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    {aiModel}
+                    <ChevronDown className="h-2.5 w-2.5 opacity-50" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-slate-900 border-white/10 text-white p-1 rounded-lg shadow-2xl w-40">
+                  <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-2 cursor-pointer py-1.5 text-[10px] rounded-md">
+                    {aiModel === 'ChatGPT' ? <Check className="h-2.5 w-2.5 text-primary" /> : <Circle className="h-2.5 w-2.5 opacity-20" />} ChatGPT (Writer)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-2 cursor-pointer py-1.5 text-[10px] rounded-md">
+                    {aiModel === 'Gemini' ? <Check className="h-2.5 w-2.5 text-primary" /> : <Circle className="h-2.5 w-2.5 opacity-20" />} Gemini (Analyst)
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-            
-            <div className="w-full flex justify-between items-center mt-10">
-              <div className="flex items-center gap-4">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2 h-10 px-5 bg-white/5 border border-white/10 text-xs font-bold text-white rounded-xl hover:bg-white/10 transition-all outline-none">
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        {aiModel} 모드
-                      </div>
-                      <div className="bg-[#a855f7] px-2 py-0.5 rounded text-[10px] flex items-center gap-1 font-black">
-                        {aiModel === 'ChatGPT' ? <Check className="h-3 w-3" /> : <Zap className="h-3 w-3" />}
-                        {aiModel === 'ChatGPT' ? 'Writer' : 'Analyst'}
-                      </div>
-                      <ChevronDown className="h-3 w-3 opacity-50" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="bg-[#0f172a] border-white/10 text-white p-2 rounded-2xl shadow-2xl w-56">
-                    <DropdownMenuItem onClick={() => setAiModel('ChatGPT')} className="gap-3 cursor-pointer py-3 text-xs font-bold rounded-xl focus:bg-white/5">
-                      <Check className="h-4 w-4" /> ChatGPT (Writer)
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setAiModel('Gemini')} className="gap-3 cursor-pointer py-3 text-xs font-bold rounded-xl focus:bg-white/5">
-                      <Zap className="h-4 w-4" /> Gemini (Analyst)
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <div className="flex items-center gap-2 text-[10px] font-black px-4 py-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-widest">
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  Cloud Storage Active
-                </div>
-              </div>
 
-              <div className="flex items-center gap-3">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="h-10 px-5 gap-2 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-bold transition-all shadow-sm">
-                      <Settings className="h-4 w-4 text-purple-400" /> 관리자 <ChevronDown className="h-3 w-3 opacity-50" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-64 bg-[#0f172a] border-white/10 text-white p-2 rounded-2xl shadow-2xl">
-                    <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
-                      <Key className="h-4 w-4 text-purple-400" /> <span className="text-xs font-bold">API 키 설정</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
-                      <BookOpen className="h-4 w-4 text-emerald-400" /> <span className="text-xs font-bold">제작 지침서</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-white/5" />
-                    <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5">
-                      <Download className="h-4 w-4 text-blue-400" /> <span className="text-xs font-bold">전체 백업</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setResetStepDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5 text-orange-400">
-                      <RotateCcw className="h-4 w-4" /> <span className="text-xs font-bold">현재 단계 초기화</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setResetFullDialogOpen(true)} className="gap-3 py-3 cursor-pointer rounded-xl hover:bg-white/5 text-red-400">
-                      <RefreshCw className="h-4 w-4" /> <span className="text-xs font-bold">전체 초기화</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+            <div className="flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 px-2 gap-1.5 text-[10px] font-medium text-slate-400 hover:text-white">
+                    <Settings className="h-3.5 w-3.5" /> Admin
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48 bg-slate-900 border-white/10 text-white p-1 rounded-lg shadow-2xl">
+                  <DropdownMenuItem onClick={() => setApiKeyDialogOpen(true)} className="gap-2 py-1.5 cursor-pointer rounded-md text-[10px]">
+                    <Key className="h-3.5 w-3.5 text-primary" /> API Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setInstructionDialogOpen(true)} className="gap-2 py-1.5 cursor-pointer rounded-md text-[10px]">
+                    <BookOpen className="h-3.5 w-3.5 text-emerald-500" /> Instructions
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-white/5" />
+                  <DropdownMenuItem onClick={() => setBackupDialogOpen(true)} className="gap-2 py-1.5 cursor-pointer rounded-md text-[10px]">
+                    <Download className="h-3.5 w-3.5 text-blue-500" /> Backup
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setResetStepDialogOpen(true)} className="gap-2 py-1.5 cursor-pointer rounded-md text-[10px] text-orange-400">
+                    <RotateCcw className="h-3.5 w-3.5" /> Reset Step
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-                <Button variant="outline" className="h-10 px-5 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-bold gap-2">
-                  <Edit3 className="h-4 w-4" /> 수정
-                </Button>
-
-                <Button variant="default" className="h-10 px-6 bg-[#a855f7] hover:bg-[#9333ea] rounded-xl text-xs font-bold text-white shadow-lg shadow-purple-500/20 gap-2" onClick={() => { updateProject({}); toast({ title: "저장되었습니다." }); }}>
-                  <Save className="h-4 w-4" /> 저장
-                </Button>
-
-                <Button variant="outline" className="h-10 px-5 bg-[#0f172a] border-white/10 hover:bg-white/5 rounded-xl text-xs font-bold gap-2">
-                  <Zap className="h-4 w-4 text-yellow-400" /> 라이브
-                </Button>
-              </div>
+              <Button variant="default" size="sm" className="h-8 px-3 bg-primary hover:bg-primary/90 rounded-md text-[10px] font-bold text-white shadow-lg gap-1.5" onClick={() => { updateProject({}); toast({ title: "Saved" }); }}>
+                <Save className="h-3.5 w-3.5" /> Save
+              </Button>
             </div>
           </header>
 
-          <div className="px-10 mt-8">
-            <div className="flex items-center gap-3 bg-white/5 p-1.5 max-w-fit mx-auto rounded-[2rem] border border-white/5 overflow-x-auto scrollbar-hide shadow-xl">
-              {steps.map((step) => {
-                const Icon = step.icon;
-                const isActive = (activeProject?.currentStep || 1) === step.id;
-                return (
-                  <button
-                    key={step.id}
-                    onClick={() => updateProject({ currentStep: step.id })}
-                    className={`flex items-center gap-2.5 px-7 py-3 rounded-full text-[13px] font-black transition-all whitespace-nowrap border ${
-                      isActive 
-                        ? 'bg-white/10 text-white border-white/20 shadow-[0_0_20px_rgba(168,85,247,0.15)] scale-105' 
-                        : 'text-muted-foreground hover:text-white hover:bg-white/5 border-transparent'
-                    }`}
-                  >
-                    <Icon className={`h-4 w-4 ${isActive ? 'text-[#a855f7]' : ''}`} />
-                    <span>{step.id}. {step.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <div className="flex-1 overflow-y-auto w-full scrollbar-hide pb-16">
+            <div className="max-w-5xl mx-auto px-6 pt-6">
+              <div className="flex items-center justify-between mb-8 bg-slate-900/30 p-1.5 rounded-xl border border-white/5 overflow-x-auto scrollbar-hide">
+                {steps.map((step) => {
+                  const Icon = step.icon;
+                  const isActive = (activeProject?.currentStep || 1) === step.id;
+                  const isCompleted = (activeProject?.lastStep || 1) > step.id;
+                  return (
+                    <button
+                      key={step.id}
+                      onClick={() => updateProject({ currentStep: step.id })}
+                      className={`flex flex-1 items-center justify-center gap-2 px-3 py-2 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap border ${
+                        isActive 
+                          ? 'bg-primary text-white border-primary/20' 
+                          : isCompleted
+                            ? 'text-emerald-400 border-transparent hover:bg-emerald-500/5'
+                            : 'text-slate-500 border-transparent hover:text-slate-300'
+                      }`}
+                    >
+                      <div className={`flex items-center justify-center w-5 h-5 rounded-full text-[9px] ${isActive ? 'bg-white text-primary' : isCompleted ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/5 text-slate-500'}`}>
+                        {isCompleted && !isActive ? <Check className="h-2.5 w-2.5" /> : step.id}
+                      </div>
+                      <span>{step.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-          <main className="flex-1 overflow-y-auto p-10 w-full scrollbar-hide pb-24">
-            <div className="max-w-7xl mx-auto">
               {!isProjectsLoading ? renderStep() : (
-                <div className="flex flex-col items-center justify-center pt-24 gap-4">
-                  <Loader2 className="h-10 w-10 text-[#a855f7] animate-spin" />
-                  <p className="text-sm font-bold text-muted-foreground">프로젝트를 불러오는 중...</p>
+                <div className="flex flex-col items-center justify-center pt-24 gap-3">
+                  <Loader2 className="h-8 w-8 text-primary animate-spin" />
+                  <p className="text-xs font-medium text-slate-500">Loading project...</p>
                 </div>
               )}
             </div>
-          </main>
+          </div>
 
-          <footer className="w-full py-4 px-10 border-t border-white/5 bg-[#020617]/90 backdrop-blur-xl z-20 sticky bottom-0 text-center">
-            <p className="text-[11px] font-bold text-muted-foreground/60 flex items-center justify-center gap-2 flex-wrap">
-              <Music2 className="h-3 w-3 text-[#a855f7]" />
-              Music Creator - AI 기반 가사 & 수노 프롬프트 & 마케팅 자료 생성기 | 
-              <span className="text-white/40">Powered by Google Gemini AI & ChatGPT ✨ | 뮤직모리 채널</span>
-              <Heart className="h-3 w-3 text-red-500 fill-red-500" />
+          <footer className="w-full py-2 px-6 border-t border-white/5 bg-slate-950/80 backdrop-blur-xl z-20 flex justify-between items-center">
+            <div className="flex items-center gap-1.5 text-[9px] font-medium text-slate-500 uppercase tracking-widest">
+              <Music2 className="h-2.5 w-2.5 text-primary" />
+              Music Creator Pro
+            </div>
+            <p className="text-[9px] font-medium text-slate-500 flex items-center gap-1.5">
+              Powered by Google Gemini AI & ChatGPT
+              <Heart className="h-2.5 w-2.5 text-red-500 fill-red-500" />
             </p>
           </footer>
         </SidebarInset>
