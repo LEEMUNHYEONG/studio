@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -60,10 +61,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
 
-  // Controlled Input 경고 방지를 위해 명확한 초기값 설정
   const [mvSettings, setMvSettings] = useState({
     durationMin: project.data.mvSettings?.durationMin || "3",
-    durationSec: project.data.mvSettings?.durationSec || "30",
+    durationSec: project.data.mvSettings?.durationSec || "52",
     interval: project.data.mvSettings?.interval || "8",
     era: project.data.mvSettings?.era || "현대 (현재)",
     country: project.data.mvSettings?.country || "한국",
@@ -89,14 +89,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     return {
       totalSeconds: totalSec,
       base: baseScenes,
-      total: baseScenes + 3 // Thumbnail, Background, Character
+      total: baseScenes + 3
     };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
   const handleUpdateMvSettings = (updates: Partial<typeof mvSettings>) => {
     const updated = { ...mvSettings, ...updates };
     setMvSettings(updated);
-    // 프로젝트 데이터 즉시 동기화
     onUpdate({ data: { ...project.data, mvSettings: updated } });
   };
 
@@ -112,7 +111,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     setLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
-      const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
+      const apiKey = aiModel === 'ChatGPT' ? (keys.openai || '') : (keys.gemini || '');
       const result = await generateMarketingMaterial({
         title: project.title,
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
@@ -141,14 +140,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   };
 
   const handleGenerateMV = async () => {
-    if (mvLoading) return;
     setMvLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? (keys.openai || '') : (keys.gemini || '');
       const settings = storage.getSettings();
-      if (!apiKey) throw new Error("API 키가 없습니다. 관리자 메뉴에서 먼저 설정해주세요.");
-
+      
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
         stylePrompt: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
@@ -178,8 +175,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       setMvStage('overview');
       toast({ title: "MV 씬 개요 생성 완료" });
     } catch (error: any) {
-      console.error("MV Generation Error:", error);
-      toast({ variant: "destructive", title: "생성 실패", description: error.message || "서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요." });
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "타임아웃이 발생했습니다. 다시 시도해주세요." });
     } finally {
       setMvLoading(false);
     }
@@ -221,8 +217,17 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     let index = 1;
     for (let i = 0; i < lyricsLines.length; i += linesPerSub) {
       const subLines = lyricsLines.slice(i, i + linesPerSub);
-      const start = new Date(currentTime * 1000).toISOString().substr(11, 8) + ",000";
-      const end = new Date((currentTime + duration) * 1000).toISOString().substr(11, 8) + ",000";
+      const h = String(Math.floor(currentTime / 3600)).padStart(2, '0');
+      const m = String(Math.floor((currentTime % 3600) / 60)).padStart(2, '0');
+      const s = String(currentTime % 60).padStart(2, '0');
+      const start = `${h}:${m}:${s},000`;
+      
+      const et = currentTime + duration;
+      const eh = String(Math.floor(et / 3600)).padStart(2, '0');
+      const em = String(Math.floor((et % 3600) / 60)).padStart(2, '0');
+      const es = String(et % 60).padStart(2, '0');
+      const end = `${eh}:${em}:${es},000`;
+      
       srt += `${index}\n${start} --> ${end}\n${subLines.join('\n')}\n\n`;
       currentTime += duration;
       index++;
@@ -442,10 +447,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
                 <div className="pt-6">
                   <Button 
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleGenerateMV();
-                    }} 
+                    onClick={handleGenerateMV} 
                     disabled={mvLoading} 
                     className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-4 text-sm uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all"
                   >
