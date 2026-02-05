@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -65,26 +64,25 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
 
-  // MV Settings
-  const [mvSettings, setMvSettings] = useState(project.data.mvSettings || {
-    durationMin: "3",
-    durationSec: "30",
-    interval: "8",
-    era: "현대 (현재)",
-    country: "한국",
-    selectedLocations: [],
-    lighting: "자연광 (Natural)",
-    cameraWork: "시네마틱",
-    mood: "감성적인",
-    customSettings: "",
-    characterCount: "1",
-    characters: []
+  // MV Settings with safe initial values to avoid uncontrolled warnings
+  const [mvSettings, setMvSettings] = useState({
+    durationMin: project.data.mvSettings?.durationMin || "3",
+    durationSec: project.data.mvSettings?.durationSec || "30",
+    interval: project.data.mvSettings?.interval || "8",
+    era: project.data.mvSettings?.era || "현대 (현재)",
+    country: project.data.mvSettings?.country || "한국",
+    selectedLocations: project.data.mvSettings?.selectedLocations || [],
+    lighting: project.data.mvSettings?.lighting || "자연광 (Natural)",
+    cameraWork: project.data.mvSettings?.cameraWork || "시네마틱",
+    mood: project.data.mvSettings?.mood || "감성적인",
+    customSettings: project.data.mvSettings?.customSettings || "",
+    characterCount: project.data.mvSettings?.characterCount || "1",
   });
 
   // SRT Settings
-  const [srtSettings, setSrtSettings] = useState(project.data.srtSettings || {
-    displayDuration: "16",
-    linesPerSubtitle: "2"
+  const [srtSettings, setSrtSettings] = useState({
+    displayDuration: project.data.srtSettings?.displayDuration || "16",
+    linesPerSubtitle: project.data.srtSettings?.linesPerSubtitle || "2"
   });
 
   const calculation = useMemo(() => {
@@ -96,7 +94,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     return {
       totalSeconds: totalSec,
       base: baseScenes,
-      total: baseScenes + 3 // 썸네일, 배경, 인물 포함 (Base + 3)
+      total: baseScenes + 3 // Thumbnail, Background, Character
     };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -149,11 +147,17 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   };
 
   const handleGenerateMV = async () => {
+    if (mvLoading) return;
+    
     setMvLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
       const settings = storage.getSettings();
+
+      if (!apiKey) {
+        throw new Error("API 키가 없습니다. 관리자 메뉴에서 먼저 설정해주세요.");
+      }
 
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
@@ -184,7 +188,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       setMvStage('overview');
       toast({ title: "MV 씬 개요 생성 완료", description: `가사 기반 ${calculation.base}개 씬이 생성되었습니다.` });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message });
+      console.error("Client MV Generate Error:", error);
+      toast({ variant: "destructive", title: "생성 실패", description: error.message || "알 수 없는 오류가 발생했습니다." });
     } finally {
       setMvLoading(false);
     }
