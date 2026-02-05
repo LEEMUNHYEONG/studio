@@ -30,7 +30,10 @@ import {
   ChevronRight,
   Info,
   Layers,
-  Settings
+  Settings,
+  Download,
+  Monitor,
+  Apple
 } from 'lucide-react';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
@@ -59,6 +62,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const [mvStage, setMvStage] = useState<'setup' | 'overview' | 'result'>(
     project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0 ? 'result' : 'setup'
   );
+  const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
 
   // MV Settings
@@ -191,36 +195,51 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     toast({ title: "MV 프롬프트 확정 완료", description: "모든 씬이 최종 확정되었습니다." });
   };
 
+  // --- SRT Logic ---
+  const formatSRTTime = (seconds: number) => {
+    const date = new Date(seconds * 1000);
+    const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const ss = String(seconds % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss},000`;
+  };
+
   const handleGenerateSRT = () => {
     const rawLyrics = project.data.finalizedLyrics || project.data.sunoLyrics || '';
-    if (!rawLyrics) {
-      toast({ variant: "destructive", title: "가사 없음" });
+    if (!rawLyrics.trim()) {
+      toast({ variant: "destructive", title: "최종 가사가 없습니다.", description: "5단계에서 최종 가사를 먼저 확인해주세요." });
       return;
     }
 
     const duration = parseInt(srtSettings.displayDuration || "16");
     const linesPerSub = parseInt(srtSettings.linesPerSubtitle || "2");
     
-    // Clean lyrics: remove [tags], remove empty lines
-    const lines = rawLyrics
+    // Clean lyrics: remove [tags], trim, remove empty lines
+    const lyricsLines = rawLyrics
       .split('\n')
       .map(line => line.replace(/\[[^\]]*\]/g, '').trim())
       .filter(line => line.length > 0);
 
+    if (lyricsLines.length === 0) {
+      toast({ variant: "destructive", title: "추출할 가사가 없습니다.", description: "가사에 실제 가사 내용이 포함되어 있는지 확인해주세요." });
+      return;
+    }
+
     let srt = "";
     let currentTime = 0;
-    let index = 1;
+    let subtitleIndex = 1;
 
-    for (let i = 0; i < lines.length; i += linesPerSub) {
-      const subLines = lines.slice(i, i + linesPerSub);
+    for (let i = 0; i < lyricsLines.length; i += linesPerSub) {
+      const subLines = lyricsLines.slice(i, i + linesPerSub);
       const startTime = formatSRTTime(currentTime);
       const endTime = formatSRTTime(currentTime + duration);
 
-      srt += `${index}\n${startTime} --> ${endTime}\n${subLines.join('\n')}\n\n`;
+      srt += `${subtitleIndex}\n${startTime} --> ${endTime}\n${subLines.join('\n')}\n\n`;
       currentTime += duration;
-      index++;
+      subtitleIndex++;
     }
 
+    setSrtContent(srt);
     onUpdate({
       data: {
         ...project.data,
@@ -231,21 +250,44 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       }
     });
-    toast({ title: "SRT 자막 생성 완료" });
+    toast({ title: `SRT 자막 생성 완료 (${subtitleIndex - 1}개 자막)` });
   };
 
-  const formatSRTTime = (seconds: number) => {
-    const date = new Date(seconds * 1000);
-    const hh = String(date.getUTCHours()).padStart(2, '0');
-    const mm = String(date.getUTCMinutes()).padStart(2, '0');
-    const ss = String(date.getUTCSeconds()).padStart(2, '0');
-    return `${hh}:${mm}:${ss},000`;
-  };
-
-  const copyToClipboard = (text: string) => {
-    if (!text) return;
+  const copyToClipboard = (text: string, label: string = "복사") => {
+    if (!text) {
+      toast({ variant: "destructive", title: `복사할 ${label} 내용이 없습니다.` });
+      return;
+    }
     navigator.clipboard.writeText(text);
-    toast({ title: "복사되었습니다." });
+    toast({ title: `✅ ${label} 내용이 클립보드에 복사되었습니다!` });
+  };
+
+  const downloadSRT = (platform: 'mac' | 'win') => {
+    if (!srtContent) {
+      toast({ variant: "destructive", title: "다운로드할 SRT 자막이 없습니다." });
+      return;
+    }
+
+    const title = project.title || "subtitle";
+    const safeTitle = title.replace(/[^a-zA-Z0-9가-힣\s]/g, '').trim().replace(/\s+/g, '_');
+    const filename = `${safeTitle}.srt`;
+    
+    let contentToDownload = srtContent;
+    if (platform === 'win') {
+      contentToDownload = srtContent.replace(/\n/g, '\r\n');
+    }
+
+    const blob = new Blob([contentToDownload], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({ title: `✅ ${platform === 'mac' ? '맥용' : '윈도우용'} SRT 파일 다운로드 완료!`, description: `파일명: ${filename}` });
   };
 
   return (
@@ -279,7 +321,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="flex items-center gap-3"><Youtube className="h-5 w-5 text-red-500" /><span className="font-black text-xs uppercase tracking-widest text-white">Youtube Description</span></div>
                 <div className="flex gap-2">
                   <Button onClick={handleGenerateMarketing} disabled={loading} size="sm" className="h-9 px-4 bg-primary text-white text-[10px] font-black uppercase rounded-lg">자동 생성</Button>
-                  <Button onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '')} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase rounded-lg">복사</Button>
+                  <Button onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', "유튜브 설명")} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase rounded-lg">복사</Button>
                 </div>
               </div>
               <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[400px] bg-black/40 border-white/5 rounded-xl p-6 text-sm text-slate-300 leading-relaxed scrollbar-hide" />
@@ -292,7 +334,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
             <CardContent className="p-8 space-y-4">
               <div className="flex justify-between items-center border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3"><Share2 className="h-5 w-5 text-pink-500" /><span className="font-black text-xs uppercase tracking-widest text-white">TikTok Copy</span></div>
-                <Button onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '')} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase rounded-lg">복사</Button>
+                <Button onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', "틱톡 설명")} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase rounded-lg">복사</Button>
               </div>
               <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[250px] bg-black/40 border-white/5 rounded-xl p-6 text-sm text-slate-300 leading-relaxed scrollbar-hide" />
             </CardContent>
@@ -304,7 +346,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
             <CardContent className="p-8 space-y-6">
               <div className="flex justify-between items-center border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3"><Hash className="h-5 w-5 text-primary" /><span className="font-black text-xs uppercase tracking-widest text-white">Recommended Hashtags</span></div>
-                <Button onClick={() => copyToClipboard(project.data.marketing?.hashtags || '')} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase rounded-lg">전체 복사</Button>
+                <Button onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', "해시태그")} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase rounded-lg">전체 복사</Button>
               </div>
               <div className="p-8 bg-black/40 border border-white/5 rounded-2xl flex flex-wrap gap-2">
                 {(project.data.marketing?.hashtags || '').split(',').map((tag, i) => (
@@ -321,7 +363,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               <div className="flex items-center gap-3 border-b border-white/10 pb-4 mb-6"><ImageIcon className="h-5 w-5 text-amber-500" /><span className="font-black text-xs uppercase tracking-widest text-white">Thumbnail Headline Ideas</span></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(project.data.marketing?.thumbnails || []).map((text, i) => (
-                  <div key={i} onClick={() => copyToClipboard(text)} className="group p-5 bg-white/5 border border-white/5 rounded-2xl hover:border-primary/40 transition-all cursor-pointer flex justify-between items-center">
+                  <div key={i} onClick={() => copyToClipboard(text, "썸네일 문구")} className="group p-5 bg-white/5 border border-white/5 rounded-2xl hover:border-primary/40 transition-all cursor-pointer flex justify-between items-center">
                     <span className="text-[13px] font-bold text-slate-300 group-hover:text-white">{text}</span>
                     <Copy className="h-4 w-4 opacity-0 group-hover:opacity-100" />
                   </div>
@@ -520,7 +562,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         <span className={`text-[9px] font-black uppercase tracking-widest flex items-center gap-2 ${item.color}`}>
                           <div className={`p-1.5 ${item.bg} rounded-lg`}><item.icon className="h-3.5 w-3.5" /></div> {item.label}
                         </span>
-                        <button onClick={() => copyToClipboard(item.en || '')} className="p-2 bg-white/5 rounded-lg text-slate-500 hover:text-white transition-all"><Copy className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => copyToClipboard(item.en || '', `${item.label} 프롬프트`)} className="p-2 bg-white/5 rounded-lg text-slate-500 hover:text-white transition-all"><Copy className="h-3.5 w-3.5" /></button>
                       </div>
                       <div className="text-[10px] font-mono text-slate-400 leading-relaxed h-28 overflow-y-auto scrollbar-hide bg-black/20 p-4 rounded-xl border border-white/5">
                         {item.en || "생성된 프롬프트가 없습니다."}
@@ -545,8 +587,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         <div className="flex justify-between items-start">
                           <p className="text-[14px] font-bold text-slate-200">{scene.scene}</p>
                           <div className="flex gap-2">
-                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn)} className="h-8 px-3 text-[9px] font-black uppercase text-slate-500 hover:text-white bg-white/5 rounded-lg">ENG 복사</Button>
-                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo)} className="h-8 px-3 text-[9px] font-black uppercase text-slate-500 hover:text-white bg-white/5 rounded-lg">KOR 복사</Button>
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, `Scene ${i+1} ENG`)} className="h-8 px-3 text-[9px] font-black uppercase text-slate-500 hover:text-white bg-white/5 rounded-lg">ENG 복사</Button>
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptKo, `Scene ${i+1} KOR`)} className="h-8 px-3 text-[9px] font-black uppercase text-slate-500 hover:text-white bg-white/5 rounded-lg">KOR 복사</Button>
                           </div>
                         </div>
                         <div className="bg-black/40 p-5 rounded-xl text-[11px] font-mono text-slate-400 leading-relaxed border border-white/5 whitespace-pre-wrap">
@@ -567,27 +609,79 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         </TabsContent>
 
         <TabsContent value="srt">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl shadow-2xl overflow-hidden">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl shadow-2xl overflow-hidden text-left">
             <CardContent className="p-8 space-y-8">
-              <div className="flex items-center gap-3 border-b border-white/10 pb-4"><FileText className="h-5 w-5 text-indigo-500" /><span className="font-black text-xs uppercase tracking-widest text-white">SRT Subtitle Generator</span></div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white/5 p-6 rounded-2xl">
+              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                <FileText className="h-5 w-5 text-indigo-500" />
+                <span className="font-black text-xs uppercase tracking-widest text-white">SRT Subtitle Generator</span>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white/5 p-6 rounded-2xl border border-white/5">
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase">자막당 표시 시간 (초)</Label>
-                  <Input type="number" value={srtSettings.displayDuration} onChange={(e) => setSrtSettings({...srtSettings, displayDuration: e.target.value})} className="h-11 bg-slate-900 border-none rounded-xl text-sm font-bold px-5" />
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                    <Clock className="h-3 w-3" /> 자막 표시 시간 (초)
+                  </Label>
+                  <Input 
+                    type="number" 
+                    min="1" 
+                    max="30"
+                    value={srtSettings.displayDuration} 
+                    onChange={(e) => setSrtSettings({...srtSettings, displayDuration: e.target.value})} 
+                    className="h-11 bg-slate-900 border-white/5 rounded-xl text-sm font-bold px-5 focus:ring-primary" 
+                  />
+                  <p className="text-[9px] text-slate-500 font-bold">* 이미지 8초 대비 2배(16초) 권장</p>
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase">자막당 줄 수</Label>
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                    <MonitorPlay className="h-3 w-3" /> 자막당 표시할 줄 수
+                  </Label>
                   <Select value={srtSettings.linesPerSubtitle} onValueChange={(val) => setSrtSettings({...srtSettings, linesPerSubtitle: val})}>
-                    <SelectTrigger className="h-11 bg-slate-900 border-none rounded-xl text-sm font-bold"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-white/10 text-white"><SelectItem value="1">1줄</SelectItem><SelectItem value="2">2줄 (권장)</SelectItem><SelectItem value="3">3줄</SelectItem></SelectContent>
+                    <SelectTrigger className="h-11 bg-slate-900 border-white/5 rounded-xl text-sm font-bold px-5 focus:ring-primary text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-900 border-white/10 text-white">
+                      {[1, 2, 3, 4, 5].map(n => (
+                        <SelectItem key={n} value={String(n)}>{n}줄 {n === 2 && "(권장)"}</SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
               </div>
-              <div className="flex justify-center"><Button onClick={handleGenerateSRT} className="h-12 px-12 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl gap-2 text-[11px] uppercase"><Sparkles className="h-4 w-4" /> SRT 자막 생성하기</Button></div>
-              {project.data.marketing?.srtSubtitles && (
+
+              <div className="flex justify-center">
+                <Button 
+                  onClick={handleGenerateSRT} 
+                  className="h-12 px-12 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl gap-2 text-[11px] uppercase tracking-widest shadow-lg shadow-indigo-500/20 transition-all"
+                >
+                  <Sparkles className="h-4 w-4" /> SRT 자막 생성하기
+                </Button>
+              </div>
+
+              {srtContent && (
                 <div className="space-y-4 pt-6 border-t border-white/10 animate-in fade-in duration-500">
-                  <div className="flex justify-between items-center"><span className="text-[10px] font-black text-slate-500 uppercase">SRT Preview</span><Button onClick={() => copyToClipboard(project.data.marketing?.srtSubtitles || '')} variant="secondary" size="sm" className="h-8 px-4 text-[9px] font-black uppercase rounded-lg">복사</Button></div>
-                  <Textarea value={project.data.marketing?.srtSubtitles || ''} readOnly className="min-h-[300px] bg-black/40 border-white/5 rounded-xl p-6 text-[12px] font-mono text-slate-400 leading-relaxed scrollbar-hide" />
+                  <div className="flex justify-between items-center px-1">
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                      <FileText className="h-3.5 w-3.5" /> SRT Preview
+                    </span>
+                    <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-[9px] font-black uppercase">Standard SRT Format</Badge>
+                  </div>
+                  <ScrollArea className="h-[400px] w-full bg-black/40 border border-white/5 rounded-xl">
+                    <pre className="p-6 text-[12px] font-mono text-slate-400 leading-relaxed whitespace-pre-wrap selection:bg-indigo-500/30">
+                      {srtContent}
+                    </pre>
+                  </ScrollArea>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <Button onClick={() => copyToClipboard(srtContent, "SRT 자막")} variant="secondary" className="h-11 rounded-xl text-[10px] font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-slate-300 gap-2">
+                      <Copy className="h-4 w-4" /> 자막 복사
+                    </Button>
+                    <Button onClick={() => downloadSRT('mac')} variant="outline" className="h-11 rounded-xl text-[10px] font-black uppercase tracking-widest border-indigo-500/20 text-indigo-400 hover:bg-indigo-500/5 gap-2">
+                      <Apple className="h-4 w-4" /> 맥용 SRT 다운로드
+                    </Button>
+                    <Button onClick={() => downloadSRT('win')} variant="outline" className="h-11 rounded-xl text-[10px] font-black uppercase tracking-widest border-blue-500/20 text-blue-400 hover:bg-blue-500/5 gap-2">
+                      <Monitor className="h-4 w-4" /> 윈도우용 SRT 다운로드
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>
