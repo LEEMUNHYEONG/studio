@@ -71,6 +71,9 @@ export interface Project {
       thumbnailPromptEn?: string;
       backgroundPromptEn?: string;
       characterPromptEn?: string;
+      thumbnailPromptKo?: string;
+      backgroundPromptKo?: string;
+      characterPromptKo?: string;
     };
     mvSettings?: {
       durationMin?: string;
@@ -83,6 +86,7 @@ export interface Project {
       cameraWork?: string;
       mood?: string;
       customSettings?: string;
+      characterCount?: string;
     };
     srtSettings?: {
       displayDuration?: string;
@@ -96,6 +100,12 @@ export interface MVScene {
   scene: string;
   promptEn: string;
   promptKo: string;
+  location?: string;
+  emotion?: string;
+  mood?: string;
+  lighting?: string;
+  characterAction?: string;
+  cameraWork?: string;
 }
 
 export interface AppSettings {

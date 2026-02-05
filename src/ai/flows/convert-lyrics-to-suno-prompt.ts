@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -59,9 +60,11 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
     throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
   }
 
-  // OpenAI 인증 오류 해결을 위해 환경 변수 강제 주입
+  // API 인증 오류 해결을 위해 강제 주입
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
+  } else {
+    process.env.GOOGLE_GENAI_API_KEY = input.apiKey;
   }
 
   try {
@@ -74,9 +77,6 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
     return output!;
   } catch (error: any) {
     console.error("AI Flow Error (convertLyricsToSunoPrompt):", error);
-    if (error.message?.includes('401') || error.message?.includes('auth') || error.message?.includes('key')) {
-      throw new Error("API 키가 유효하지 않거나 인증에 실패했습니다. 관리자 메뉴에서 키를 다시 확인해 주세요.");
-    }
     throw new Error(error.message || "AI 생성 중 오류가 발생했습니다.");
   }
 }
