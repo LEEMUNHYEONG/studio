@@ -11,8 +11,8 @@ import {z} from 'genkit';
 const MVSceneSchema = z.object({
   time: z.string().describe('씬 시간 구간 (예: 0:00-0:08)'),
   scene: z.string().describe('장면 요약 (한글)'),
-  location: z.string().describe('장소 영어 상세 (20단어)'),
-  characterAction: z.string().describe('동작 영어 상세 (15단어)'),
+  location: z.string().describe('장소 영어 상세 (20단어 이상)'),
+  characterAction: z.string().describe('동작 영어 상세 (15단어 이상)'),
   promptKo: z.string().describe('미드저니용 한글 프롬프트 (60단어 이상)'),
   promptEn: z.string().describe('미드저니용 영어 프롬프트 (60단어 이상)'),
 });
@@ -53,9 +53,10 @@ const prompt = ai.definePrompt({
 
 [절대 준수 규칙 - 타임아웃 방지를 위해 즉시 JSON만 반환]
 1. 가사의 흐름에 맞게 정확히 **{{{sceneCount}}}개**의 장면을 생성하세요.
-2. 시간 구간은 0:00부터 {{{interval}}}초 간격으로 설정하세요.
-3. promptKo/promptEn: 미드저니 고화질 실사(Photorealistic, 8k, Cinematic) 키워드를 포함한 60단어 이상의 상세 프롬프트.
+2. 시간 구간은 0:00부터 {{{interval}}}초 간격으로 설정하세요. (예: 0:00-0:08, 0:08-0:16...)
+3. promptKo/promptEn: 미드저니 고화질 실사(Photorealistic, 8k, Cinematic, Unreal Engine 5) 키워드를 포함한 60단어 이상의 매우 상세한 프롬프트.
 4. 인물({{{settings.characterCount}}}명)과 장소({{{settings.selectedLocations}}}) 설정을 모든 장면에 일관되게 적용하세요.
+5. location/characterAction은 가사 내용을 기반으로 매우 구체적이고 예술적으로 묘사하세요.
 
 【곡 정보】
 가사: {{{cleanLyrics}}}
@@ -69,11 +70,12 @@ const prompt = ai.definePrompt({
 
 export async function generateMVScenes(input: any) {
   if (!input.apiKey) {
-    throw new Error("API 키가 누락되었습니다.");
+    throw new Error("API 키가 누락되었습니다. 관리자 메뉴에서 설정해 주세요.");
   }
 
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   
+  // 실행 시점에 API 키 강제 주입
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
   } else {
@@ -99,12 +101,12 @@ export async function generateMVScenes(input: any) {
     });
 
     if (!output || !output.scenes || output.scenes.length === 0) {
-      throw new Error("AI가 장면 데이터를 생성하지 못했습니다.");
+      throw new Error("AI가 장면 데이터를 생성하지 못했습니다. 다시 시도해 주세요.");
     }
 
     return output;
   } catch (error: any) {
     console.error("MV Scene Generation Error:", error);
-    throw new Error(error.message || "MV 생성 중 서버 오류가 발생했습니다.");
+    throw new Error(error.message || "MV 프롬프트 생성 중 서버 오류가 발생했습니다. (타임아웃 또는 API 오류)");
   }
 }

@@ -88,7 +88,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     return {
       totalSeconds: totalSec,
       base: baseScenes,
-      total: baseScenes + 3
+      total: baseScenes + 3 // 씬 + 핵심 이미지 3장
     };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -174,7 +174,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       setMvStage('overview');
       toast({ title: "MV 씬 개요 생성 완료" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message || "타임아웃이 발생했습니다. 다시 시도해주세요." });
+      toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
       setMvLoading(false);
     }
@@ -275,54 +275,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           </Card>
         </TabsContent>
 
-        <TabsContent value="tiktok">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl shadow-2xl">
-            <CardContent className="p-8 space-y-4">
-              <div className="flex justify-between items-center border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3"><Share2 className="h-5 w-5 text-pink-500" /><span className="font-black text-xs uppercase tracking-widest text-white">TikTok Copy</span></div>
-                <Button onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', "틱톡 설명")} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase">복사</Button>
-              </div>
-              <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[250px] bg-black/40 border-white/5 rounded-xl p-6 text-sm text-slate-300 leading-relaxed scrollbar-hide" />
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="hashtags">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl shadow-2xl">
-            <CardContent className="p-8 space-y-6">
-              <div className="flex justify-between items-center border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3"><Hash className="h-5 w-5 text-primary" /><span className="font-black text-xs uppercase tracking-widest text-white">Recommended Hashtags</span></div>
-                <Button onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', "해시태그")} variant="secondary" size="sm" className="h-9 px-4 text-[10px] font-black uppercase">전체 복사</Button>
-              </div>
-              <div className="p-8 bg-black/40 border border-white/5 rounded-2xl flex flex-wrap gap-2">
-                {(project.data.marketing?.hashtags || '').split(',').map((tag, i) => (
-                  <Badge key={i} className="bg-primary/10 text-primary border-primary/20 font-bold px-3 py-1.5 rounded-lg text-[11px]">{tag.trim()}</Badge>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="thumbnails">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl shadow-2xl">
-            <CardContent className="p-8 space-y-6">
-              <div className="flex items-center gap-3 border-b border-white/10 pb-4 mb-6"><ImageIcon className="h-5 w-5 text-amber-500" /><span className="font-black text-xs uppercase tracking-widest text-white">Thumbnail Ideas</span></div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {(project.data.marketing?.thumbnails || []).map((text, i) => (
-                  <div key={i} onClick={() => copyToClipboard(text, "썸네일 문구")} className="group p-5 bg-white/5 border border-white/5 rounded-2xl hover:border-primary/40 transition-all cursor-pointer flex justify-between items-center">
-                    <span className="text-[13px] font-bold text-slate-300 group-hover:text-white">{text}</span>
-                    <Copy className="h-4 w-4 opacity-0 group-hover:opacity-100" />
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         <TabsContent value="mv">
           {mvStage === 'setup' && (
             <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
-              {/* 핵심 구성 카드 - 최상단 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl shadow-2xl overflow-hidden">
                 <CardContent className="p-8 space-y-10">
                   <div className="flex items-center gap-3 border-b border-white/5 pb-5">
@@ -373,7 +328,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </CardContent>
               </Card>
 
-              {/* 세부 설정 카드 - 중간 배치 */}
               <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div className="space-y-3">
@@ -446,7 +400,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <Textarea value={mvSettings.customSettings} onChange={(e) => handleUpdateMvSettings({ customSettings: e.target.value })} className="h-28 bg-slate-900 border-none text-xs rounded-2xl p-5 leading-relaxed scrollbar-hide" placeholder="추가 요청 사항을 입력하세요..." />
                 </div>
 
-                {/* 생성 버튼 - 최하단 이동 */}
                 <div className="pt-6">
                   <Button 
                     onClick={handleGenerateMV} 
