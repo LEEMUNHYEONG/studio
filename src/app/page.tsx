@@ -92,10 +92,13 @@ export default function LyricFlowApp() {
 
   useEffect(() => {
     setMounted(true);
-    if (!isUserLoading && !user && auth) {
+  }, []);
+
+  useEffect(() => {
+    if (mounted && !isUserLoading && !user && auth) {
       initiateAnonymousSignIn(auth);
     }
-  }, [user, isUserLoading, auth]);
+  }, [mounted, user, isUserLoading, auth]);
 
   useEffect(() => {
     if (projects && projects.length > 0 && !activeProjectId) {

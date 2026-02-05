@@ -2,7 +2,7 @@
 
 /**
  * @fileOverview 뮤직비디오 씬 프롬프트를 생성하는 AI 플로우입니다.
- * 타임아웃 방지 및 정확한 씬 개수 생성(Base + 3)을 보장합니다.
+ * 타임아웃 방지 및 정확한 씬 개수 생성(Base + 3)을 보장하며 인증 오류를 해결했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -74,19 +74,16 @@ export async function generateMVScenes(input: any) {
   const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
   const cleanLyrics = extractLyricsOnly(input.lyrics);
   
-  // 실제 씬 개수 계산 (Base)
   const min = parseInt(String(input.settings.durationMin || '0'), 10);
   const sec = parseInt(String(input.settings.durationSec || '0'), 10);
   const interval = parseInt(String(input.settings.interval || '8'), 10);
   const baseSceneCount = Math.ceil(((min * 60) + sec) / interval);
 
-  try {
-    if (input.model === 'ChatGPT' && input.apiKey) {
-      process.env.OPENAI_API_KEY = input.apiKey;
-    } else if (input.apiKey) {
-      process.env.GEMINI_API_KEY = input.apiKey;
-    }
+  if (!input.apiKey) {
+    throw new Error("API 키가 유효하지 않습니다. 관리자 메뉴에서 키를 설정해주세요.");
+  }
 
+  try {
     const {output} = await prompt({
       cleanLyrics,
       stylePrompt: input.stylePrompt,

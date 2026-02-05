@@ -2,6 +2,7 @@
 
 /**
  * @fileOverview Gemini 2.0-flash를 사용하여 가사와 스타일을 정밀 분석합니다.
+ * 인증 오류 해결을 위해 apiKey 주입 방식을 보강했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -10,7 +11,7 @@ import {z} from 'genkit';
 const AnalyzeLyricsForImprovementsInputSchema = z.object({
   lyrics: z.string().describe('분석할 노래 가사.'),
   stylePrompt: z.string().describe('분석할 스타일 프롬프트.'),
-  apiKey: z.string().optional().describe('Gemini API 키.'),
+  apiKey: z.string().optional().describe('API 키.'),
   model: z.enum(['Gemini', 'ChatGPT']).optional().default('Gemini'),
 });
 export type AnalyzeLyricsForImprovementsInput = z.infer<
@@ -41,7 +42,7 @@ const prompt = ai.definePrompt({
   name: 'analyzeLyricsPrompt',
   input: {schema: AnalyzeLyricsForImprovementsInputSchema},
   output: {schema: AnalyzeLyricsForImprovementsOutputSchema},
-  prompt: `당신은 음악 분석 전문가입니다. 다음 가사와 스타일 프롬프트를 바탕으로 6가지 항목에 대해 한국어로 정밀 분석을 수행하고 점수를 매겨주세요.
+  prompt: `당신은 음악 분석 전문가입니다. 다음 가사와 스타일 프롬프트를 바탕으로 한국어로 정밀 분석을 수행하고 점수를 매겨주세요.
 
 📝 수노 가사: {{{lyrics}}}
 🎨 스타일 프롬프트: {{{stylePrompt}}}
@@ -53,9 +54,7 @@ const prompt = ai.definePrompt({
 4. creativity: 비유와 상징 등 독창적 표현력
 5. delivery: 메시지 전달력 및 상황 묘사의 구체성
 6. styleMatch: 스타일 프롬프트의 키워드와 가사 분위기의 일치도
-7. overallScore: 0~100점 사이의 종합 점수
-
-각 항목에 대해 핵심적인 피드백을 한 문장으로 제공하세요.`,
+7. overallScore: 0~100점 사이의 종합 점수`,
 });
 
 const analyzeLyricsForImprovementsFlow = ai.defineFlow(
@@ -67,6 +66,10 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
   async input => {
     const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
     
+    if (!input.apiKey) {
+      throw new Error("API 키가 누락되었습니다.");
+    }
+
     try {
       const {output} = await prompt(input, {
         model: modelId,

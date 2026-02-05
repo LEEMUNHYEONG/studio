@@ -2,6 +2,7 @@
 
 /**
  * @fileOverview 선택된 개선 사항을 가사와 스타일 프롬프트에 반영하여 최종본을 생성합니다.
+ * 인증 오류 해결을 위해 apiKey 주입 방식을 보강했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -44,9 +45,8 @@ const prompt = ai.definePrompt({
 {{/each}}
 
 반드시 다음 규칙을 지키세요:
-1. refinedLyrics: 가사 구조 태그([Intro], [Chorus] 등)를 유지하면서 가사 내용과 지시어를 개선하세요.
-2. refinedStylePrompt: 1,000자 이내의 영어로 된 스타일 프롬프트를 생성하세요. 쉼표로 구분된 단어들로 구성하며, 아티스트 이름은 포함하지 마세요.
-3. 한국어 감성을 유지하면서 음악적 완성도를 높이세요.`,
+1. refinedLyrics: 가사 구조 태그([Intro], [Chorus] 등)를 유지하세요.
+2. refinedStylePrompt: 1,000자 이내의 영어로 된 스타일 프롬프트를 생성하세요.`,
 });
 
 const applyImprovementsFlow = ai.defineFlow(
@@ -57,6 +57,10 @@ const applyImprovementsFlow = ai.defineFlow(
   },
   async input => {
     const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+
+    if (!input.apiKey) {
+      throw new Error("API 키가 누락되었습니다.");
+    }
 
     try {
       const {output} = await prompt(input, {
