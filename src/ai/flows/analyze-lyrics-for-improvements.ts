@@ -1,8 +1,8 @@
+
 'use server';
 
 /**
  * @fileOverview Gemini 2.0-flash를 사용하여 가사와 스타일을 정밀 분석합니다.
- * 인증 오류 해결을 위해 apiKey 주입 로직을 전면 보강했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -42,19 +42,24 @@ const prompt = ai.definePrompt({
   name: 'analyzeLyricsPrompt',
   input: {schema: AnalyzeLyricsForImprovementsInputSchema},
   output: {schema: AnalyzeLyricsForImprovementsOutputSchema},
-  prompt: `당신은 음악 분석 전문가입니다. 다음 가사와 스타일 프롬프트를 바탕으로 한국어로 정밀 분석을 수행하고 점수를 매겨주세요.
+  prompt: `당신은 세계적인 음악 프로듀서이자 비평가입니다. 
+다음 제공된 가사와 Suno AI용 스타일 프롬프트를 바탕으로 한국어로 정밀 분석을 수행하고 점수를 매겨주세요.
 
-📝 수노 가사: {{{lyrics}}}
-🎨 스타일 프롬프트: {{{stylePrompt}}}
+📝 수노 가사: 
+{{{lyrics}}}
 
-분석 항목:
-1. structure: 곡의 구조와 섹션 배치의 적절성
-2. emotion: 가사의 어휘와 감정 선의 풍부함
-3. rhythm: 가사의 음절 수와 음악적 리듬감의 조화
-4. creativity: 비유와 상징 등 독창적 표현력
-5. delivery: 메시지 전달력 및 상황 묘사의 구체성
-6. styleMatch: 스타일 프롬프트의 키워드와 가사 분위기의 일치도
-7. overallScore: 0~100점 사이의 종합 점수`,
+🎨 스타일 프롬프트: 
+{{{stylePrompt}}}
+
+[분석 가이드라인]
+1. structure: [Intro], [Chorus] 등 섹션 태그의 배치와 서사 전개의 논리성을 분석하세요.
+2. emotion: 가사가 전달하는 감정의 깊이와 어휘의 풍부함을 분석하세요.
+3. rhythm: 가사의 음절 수와 음악적 비트, Suno 지시어의 조화를 분석하세요.
+4. creativity: 뻔한 표현 대신 비유와 상징 등 독창적인 요소가 있는지 분석하세요.
+5. delivery: 가사의 메시지가 청자에게 명확하게 전달되는지 분석하세요.
+6. styleMatch: 스타일 프롬프트에 명시된 장르/분위기가 가사의 내용과 잘 어울리는지 분석하세요.
+
+반드시 모든 항목에 대해 전문적인 통찰이 담긴 분석 내용을 작성하고, 0~100점 사이의 overallScore와 전체 내용을 관통하는 1줄 summary를 포함하세요.`,
 });
 
 const analyzeLyricsForImprovementsFlow = ai.defineFlow(
