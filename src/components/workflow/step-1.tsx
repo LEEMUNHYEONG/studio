@@ -23,7 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { storage } from '@/lib/storage';
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { CATEGORIES } from '@/lib/constants';
+import { CATEGORIES, LYRICS_LENGTHS } from '@/lib/constants';
 
 interface Step1Props {
   project: Project;
@@ -60,6 +60,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       const settings = storage.getSettings();
       const tags = project.data.step1Tags || {};
       const themeString = Object.values(tags).flat().join(", ");
+      
       const result = await generateLyricsFromTheme({
         theme: themeString || 'Free Theme',
         genre: (tags.genre || []).join(", ") || 'K-Pop',
@@ -194,28 +195,30 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
             </div>
           ) : (
             <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <div key={key} className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5">
+                  <div key={key} className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit">
                     <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{cat.label}</Label>
-                    <div className="flex flex-wrap gap-1">
-                      {cat.items.map(item => {
-                        const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
-                        return (
-                          <button 
-                            key={item} 
-                            className={`h-6 px-2 text-[8px] font-black rounded-md transition-all border uppercase tracking-widest ${
-                              isSelected 
-                                ? 'bg-primary text-white border-transparent' 
-                                : 'bg-black/20 text-slate-500 hover:text-slate-300 border-white/5'
-                            }`}
-                            onClick={() => handleToggleTag(key, item)}
-                          >
-                            {item}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <ScrollArea className="h-[140px] w-full">
+                      <div className="flex flex-wrap gap-1 pr-3">
+                        {cat.items.map(item => {
+                          const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
+                          return (
+                            <button 
+                              key={item} 
+                              className={`h-6 px-2 text-[8px] font-black rounded-md transition-all border uppercase tracking-widest ${
+                                isSelected 
+                                  ? 'bg-primary text-white border-transparent' 
+                                  : 'bg-black/20 text-slate-500 hover:text-slate-300 border-white/5'
+                              }`}
+                              onClick={() => handleToggleTag(key, item)}
+                            >
+                              {item}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </ScrollArea>
                   </div>
                 ))}
               </div>
@@ -223,10 +226,10 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
               <div className="space-y-6 p-6 bg-black/20 rounded-xl border border-white/5">
                 <div className="space-y-3">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2">
-                    <Edit3 className="h-3.5 w-3.5 text-primary" /> 세부 요소 직접 입력 (수기 작성)
+                    <Edit3 className="h-3.5 w-3.5 text-primary" /> 📝 추가 키워드 (선택사항)
                   </Label>
                   <Textarea 
-                    placeholder="가사에 반영하고 싶은 구체적인 상황, 감정, 문구 등을 자유롭게 입력하세요. (예: 비 내리는 홍대 거리에서 우연히 마주친 옛 연인의 눈빛)"
+                    placeholder="예: 커피향, 창문, 오래된 노래... 가사에 반영하고 싶은 구체적인 상황이나 감정을 입력하세요."
                     className="min-h-[100px] bg-slate-900/50 border-white/5 rounded-xl text-[11px] p-4 font-bold focus:ring-primary"
                     value={project.data.additionalKeywords || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
@@ -234,22 +237,23 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 </div>
                 
                 <div className="space-y-3 border-t border-white/5 pt-6">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Lyrics Length</Label>
-                  <div className="flex gap-1.5">
-                    {['short', 'medium', 'long'].map(len => (
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">📏 가사 길이 (선택사항)</Label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {LYRICS_LENGTHS.map(len => (
                       <button
-                        key={len}
-                        className={`h-9 flex-1 text-[9px] font-black rounded-lg border transition-all uppercase tracking-widest ${
-                          project.data.lyricsLength === len 
+                        key={len.value}
+                        className={`h-9 px-4 text-[9px] font-black rounded-lg border transition-all uppercase tracking-widest ${
+                          project.data.lyricsLength === len.value 
                             ? 'bg-primary text-white border-transparent' 
                             : 'bg-slate-900/50 text-slate-500 border-white/10 hover:bg-slate-800'
                         }`}
-                        onClick={() => onUpdate({ data: { ...project.data, lyricsLength: len } })}
+                        onClick={() => onUpdate({ data: { ...project.data, lyricsLength: len.value } })}
                       >
-                        {len}
+                        {len.label}
                       </button>
                     ))}
                   </div>
+                  <p className="text-[8px] text-slate-500 font-bold uppercase tracking-widest mt-1">💡 가사 길이를 선택하지 않으면 제한 없음으로 생성됩니다 • 선택된 항목을 다시 클릭하면 해제됩니다</p>
                 </div>
               </div>
 
