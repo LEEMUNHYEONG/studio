@@ -178,18 +178,18 @@ export const LYRICS_LENGTHS = [
 ];
 
 export const SOUND_SETTINGS = [
-  "Hi-Fi (Professional)", "Studio Master", "Clean Mix", "Loud & Clear", 
-  "Stereo (Standard)", "Wide Stereo", "Binaural (3D)", "Spatial Audio", "Surround Sound",
-  "Mono (Vintage)", "Lo-Fi (Atmospheric)", "Vinyl Texture", "Cassette Tape", "Analog Warmth",
-  "Radio Filter", "Telephone Effect", "Underwater", "Distorted", "Bitcrushed"
+  "Hi-Fi (전문가급)", "스튜디오 마스터", "클린 믹스", "선명하고 웅장한", 
+  "스테레오 (표준)", "와이드 스테레오", "바이너럴 (3D)", "공간 음향", "서라운드 사운드",
+  "모노 (빈티지)", "로파이 (감성적)", "바이닐 질감 (LP)", "카세트 테이프", "아날로그의 따스함",
+  "라디오 필터", "전화기 효과", "물속 효과", "디스토션 (왜곡)", "비트크러시 (디지털 노이즈)"
 ];
 
 export const SUNO_VENUES = [
-  "Studio (Dry)", "Living Room", "Bedroom", "Small Bar", "Jazz Club", "Live House",
-  "Concert Hall", "Opera House", "Grand Cathedral", "Large Stadium", "Arena",
-  "Outdoor Festival", "Forest Echo", "Deep Cave", "Mountain Valley", "Canyon",
-  "Subway Station", "Empty Warehouse", "Parking Garage", "Bathroom Reverb", 
-  "Empty Hallway", "Underwater Hall", "Space Void"
+  "스튜디오 (드라이)", "거실", "침실", "작은 바", "재즈 클럽", "라이브 하우스",
+  "콘서트 홀", "오페라 하우스", "대성당", "대형 스타디움", "아레나",
+  "야외 페스티벌", "숲속의 메아리", "깊은 동굴", "산골짜기", "협곡",
+  "지하철역", "텅 빈 창고", "주차장", "욕실 반향", 
+  "텅 빈 복도", "수중 홀", "우주의 진공"
 ];
 
 export const VOCAL_STYLES = [
