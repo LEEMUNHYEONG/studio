@@ -41,7 +41,7 @@ export interface Project {
     selectedInstruments?: string[];
     vocalStyles?: string[];
     vocalPartAssignments?: Record<string, string>;
-    tempo?: string; // 단일 템포 또는 설명 문자열
+    tempo?: string; 
     tempoEnabled?: boolean;
     tempoMin?: string;
     tempoMax?: string;
@@ -49,13 +49,14 @@ export interface Project {
     
     // 3단계: AI 분석
     analysisResults?: {
-      structure: string;
-      emotion: string;
-      rhythm: string;
-      creativity: string;
-      delivery: string;
-      styleMatch: string;
+      structure: { score: number; analysis: string; improvements: string[] };
+      emotion: { score: number; analysis: string; improvements: string[] };
+      rhythm: { score: number; analysis: string; improvements: string[] };
+      creativity: { score: number; analysis: string; improvements: string[] };
+      delivery: { score: number; analysis: string; improvements: string[] };
+      styleMatch: { score: number; analysis: string; improvements: string[] };
       overallScore: number;
+      summary: string;
     };
 
     // 4단계: 개선 및 확정
@@ -72,7 +73,6 @@ export interface Project {
       srtSubtitles?: string;
       uploadGuide?: string;
       mvScenes?: MVScene[];
-      // 핵심 프롬프트
       thumbnailPromptEn?: string;
       thumbnailPromptKo?: string;
       backgroundPromptEn?: string;
