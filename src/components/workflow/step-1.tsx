@@ -104,14 +104,12 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   const [showOptions, setShowOptions] = useState(false);
   const { toast } = useToast();
 
-  // 한국어 입력 자소 분리 방지를 위한 로컬 상태
   const [localTitle, setLocalTitle] = useState(project.title || '');
   const [localManualStyle, setLocalManualStyle] = useState(project.data.manualStylePrompt || '');
   const [localOriginalLyrics, setLocalOriginalLyrics] = useState(project.data.originalLyrics || '');
   const [localAdditionalKeywords, setLocalAdditionalKeywords] = useState(project.data.additionalKeywords || '');
   const [localCustomTags, setLocalCustomTags] = useState<Record<string, string>>(project.data.customTags || {});
 
-  // 프로젝트가 변경될 때 로컬 상태 동기화
   useEffect(() => {
     setLocalTitle(project.title || '');
     setLocalManualStyle(project.data.manualStylePrompt || '');
@@ -144,7 +142,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   }, [localTitle, localManualStyle, localOriginalLyrics, localAdditionalKeywords, localCustomTags, project.data, onUpdate]);
 
   const handleGenerate = async () => {
-    handleSyncUpdates(); // 최종 상태 동기화
+    handleSyncUpdates();
     
     const keys = cloudKeys || storage.getApiKeys();
     const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
@@ -157,7 +155,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       const settings = storage.getSettings();
       const tags = project.data.step1Tags || {};
       
-      // 태그와 커스텀 태그 결합
       const tagStrings = Object.entries(tags).map(([key, items]) => {
         let combined = [...(items as string[])];
         if (combined.includes("➕ 기타(추가)") && localCustomTags[key]) {
