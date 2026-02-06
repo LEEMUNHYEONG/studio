@@ -76,7 +76,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     interval: project.data.mvSettings?.interval || "8",
     era: project.data.mvSettings?.era || "none",
     country: project.data.mvSettings?.country || "none",
-    selectedLocations: project.data.mvSettings?.selectedLocations || [] as string[],
+    selectedLocations: project.data.mvSettings?.selectedLocations || [],
     characterCount: project.data.mvSettings?.characterCount || "1",
     lighting: project.data.mvSettings?.lighting || "none",
     cameraWork: project.data.mvSettings?.cameraWork || "none",
@@ -592,7 +592,14 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       <div className="flex-1 space-y-4">
                         <div className="flex justify-between items-center border-b border-white/5 pb-2">
                           <span className="text-[13px] font-black text-slate-200">{scene.scene}</span>
-                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, "Scene Prompt")} className="h-8 px-4 bg-white/5 text-[9px] font-black uppercase tracking-widest">Copy Prompt</Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => copyToClipboard(`[Scene ${i + 1} of ${project.data.marketing?.mvScenes?.length || calculation.base}] ${scene.promptEn}`, "Scene Prompt")} 
+                            className="h-8 px-4 bg-white/5 text-[9px] font-black uppercase tracking-widest"
+                          >
+                            Copy Prompt
+                          </Button>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <ScrollArea className="h-32 bg-black/40 p-4 rounded-xl border border-white/5">
