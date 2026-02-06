@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -255,7 +254,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     toast({ title: `${platform === 'mac' ? 'Mac' : 'Windows'}용 자막 다운로드 시작` });
   };
 
-  const marketingTabs = ["youtube", "hashtags", "tiktok", "thumbnails", "guide"];
+  const marketingTabs = ["youtube", "tiktok", "thumbnails", "hashtags", "guide"];
   const isMarketingTab = marketingTabs.includes(activeTab);
 
   return (
@@ -280,14 +279,14 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               <TabsTrigger value="youtube" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
                 <Youtube className="h-3 w-3" /> 유튜브 설명란
               </TabsTrigger>
-              <TabsTrigger value="hashtags" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Hash className="h-3 w-3" /> 해시태그
-              </TabsTrigger>
               <TabsTrigger value="tiktok" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
                 <Music className="h-3 w-3" /> 틱톡 설명란
               </TabsTrigger>
               <TabsTrigger value="thumbnails" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
                 <ImageIcon className="h-3 w-3" /> 썸네일 문구
+              </TabsTrigger>
+              <TabsTrigger value="hashtags" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <Hash className="h-3 w-3" /> 해시태그
               </TabsTrigger>
               <TabsTrigger value="guide" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
                 <Info className="h-3 w-3" /> 업로드 가이드
@@ -619,20 +618,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           </Card>
         </TabsContent>
 
-        <TabsContent value="hashtags">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
-            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
-              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
-                <Hash className="h-5 w-5 text-blue-500" /> 추천 해시태그
-              </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', '해시태그')} className="h-8 text-[9px] font-black uppercase bg-white/5">복사하기</Button>
-            </div>
-            <div className="p-8 bg-black/20 rounded-xl border border-white/5 text-base font-mono text-blue-400/80 leading-relaxed min-h-[150px] flex items-center justify-center text-center">
-              {project.data.marketing?.hashtags || "해시태그가 생성되지 않았습니다."}
-            </div>
-          </Card>
-        </TabsContent>
-
         <TabsContent value="tiktok">
           <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
             <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
@@ -665,6 +650,20 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           </Card>
         </TabsContent>
 
+        <TabsContent value="hashtags">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
+            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
+              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
+                <Hash className="h-5 w-5 text-blue-500" /> 추천 해시태그
+              </Label>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', '해시태그')} className="h-8 text-[9px] font-black uppercase bg-white/5">복사하기</Button>
+            </div>
+            <div className="p-8 bg-black/20 rounded-xl border border-white/5 text-base font-mono text-blue-400/80 leading-relaxed min-h-[150px] flex items-center justify-center text-center">
+              {project.data.marketing?.hashtags || "해시태그가 생성되지 않았습니다."}
+            </div>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="guide">
           <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
             <div className="flex items-center gap-3 border-b border-white/5 pb-4 mb-6">
@@ -687,5 +686,3 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     </div>
   );
 }
-
-    
