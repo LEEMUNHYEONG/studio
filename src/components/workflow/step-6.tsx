@@ -31,7 +31,8 @@ import {
   Maximize2,
   Plus,
   Trash2,
-  Users
+  Users,
+  Video
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -48,7 +49,7 @@ import {
   MV_COUNTRIES, 
   MV_LOCATION_MAP 
 } from '@/lib/constants';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 
 interface Step6Props {
@@ -63,7 +64,7 @@ interface Step6Props {
 export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys }: Step6Props) {
   const [mvLoading, setMvLoading] = useState(false);
   const [marketLoading, setMarketLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("content");
+  const [activeTab, setActiveTab] = useState("mv");
   const [mvStage, setMvStage] = useState<'setup' | 'overview'>(
     project.data.marketing?.mvScenes && (project.data.marketing?.mvScenes?.length || 0) > 0 ? 'overview' : 'setup'
   );
@@ -253,97 +254,60 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     toast({ title: `${platform === 'mac' ? 'Mac' : 'Windows'}용 자막 다운로드 시작` });
   };
 
+  const marketingTabs = ["youtube", "hashtags", "tiktok", "thumbnails", "guide"];
+  const isMarketingTab = marketingTabs.includes(activeTab);
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-20 text-left">
       <div className="flex flex-col gap-1 items-center text-center">
         <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-3">
-          <Megaphone className="h-5 w-5 text-primary" /> Music Marketing Hub
+          <Megaphone className="h-5 w-5 text-primary" /> Marketing & Production
         </h2>
         <p className="text-[10px] text-slate-500 uppercase tracking-widest">배포 및 홍보를 위한 통합 자산 관리</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="bg-slate-900/50 p-1 rounded-xl mb-8 border border-white/5 w-fit mx-auto">
-          <TabsList className="bg-transparent border-none h-9 p-0 flex gap-1">
-            <TabsTrigger value="content" className="data-[state=active]:bg-primary px-6 rounded-lg text-[9px] font-black uppercase tracking-widest">마케팅 자료</TabsTrigger>
-            <TabsTrigger value="mv" className="data-[state=active]:bg-primary px-6 rounded-lg text-[9px] font-black uppercase tracking-widest">MV 프롬프트</TabsTrigger>
-            <TabsTrigger value="srt" className="data-[state=active]:bg-primary px-6 rounded-lg text-[9px] font-black uppercase tracking-widest">SRT 자막</TabsTrigger>
-          </TabsList>
+        <div className="bg-slate-900/50 p-1 rounded-xl mb-8 border border-white/5 w-full overflow-hidden">
+          <ScrollArea className="w-full">
+            <TabsList className="bg-transparent border-none h-10 p-0 flex gap-1 w-max">
+              <TabsTrigger value="mv" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <Video className="h-3 w-3" /> MV 프롬프트
+              </TabsTrigger>
+              <TabsTrigger value="srt" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <FileText className="h-3 w-3" /> SRT 자막
+              </TabsTrigger>
+              <TabsTrigger value="youtube" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <Youtube className="h-3 w-3" /> 유튜브 설명
+              </TabsTrigger>
+              <TabsTrigger value="hashtags" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <Hash className="h-3 w-3" /> 해시태그
+              </TabsTrigger>
+              <TabsTrigger value="tiktok" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <Music className="h-3 w-3" /> 틱톡 설명
+              </TabsTrigger>
+              <TabsTrigger value="thumbnails" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <ImageIcon className="h-3 w-3" /> 썸네일 문구
+              </TabsTrigger>
+              <TabsTrigger value="guide" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
+                <Info className="h-3 w-3" /> 업로드 가이드
+              </TabsTrigger>
+            </TabsList>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
         </div>
 
-        <TabsContent value="content" className="space-y-6">
-          <div className="flex justify-end mb-4">
-            <Button onClick={handleGenerateMarketing} disabled={marketLoading} className="h-12 px-10 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl gap-2 shadow-lg text-[10px] uppercase tracking-widest">
+        {isMarketingTab && (
+          <div className="flex justify-end mb-6 animate-in fade-in slide-in-from-top-1 duration-300">
+            <Button 
+              onClick={handleGenerateMarketing} 
+              disabled={marketLoading} 
+              className="h-11 px-8 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl gap-2 shadow-lg text-[10px] uppercase tracking-widest transition-all"
+            >
               {marketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               마케팅 자료 일괄 생성
             </Button>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="bg-slate-950/50 border-white/5 rounded-2xl">
-              <CardContent className="p-6 space-y-6">
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                      <Youtube className="h-3.5 w-3.5 text-red-500" /> 유튜브 설명란
-                    </Label>
-                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', '유튜브 설명')} className="h-7 text-[8px] font-black uppercase tracking-widest bg-white/5">Copy</Button>
-                  </div>
-                  <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[180px] bg-black/20 border-white/5 text-[11px] leading-relaxed text-slate-300 rounded-xl" placeholder="생성된 유튜브 설명란이 여기에 표시됩니다." />
-                </div>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                      <Zap className="h-3.5 w-3.5 text-yellow-400" /> 틱톡 설명란
-                    </Label>
-                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', '틱톡 설명')} className="h-7 text-[8px] font-black uppercase tracking-widest bg-white/5">Copy</Button>
-                  </div>
-                  <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[100px] bg-black/20 border-white/5 text-[11px] leading-relaxed text-slate-300 rounded-xl" placeholder="생성된 틱톡 설명란이 여기에 표시됩니다." />
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-slate-950/50 border-white/5 rounded-2xl">
-              <CardContent className="p-6 space-y-6">
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                      <Hash className="h-3.5 w-3.5 text-blue-500" /> 해시태그
-                    </Label>
-                    <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', '해시태그')} className="h-7 text-[8px] font-black uppercase tracking-widest bg-white/5">Copy</Button>
-                  </div>
-                  <div className="p-4 bg-black/20 rounded-xl border border-white/5 text-[11px] font-mono text-blue-400/80 leading-relaxed min-h-[80px]">
-                    {project.data.marketing?.hashtags || "해시태그가 여기에 표시됩니다."}
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                      <MessageSquare className="h-3.5 w-3.5 text-emerald-500" /> 썸네일 문구 (10건)
-                    </Label>
-                  </div>
-                  <ScrollArea className="h-32 bg-black/20 rounded-xl p-3 border border-white/5">
-                    <div className="space-y-2">
-                      {(project.data.marketing?.thumbnails || []).map((t, i) => (
-                        <div key={i} className="flex items-center gap-3 p-2 bg-white/5 rounded-lg text-[10px] font-bold text-slate-300">
-                          <span className="text-primary font-black">0{i+1}</span> {t}
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </div>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                      <Info className="h-3.5 w-3.5 text-amber-500" /> 업로드 가이드
-                    </Label>
-                  </div>
-                  <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/10 text-[11px] leading-relaxed text-slate-400 min-h-[100px]">
-                    {project.data.marketing?.uploadGuide || "최적의 업로드 시점 및 전략 가이드가 여기에 표시됩니다."}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
+        )}
 
         <TabsContent value="mv">
           {mvStage === 'setup' ? (
@@ -562,7 +526,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   { label: "Background Prompt", en: project.data.marketing?.backgroundPromptEn, ko: project.data.marketing?.backgroundPromptKo, icon: Palmtree },
                   { label: "Character Prompt", en: project.data.marketing?.characterPromptEn, ko: project.data.marketing?.characterPromptKo, icon: User }
                 ].map((item, idx) => (
-                  <Card key={idx} className="bg-slate-950 border-white/5 rounded-2xl group">
+                  <Card key={idx} className="bg-slate-950 border-white/5 rounded-2xl group text-left">
                     <CardContent className="p-5 space-y-3">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-black uppercase text-primary flex items-center gap-2"><item.icon className="h-3.5 w-3.5" /> {item.label}</span>
@@ -583,7 +547,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </div>
               <div className="grid grid-cols-1 gap-4">
                 {(project.data.marketing?.mvScenes || []).map((scene, i) => (
-                  <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden group">
+                  <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden group text-left">
                     <CardContent className="p-5 flex gap-6">
                       <div className="w-20 bg-black/20 rounded-xl border border-white/5 flex flex-col items-center justify-center p-3 h-fit">
                         <span className="text-[11px] font-black text-primary">{scene.time}</span>
@@ -639,6 +603,76 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
             )}
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="youtube">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
+            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
+              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
+                <Youtube className="h-5 w-5 text-red-500" /> 유튜브 설명란
+              </Label>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', '유튜브 설명')} className="h-8 text-[9px] font-black uppercase bg-white/5">복사하기</Button>
+            </div>
+            <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[400px] bg-black/20 border-white/5 text-sm leading-relaxed text-slate-300 rounded-xl" placeholder="마케팅 자료 생성 버튼을 눌러주세요." />
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="hashtags">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
+            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
+              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
+                <Hash className="h-5 w-5 text-blue-500" /> 추천 해시태그
+              </Label>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', '해시태그')} className="h-8 text-[9px] font-black uppercase bg-white/5">복사하기</Button>
+            </div>
+            <div className="p-8 bg-black/20 rounded-xl border border-white/5 text-base font-mono text-blue-400/80 leading-relaxed min-h-[150px] flex items-center justify-center text-center">
+              {project.data.marketing?.hashtags || "해시태그가 생성되지 않았습니다."}
+            </div>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="tiktok">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
+            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
+              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
+                <Music className="h-5 w-5 text-pink-500" /> 틱톡/숏츠 설명란
+              </Label>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', '틱톡 설명')} className="h-8 text-[9px] font-black uppercase bg-white/5">복사하기</Button>
+            </div>
+            <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[200px] bg-black/20 border-white/5 text-sm leading-relaxed text-slate-300 rounded-xl" placeholder="마케팅 자료 생성 버튼을 눌러주세요." />
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="thumbnails">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
+            <div className="flex items-center gap-3 border-b border-white/5 pb-4 mb-6">
+              <ImageIcon className="h-5 w-5 text-emerald-500" />
+              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest">추천 썸네일 문구 (TOP 10)</Label>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(project.data.marketing?.thumbnails || Array(10).fill("")).map((t, i) => (
+                <div key={i} className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
+                  <div className="flex items-center gap-4">
+                    <span className="text-[10px] font-black text-primary bg-primary/10 w-6 h-6 flex items-center justify-center rounded-md">{i+1}</span>
+                    <span className="text-sm font-bold text-slate-200">{t || "생성 대기 중..."}</span>
+                  </div>
+                  {t && <Button variant="ghost" size="icon" onClick={() => copyToClipboard(t, "문구")} className="h-8 w-8 hover:bg-white/10"><Copy className="h-3.5 w-3.5" /></Button>}
+                </div>
+              ))}
+            </div>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="guide">
+          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
+            <div className="flex items-center gap-3 border-b border-white/5 pb-4 mb-6">
+              <Info className="h-5 w-5 text-amber-500" />
+              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest">배포 전략 및 업로드 가이드</Label>
+            </div>
+            <div className="p-8 bg-amber-500/5 rounded-2xl border border-amber-500/10 text-sm leading-relaxed text-slate-400 min-h-[300px] whitespace-pre-wrap">
+              {project.data.marketing?.uploadGuide || "최적의 업로드 전략 가이드가 여기에 표시됩니다."}
+            </div>
           </Card>
         </TabsContent>
       </Tabs>
