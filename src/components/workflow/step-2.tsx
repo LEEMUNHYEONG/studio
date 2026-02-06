@@ -21,7 +21,8 @@ import {
   Clock,
   Plus,
   Trash2,
-  Copy
+  Copy,
+  LayoutGrid
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
@@ -172,7 +173,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
           <Music className="h-5 w-5 text-primary" /> Suno AI Conversion
         </h2>
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest">수노용 가사 구조화 및 정밀 스타일 빌드</p>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">수노용 가사 구조화 및 고정밀 보컬/악기 설계</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -205,7 +206,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             {/* 음향 및 장소 */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> Sound Setting</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> Audio Fidelity</Label>
                 <div className="flex flex-wrap gap-1">
                   {SOUND_SETTINGS.map(item => (
                     <Badge 
@@ -220,7 +221,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                 </div>
               </div>
               <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> Performance Venue</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> Venue Reverb</Label>
                 <div className="flex flex-wrap gap-1">
                   {SUNO_VENUES.map(item => (
                     <Badge 
@@ -236,29 +237,31 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               </div>
             </div>
 
-            {/* 보컬 스타일 */}
+            {/* 보컬 스타일 세분화 */}
             <div className="space-y-3">
-              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> Vocal Styles</Label>
-              <div className="flex flex-wrap gap-1">
-                {VOCAL_STYLES.map(item => (
-                  <Badge 
-                    key={item} 
-                    variant={project.data.vocalStyles?.includes(item) ? "default" : "secondary"} 
-                    className={`cursor-pointer text-[8px] px-2 py-0.5 rounded-md transition-all ${project.data.vocalStyles?.includes(item) ? 'bg-primary text-white' : 'bg-white/5 text-slate-500 hover:bg-white/10 border-white/5'}`}
-                    onClick={() => handleToggleTag('vocalStyles', item)}
-                  >
-                    {item}
-                  </Badge>
-                ))}
-              </div>
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> Detailed Vocal Timbre</Label>
+              <ScrollArea className="h-[120px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
+                <div className="flex flex-wrap gap-1">
+                  {VOCAL_STYLES.map(item => (
+                    <Badge 
+                      key={item} 
+                      variant={project.data.vocalStyles?.includes(item) ? "default" : "secondary"} 
+                      className={`cursor-pointer text-[8px] px-2 py-0.5 rounded-md transition-all ${project.data.vocalStyles?.includes(item) ? 'bg-primary text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10 border-white/5'}`}
+                      onClick={() => handleToggleTag('vocalStyles', item)}
+                    >
+                      {item}
+                    </Badge>
+                  ))}
+                </div>
+              </ScrollArea>
             </div>
 
-            {/* 파트별 보컬 지정 */}
+            {/* 파트별 보컬 지정 (세분화된 파트 반영) */}
             <div className="space-y-4 p-5 bg-black/20 rounded-2xl border border-white/5">
-              <Label className="text-[9px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2">Vocal Assignments by Part</Label>
+              <Label className="text-[9px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2">Vocal Structure Assignments</Label>
               <div className="flex gap-2">
                 <Select value={selectedPart} onValueChange={setSelectedPart}>
-                  <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-black">
+                  <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-black flex-1">
                     <SelectValue placeholder="파트" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 text-white">
@@ -266,8 +269,8 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                   </SelectContent>
                 </Select>
                 <Select value={selectedVocal} onValueChange={setSelectedVocal}>
-                  <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-black">
-                    <SelectValue placeholder="스타일" />
+                  <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-black flex-[1.5]">
+                    <SelectValue placeholder="보컬 선택" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 text-white">
                     {VOCAL_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -275,20 +278,22 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                 </Select>
                 <Button onClick={handleAssignVocal} className="h-10 w-10 p-0 bg-primary rounded-xl"><Plus className="h-4 w-4" /></Button>
               </div>
-              <div className="space-y-1 mt-3">
-                {Object.entries(project.data.vocalPartAssignments || {}).map(([part, style]) => (
-                  <div key={part} className="flex items-center justify-between p-2 bg-white/5 rounded-lg text-[10px] font-bold">
-                    <span className="text-slate-400">{part}: <span className="text-white">{style}</span></span>
-                    <button onClick={() => handleRemoveVocal(part)} className="text-slate-600 hover:text-red-400"><Trash2 className="h-3 w-3" /></button>
-                  </div>
-                ))}
-              </div>
+              <ScrollArea className="h-[80px] mt-3">
+                <div className="space-y-1 pr-3">
+                  {Object.entries(project.data.vocalPartAssignments || {}).map(([part, style]) => (
+                    <div key={part} className="flex items-center justify-between p-2 bg-white/5 rounded-lg text-[10px] font-bold">
+                      <span className="text-slate-400">{part}: <span className="text-white">{style}</span></span>
+                      <button onClick={() => handleRemoveVocal(part)} className="text-slate-600 hover:text-red-400"><Trash2 className="h-3 w-3" /></button>
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
             </div>
 
-            {/* 템포 및 악기 */}
+            {/* 템포 및 다양한 악기 */}
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Clock className="h-3 w-3" /> Tempo (BPM)</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Clock className="h-3 w-3" /> Tempo Dynamics (BPM)</Label>
                 <span className="text-[12px] font-black text-primary">{project.data.tempo || "82"} BPM</span>
               </div>
               <Slider 
@@ -311,19 +316,21 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             </div>
 
             <div className="space-y-3">
-              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-3 w-3" /> Instruments</Label>
-              <div className="flex flex-wrap gap-1">
-                {INSTRUMENTS.map(item => (
-                  <Badge 
-                    key={item} 
-                    variant={project.data.selectedInstruments?.includes(item) ? "default" : "secondary"} 
-                    className={`cursor-pointer text-[8px] px-2 py-0.5 rounded-md transition-all ${project.data.selectedInstruments?.includes(item) ? 'bg-primary text-white' : 'bg-white/5 text-slate-500 hover:bg-white/10 border-white/5'}`}
-                    onClick={() => handleToggleTag('selectedInstruments', item)}
-                  >
-                    {item}
-                  </Badge>
-                ))}
-              </div>
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-3 w-3" /> Instrumentation (Diverse selection)</Label>
+              <ScrollArea className="h-[100px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
+                <div className="flex flex-wrap gap-1">
+                  {INSTRUMENTS.map(item => (
+                    <Badge 
+                      key={item} 
+                      variant={project.data.selectedInstruments?.includes(item) ? "default" : "secondary"} 
+                      className={`cursor-pointer text-[8px] px-2 py-0.5 rounded-md transition-all ${project.data.selectedInstruments?.includes(item) ? 'bg-primary text-white' : 'bg-white/5 text-slate-400 hover:bg-white/10 border-white/5'}`}
+                      onClick={() => handleToggleTag('selectedInstruments', item)}
+                    >
+                      {item}
+                    </Badge>
+                  ))}
+                </div>
+              </ScrollArea>
             </div>
 
             {/* 스타일 프롬프트 결과 */}
