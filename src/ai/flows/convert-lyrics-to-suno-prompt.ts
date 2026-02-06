@@ -1,33 +1,33 @@
 'use server';
 
 /**
- * @fileOverview 가사를 수노용 프롬프트로 변환 및 스타일 빌드를 수행하는 AI 플로우입니다.
- * 템포(BPM) 정보가 스타일 프롬프트 및 가사 태그에 명확히 반영되도록 개선되었습니다.
+ * @fileOverview 가사와 다양한 음악적 설정값을 융합하여 수노용 스타일 프롬프트를 생성하는 AI 플로우입니다.
+ * 가사 수정 여부를 선택할 수 있으며, 1단계 스타일 힌트와 2단계의 모든 세부 설정을 최우선으로 반영합니다.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ConvertLyricsToSunoPromptInputSchema = z.object({
-  lyrics: z.string().describe('Suno 프롬프트로 변환할 가사.'),
+  lyrics: z.string().describe('분석 및 참조용 가사.'),
   genre: z.string().optional().describe('노래의 장르.'),
   mood: z.string().optional().describe('노래의 분위기.'),
-  tempo: z.string().optional().describe('노래의 템포 (예: 82 BPM).'),
-  soundSetting: z.string().optional().describe('음향 설정.'),
-  venues: z.array(z.string()).optional().describe('연주 장소.'),
-  vocalStyles: z.array(z.string()).optional().describe('전체 보컬 스타일.'),
+  tempo: z.string().optional().describe('노래의 템포 (예: 137 BPM).'),
+  soundSetting: z.string().optional().describe('음향 설정 (Audio Fidelity).'),
+  venues: z.array(z.string()).optional().describe('연주 장소 (Venue Reverb).'),
+  vocalStyles: z.array(z.string()).optional().describe('전체 보컬 스타일 (Vocal Timbre).'),
   vocalPartAssignments: z.record(z.string()).optional().describe('파트별 보컬 스타일 지정.'),
-  instruments: z.array(z.string()).optional().describe('악기 구성.'),
-  manualStylePrompt: z.string().optional().describe('1단계에서 작성한 수동 스타일 프롬프트.'),
-  currentStylePrompt: z.string().optional().describe('2단계의 현재 스타일 프롬프트.'),
+  instruments: z.array(z.string()).optional().describe('악기 구성 (Instrumentation).'),
+  manualStylePrompt: z.string().optional().describe('1단계에서 작성한 스타일 힌트.'),
   instructionManual: z.string().optional().describe('뮤직모리 제작 지침서.'),
   apiKey: z.string().optional().describe('사용자 제공 API 키.'),
   model: z.enum(['Gemini', 'ChatGPT']).optional().default('ChatGPT'),
+  preserveLyrics: z.boolean().optional().default(true).describe('가사 구조를 변경하지 않고 스타일만 생성할지 여부.'),
 });
 
 const ConvertLyricsToSunoPromptOutputSchema = z.object({
-  sunoLyrics: z.string().describe('구조 태그가 포함된 수노용 가사.'),
-  sunoStylePrompt: z.string().describe('1,000자 이내의 영어 스타일 프롬프트.'),
+  sunoLyrics: z.string().describe('최종 수노용 가사 (요청 시 원본 유지).'),
+  sunoStylePrompt: z.string().describe('1,000자 이내의 영문 스타일 프롬프트.'),
   translation: z.string().describe('스타일 프롬프트의 한글 해석.'),
 });
 
@@ -35,44 +35,40 @@ const prompt = ai.definePrompt({
   name: 'convertToSunoPrompt',
   input: {schema: ConvertLyricsToSunoPromptInputSchema},
   output: {schema: ConvertLyricsToSunoPromptOutputSchema},
-  prompt: `당신은 Suno AI 음악 프로듀서이자 프롬프트 엔지니어입니다. 다음 정보를 바탕으로 최적화된 수노 가사와 스타일 프롬프트를 생성하세요.
+  prompt: `당신은 세계 최고의 Suno AI 프롬프트 엔지니어입니다. 제공된 모든 자료를 예술적으로 융합하여 최상의 스타일 프롬프트를 생성하십시오.
 
-【제작 지침서】
-{{{instructionManual}}}
+【핵심 참조 자료】
+1. 제작 지침서: {{{instructionManual}}}
+2. 1단계 스타일 힌트 (최우선 반영): {{{manualStylePrompt}}}
+3. 가사 내용: {{{lyrics}}}
 
-【참조 정보】
-가사: {{{lyrics}}}
-장르/분위기: {{{genre}}}, {{{mood}}}
-템포: {{{tempo}}}
-음향 설정: {{{soundSetting}}}
-연주 장소: {{#each venues}}{{{this}}}, {{/each}}
-악기 구성: {{#each instruments}}{{{this}}}, {{/each}}
-전체 보컬 스타일: {{#each vocalStyles}}{{{this}}}, {{/each}}
-
-【파트별 보컬 지정】
+【세부 음악 설정】
+- 템포: {{{tempo}}}
+- 음향 질감: {{{soundSetting}}}
+- 공간/반향: {{#each venues}}{{{this}}}, {{/each}}
+- 악기 구성: {{#each instruments}}{{{this}}}, {{/each}}
+- 보컬 톤: {{#each vocalStyles}}{{{this}}}, {{/each}}
+- 파트별 보컬 상세:
 {{#each vocalPartAssignments}}
-- {{{@key}}}: {{{this}}}
+  * {{{@key}}}: {{{this}}}
 {{/each}}
 
-【스타일 요청 사항】
-1단계 수동 입력 스타일: {{{manualStylePrompt}}}
-2단계 현재 스타일 프롬프트: {{{currentStylePrompt}}}
-
-【생성 규칙 - 엄격 준수】
-1. sunoLyrics: [Intro], [Chorus] 등 지침서 구조를 엄격히 준수하여 가사를 재구성하세요. 
-   - 가사 맨 첫 줄에 반드시 [Tempo: {{{tempo}}}] 태그를 삽입하세요. 
-   - 파트별 보컬 지정({{@key}})이 있다면 해당 파트 시작 시점에 [Vocal: ...] 태그를 삽입하세요.
-2. sunoStylePrompt: 수집된 모든 설정(장소, 악기, 음향, 보컬 스타일, 템포)을 융합하여 1,000자 이내의 고품질 영문 스타일 프롬프트를 작성하세요. 
-   - **중요**: 지정된 템포(예: {{{tempo}}})를 영문 스타일 프롬프트의 **가장 앞부분**에 명시적으로 포함시키세요 (예: "{{{tempo}}}, ...").
-3. translation: 생성된 sunoStylePrompt의 핵심 내용을 한글로 설명하세요.`,
+【생성 규칙】
+1. sunoStylePrompt (영문): 
+   - 반드시 템포(예: {{{tempo}}})로 시작하십시오.
+   - 1단계 스타일 힌트와 2단계 세부 설정을 창의적으로 조합하여 1,000자 이내의 고품질 영문 문장을 작성하십시오.
+   - 보컬의 성별, 나이대, 음색 디테일을 매우 구체적으로 기술하십시오.
+2. sunoLyrics:
+   - preserveLyrics가 true라면 입력받은 가사를 절대 수정하지 말고 그대로 반환하십시오.
+   - preserveLyrics가 false라면 [Intro], [Chorus] 등 구조 태그와 [Vocal: ...] 지시어를 삽입하여 최적화하십시오.
+3. translation (한글): 생성된 영문 프롬프트의 음악적 의도를 따뜻하고 전문적인 어조로 설명하십시오.`,
 });
 
 export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyricsToSunoPromptInputSchema>) {
   if (!input.apiKey) {
-    throw new Error("API 키가 설정되지 않았습니다. 관리자 메뉴에서 API 키를 먼저 입력해 주세요.");
+    throw new Error("API 키가 설정되지 않았습니다.");
   }
 
-  // API 인증 오류 해결을 위해 강제 주입
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
   } else {

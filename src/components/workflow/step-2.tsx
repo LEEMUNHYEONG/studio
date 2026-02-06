@@ -60,8 +60,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
 
   const [selectedPart, setSelectedPart] = useState<string>("Intro");
   const [selectedVocal, setSelectedVocal] = useState<string>("");
-  
-  // 템포 조작의 부드러움을 위한 로컬 상태
   const [localTempo, setLocalTempo] = useState(project.data.tempo || "82");
 
   useEffect(() => {
@@ -75,7 +73,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
     }
   }, [project.data.originalLyrics, project.data.sunoLyrics, onUpdate]);
 
-  // 프로젝트 데이터와 로컬 템포 동기화 (외부 변경 시)
   useEffect(() => {
     if (project.data.tempo && project.data.tempo !== localTempo) {
       setLocalTempo(project.data.tempo);
@@ -134,7 +131,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         throw new Error("API 키가 없습니다. 관리자 메뉴에서 키를 설정해 주세요.");
       }
 
-      // AI 호출 시 현재 화면의 로컬 템포를 우선적으로 사용
       const currentTempoString = `${localTempo} BPM`;
 
       const result = await convertLyricsToSunoPrompt({
@@ -147,23 +143,22 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         vocalStyles: project.data.vocalStyles,
         vocalPartAssignments: project.data.vocalPartAssignments,
         instruments: project.data.selectedInstruments,
-        manualStylePrompt: project.data.manualStylePrompt,
-        currentStylePrompt: project.data.sunoStylePromptFull,
+        manualStylePrompt: project.data.manualStylePrompt, // 1단계 Style Hint 전달
         instructionManual: settings.instructionBase,
         apiKey,
         model: aiModel,
+        preserveLyrics: true, // 요청하신 대로 가사는 유지하고 스타일만 생성
       });
       
       onUpdate({ 
         data: {
           ...project.data,
-          sunoLyrics: result.sunoLyrics,
           sunoStylePromptFull: result.sunoStylePrompt,
           sunoStylePromptTranslation: result.translation,
           tempo: localTempo 
         }
       });
-      toast({ title: "스타일 프롬프트 빌드 완료", description: "설정값이 반영된 새로운 프롬프트가 생성되었습니다." });
+      toast({ title: "스타일 프롬프트 융합 완료", description: "가사를 유지한 상태에서 모든 설정값이 반영되었습니다." });
     } catch (error: any) {
       toast({ variant: "destructive", title: "AI 생성 실패", description: error.message });
     } finally {
