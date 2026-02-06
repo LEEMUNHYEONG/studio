@@ -75,15 +75,15 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     durationMin: project.data.mvSettings?.durationMin || "3",
     durationSec: project.data.mvSettings?.durationSec || "30",
     interval: project.data.mvSettings?.interval || "8",
-    era: project.data.mvSettings?.era || "none",
-    country: project.data.mvSettings?.country || "none",
+    era: project.data.mvSettings?.era || "modern",
+    country: project.data.mvSettings?.country || "korea",
     selectedLocations: project.data.mvSettings?.selectedLocations || [],
     characterCount: project.data.mvSettings?.characterCount || "1",
-    lighting: project.data.mvSettings?.lighting || "none",
-    cameraWork: project.data.mvSettings?.cameraWork || "none",
-    mood: project.data.mvSettings?.mood || "none",
+    lighting: project.data.mvSettings?.lighting || "natural",
+    cameraWork: project.data.mvSettings?.cameraWork || "medium-shot",
+    mood: project.data.mvSettings?.mood || "peaceful",
     customSettings: project.data.mvSettings?.customSettings || "",
-    characters: project.data.mvSettings?.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
+    characters: project.data.mvSettings?.characters || [{ gender: "female", age: "20s", race: "asian", appearance: "" }]
   });
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         ...mvSettings,
         ...project.data.mvSettings,
         selectedLocations: project.data.mvSettings.selectedLocations || [],
-        characters: project.data.mvSettings.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
+        characters: project.data.mvSettings.characters || [{ gender: "female", age: "20s", race: "asian", appearance: "" }]
       });
     }
   }, [project.id]);
@@ -259,13 +259,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-20 text-left">
-      <div className="flex flex-col gap-1 items-center text-center">
-        <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-3">
-          <Megaphone className="h-5 w-5 text-primary" /> Marketing & Production
-        </h2>
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest">배포 및 홍보를 위한 통합 자산 관리</p>
-      </div>
-
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="bg-slate-900/50 p-1 rounded-xl mb-8 border border-white/5 w-full overflow-hidden">
           <ScrollArea className="w-full">
