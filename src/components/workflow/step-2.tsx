@@ -60,6 +60,9 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
 
   const [selectedPart, setSelectedPart] = useState<string>("Intro");
   const [selectedVocal, setSelectedVocal] = useState<string>("");
+  
+  // 템포 조작의 부드러움을 위한 로컬 상태
+  const [localTempo, setLocalTempo] = useState(project.data.tempo || "82");
 
   useEffect(() => {
     if (!project.data.sunoLyrics && project.data.originalLyrics) {
@@ -71,6 +74,13 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       });
     }
   }, [project.data.originalLyrics, project.data.sunoLyrics, onUpdate]);
+
+  // 프로젝트 데이터와 로컬 템포 동기화 (외부 변경 시)
+  useEffect(() => {
+    if (project.data.tempo && project.data.tempo !== localTempo) {
+      setLocalTempo(project.data.tempo);
+    }
+  }, [project.data.tempo]);
 
   const handleToggleTag = (field: keyof Project['data'], item: string) => {
     const current = (project.data[field] as string[]) || [];
@@ -128,7 +138,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         lyrics: lyricsToUse,
         genre: (project.data.step1Tags?.genre || []).join(", "),
         mood: (project.data.step1Tags?.mood || []).join(", "),
-        tempo: `${project.data.tempo || "82"} BPM`,
+        tempo: `${localTempo} BPM`,
         soundSetting: project.data.soundSetting,
         venues: project.data.selectedVenues,
         vocalStyles: project.data.vocalStyles,
@@ -146,7 +156,8 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           ...project.data,
           sunoLyrics: result.sunoLyrics,
           sunoStylePromptFull: result.sunoStylePrompt,
-          sunoStylePromptTranslation: result.translation
+          sunoStylePromptTranslation: result.translation,
+          tempo: localTempo // 생성 시 현재 로컬 템포 확정 저장
         }
       });
       toast({ title: "스타일 프롬프트 빌드 완료", description: "설정값이 반영된 새로운 프롬프트가 생성되었습니다." });
@@ -289,20 +300,24 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Clock className="h-3 w-3" /> Tempo Dynamics (BPM)</Label>
-                <span className="text-[12px] font-black text-primary">{project.data.tempo || "82"} BPM</span>
+                <span className="text-[12px] font-black text-primary">{localTempo} BPM</span>
               </div>
               <Slider 
-                value={[parseInt(project.data.tempo || "82")]} 
+                value={[parseInt(localTempo) || 82]} 
                 max={200} min={40} step={1}
-                onValueChange={(val) => onUpdate({ data: { ...project.data, tempo: val[0].toString() } })}
+                onValueChange={(val) => setLocalTempo(val[0].toString())}
+                onValueCommit={(val) => onUpdate({ data: { ...project.data, tempo: val[0].toString() } })}
                 className="py-2"
               />
               <div className="flex flex-wrap gap-1">
                 {TEMPO_PRESETS.map(bpm => (
                   <button 
                     key={bpm} 
-                    onClick={() => onUpdate({ data: { ...project.data, tempo: bpm.toString() } })}
-                    className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${project.data.tempo === bpm.toString() ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
+                    onClick={() => {
+                      setLocalTempo(bpm.toString());
+                      onUpdate({ data: { ...project.data, tempo: bpm.toString() } });
+                    }}
+                    className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${localTempo === bpm.toString() ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
                   >
                     {bpm}
                   </button>
