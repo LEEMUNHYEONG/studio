@@ -65,7 +65,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const [marketLoading, setMarketLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("content");
   const [mvStage, setMvStage] = useState<'setup' | 'overview'>(
-    project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0 ? 'overview' : 'setup'
+    project.data.marketing?.mvScenes && (project.data.marketing?.mvScenes?.length || 0) > 0 ? 'overview' : 'setup'
   );
   const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
@@ -85,7 +85,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     characters: project.data.mvSettings?.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
   });
 
-  // 프로젝트 데이터 변경 시 로컬 상태 업데이트 및 기본값 보장
   useEffect(() => {
     if (project.data.mvSettings) {
       setMvSettings({
@@ -134,9 +133,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = keys.gemini;
-      if (!apiKey) throw new Error("관리자 메뉴에서 Gemini API 키를 먼저 설정해 주세요.");
+      if (!apiKey) throw new Error("Gemini API 키가 필요합니다.");
 
-      // AI 호출 전 설정을 먼저 프로젝트 데이터에 반영
       onUpdate({ data: { ...project.data, mvSettings } });
 
       const result = await generateMVScenes({
@@ -150,7 +148,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       onUpdate({
         data: {
           ...project.data,
-          mvSettings, // 한 번 더 확실히 저장
+          mvSettings,
           marketing: {
             ...(project.data.marketing || {}),
             mvScenes: result.scenes,
@@ -164,7 +162,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       });
       setMvStage('overview');
-      toast({ title: `MV 프롬프트 생성 완료 (Scenes: ${result.scenes.length}, Assets: 3)` });
+      toast({ title: `MV 프롬프트 생성 완료 (총 ${result.scenes.length + 3}개 자산)` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
@@ -358,7 +356,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="text-[10px] font-black text-amber-500 uppercase">Gemini 2.0 Flash 고정 엔진</div>
               </div>
 
-              {/* 노래 길이 및 간격 설정 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">노래 총 길이 (분:초)</Label>
@@ -381,7 +378,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
 
-              {/* 예상 이미지 수 표시 */}
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (SCENES {calculation.base} + 3 ASSETS)</span>
@@ -390,7 +386,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <span className="text-4xl font-black text-primary">{calculation.total}</span>
               </div>
 
-              {/* 상세 설정 섹션 */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">시대</Label>
@@ -426,7 +421,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
 
-              {/* 장소 태그 선택 */}
               <div className="space-y-4">
                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">장소 유형 (다중 선택)</Label>
                 <div className="flex flex-wrap gap-2 p-4 bg-slate-900/30 rounded-2xl border border-white/5">
@@ -446,7 +440,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
 
-              {/* 인물별 상세 정보 */}
               <div className="space-y-6">
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 text-primary" />
@@ -520,7 +513,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
 
-              {/* 조명 및 카메라 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">조명</Label>
@@ -538,7 +530,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
 
-              {/* 기타 상세 설정 */}
               <div className="space-y-4">
                 <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정</Label>
                 <Textarea 
@@ -585,8 +576,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </div>
               <div className="flex justify-between items-center bg-slate-900/50 p-4 rounded-xl border border-white/5">
                 <span className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2">
-                  <CheckCircle2 className={`h-4 w-4 ${project.data.marketing?.mvScenes?.length === calculation.base ? 'text-emerald-500' : 'text-amber-500'}`} /> 
-                  Scenes: {project.data.marketing?.mvScenes?.length} / {calculation.base} (Assets: 3)
+                  <CheckCircle2 className={`h-4 w-4 ${(project.data.marketing?.mvScenes?.length || 0) === calculation.base ? 'text-emerald-500' : 'text-amber-500'}`} /> 
+                  Scenes: {project.data.marketing?.mvScenes?.length || 0} / {calculation.base} (Assets: 3)
                 </span>
                 <Button onClick={() => setMvStage('setup')} variant="ghost" className="h-9 px-4 text-[9px] font-black uppercase text-slate-400 hover:text-white gap-2"><RotateCcw className="h-3.5 w-3.5" /> Re-Configure</Button>
               </div>
