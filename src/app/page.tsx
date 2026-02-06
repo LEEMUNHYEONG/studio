@@ -31,11 +31,9 @@ import {
   Download,
   BookOpen,
   Check,
-  Zap,
   Heart,
   Loader2,
-  Circle,
-  RefreshCw
+  Circle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -82,7 +80,6 @@ export default function LyricFlowApp() {
     }
   }, [mounted, user, isUserLoading, auth]);
 
-  // Fetch Cloud API Keys
   const settingsRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, 'users', user.uid, 'settings', 'apiKeys');
@@ -207,7 +204,7 @@ export default function LyricFlowApp() {
               <div className="bg-primary/20 p-1.5 rounded-lg border border-primary/30">
                 <Music2 className="h-3.5 w-3.5 text-primary" />
               </div>
-              <h1 className="text-xs font-black tracking-tight text-white uppercase">Music Creator</h1>
+              <h1 className="text-xs font-black tracking-tight text-white uppercase">Music Creator Pro</h1>
               <div className="h-4 w-px bg-white/10 mx-2" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

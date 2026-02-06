@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -20,13 +19,10 @@ import {
   RotateCcw,
   FileText,
   Settings,
-  Monitor,
   Apple,
   Youtube,
   Hash,
   Info,
-  CheckCircle2,
-  Users,
   Video,
   Music
 } from 'lucide-react';
@@ -39,14 +35,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { 
   MV_ERAS, 
-  MV_LIGHTING, 
-  MV_CAMERA, 
   MV_MOODS, 
-  MV_COUNTRIES, 
-  MV_LOCATION_MAP 
+  MV_COUNTRIES
 } from '@/lib/constants';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
 
 interface Step6Props {
   project: Project;
@@ -93,21 +85,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     }
   }, [project.id]);
 
-  useEffect(() => {
-    const count = parseInt(mvSettings.characterCount) || 1;
-    const currentChars = [...(mvSettings.characters || [])];
-    if (currentChars.length < count) {
-      for (let i = currentChars.length; i < count; i++) {
-        currentChars.push({ gender: "none", age: "none", race: "none", appearance: "" });
-      }
-    } else if (currentChars.length > count) {
-      currentChars.splice(count);
-    }
-    if (JSON.stringify(currentChars) !== JSON.stringify(mvSettings.characters)) {
-      setMvSettings(prev => ({ ...prev, characters: currentChars }));
-    }
-  }, [mvSettings.characterCount]);
-
   const calculation = useMemo(() => {
     const min = parseInt(mvSettings.durationMin) || 0;
     const sec = parseInt(mvSettings.durationSec) || 0;
@@ -116,14 +93,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const baseScenes = Math.ceil(totalSec / interval);
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
-
-  const handleToggleLocation = (locKey: string) => {
-    const current = mvSettings.selectedLocations || [];
-    const updated = current.includes(locKey)
-      ? current.filter(k => k !== locKey)
-      : [...current, locKey];
-    setMvSettings({ ...mvSettings, selectedLocations: updated });
-  };
 
   const handleGenerateMV = async () => {
     setMvLoading(true);
@@ -296,6 +265,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <div className="p-2 bg-primary/10 rounded-xl"><Settings className="h-5 w-5 text-primary" /></div>
                   <span className="font-black text-sm text-white uppercase tracking-widest">MV Configuration</span>
                 </div>
+                <Button onClick={handleGenerateMarketing} disabled={marketLoading} variant="ghost" className="h-10 text-[9px] font-black uppercase tracking-widest bg-white/5 gap-2">
+                  {marketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+                  Generate Marketing Text
+                </Button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -320,14 +293,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
 
-              <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Expected Assets: {calculation.total}</span>
-                  <span className="text-[8px] text-slate-500">Includes {calculation.base} Scenes + 3 Core Assets</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Era</Label>
                   <Select value={mvSettings.era} onValueChange={(val) => setMvSettings({...mvSettings, era: val})}>
@@ -393,6 +359,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   </Card>
                 ))}
               </div>
+              <Button variant="ghost" onClick={() => setMvStage('setup')} className="w-full h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white gap-2">
+                <RotateCcw className="h-4 w-4" /> Reset & Reconfigure MV
+              </Button>
             </div>
           )}
         </TabsContent>
@@ -480,13 +449,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           onClick={onPrev} 
           className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
         >
-          <ChevronLeft className="h-4 w-4 mr-2" /> Previous Step
+          <ChevronLeft className="h-4 w-4 mr-2" /> PREVIOUS STEP
         </Button>
         <Button 
           onClick={onRestart} 
           className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
         >
-          <RotateCcw className="h-4 w-4" /> Restart New Project
+          <RotateCcw className="h-4 w-4" /> RESTART NEW PROJECT
         </Button>
       </div>
     </div>
