@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, memo, useCallback } from 'react';
+import React, { useState, memo, useCallback, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -80,6 +80,27 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   const [showOptions, setShowOptions] = useState(false);
   const { toast } = useToast();
 
+  // 한국어 입력 자소 분리 방지를 위한 로컬 상태
+  const [localTitle, setLocalTitle] = useState(project.title || '');
+  const [localManualStyle, setLocalManualStyle] = useState(project.data.manualStylePrompt || '');
+  const [localOriginalLyrics, setLocalOriginalLyrics] = useState(project.data.originalLyrics || '');
+  const [localAdditionalKeywords, setLocalAdditionalKeywords] = useState(project.data.additionalKeywords || '');
+
+  // 프로젝트가 변경될 때 로컬 상태 동기화
+  useEffect(() => {
+    setLocalTitle(project.title || '');
+    setLocalManualStyle(project.data.manualStylePrompt || '');
+    setLocalOriginalLyrics(project.data.originalLyrics || '');
+    setLocalAdditionalKeywords(project.data.additionalKeywords || '');
+  }, [project.id]);
+
+  // AI 생성 결과가 반영될 때 로컬 상태 동기화
+  useEffect(() => {
+    if (project.data.originalLyrics && project.data.originalLyrics !== localOriginalLyrics) {
+      setLocalOriginalLyrics(project.data.originalLyrics);
+    }
+  }, [project.data.originalLyrics]);
+
   const handleToggleTag = useCallback((categoryKey: string, item: string) => {
     const currentTags = project.data.step1Tags || {};
     const fieldKey = categoryKey as keyof typeof currentTags;
@@ -107,7 +128,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
         theme: themeString || 'Free Theme',
         genre: (tags.genre || []).join(", ") || 'K-Pop',
         style: (tags.mood || []).join(", ") || 'Emotional',
-        additionalKeywords: project.data.additionalKeywords,
+        additionalKeywords: localAdditionalKeywords, // 로컬 상태 사용
         lyricsLength: project.data.lyricsLength,
         referenceLyrics: project.data.referenceLyrics,
         instructionManual: settings.instructionBase,
@@ -125,6 +146,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   };
 
   const selectLyrics = (lyrics: string) => {
+    setLocalOriginalLyrics(lyrics);
     onUpdate({
       data: {
         ...project.data,
@@ -136,6 +158,18 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       lastStep: Math.max(project.lastStep || 1, 2)
     });
     setShowOptions(false);
+  };
+
+  const handleSyncUpdates = () => {
+    onUpdate({
+      title: localTitle,
+      data: {
+        ...project.data,
+        manualStylePrompt: localManualStyle,
+        originalLyrics: localOriginalLyrics,
+        additionalKeywords: localAdditionalKeywords
+      }
+    });
   };
 
   if (showOptions && project.data.lyricOptions) {
@@ -210,8 +244,9 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   <Input 
                     placeholder="e.g., Starlight" 
                     className="h-10 bg-slate-900/50 border-white/5 text-[11px] rounded-lg px-4 font-bold"
-                    value={project.title} 
-                    onChange={(e) => onUpdate({ title: e.target.value })}
+                    value={localTitle} 
+                    onChange={(e) => setLocalTitle(e.target.value)}
+                    onBlur={handleSyncUpdates}
                   />
                 </div>
                 <div className="space-y-2">
@@ -221,8 +256,9 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   <Textarea 
                     placeholder="Describe your musical style in detail..."
                     className="min-h-[150px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold focus:ring-primary"
-                    value={project.data.manualStylePrompt || ''}
-                    onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
+                    value={localManualStyle}
+                    onChange={(e) => setLocalManualStyle(e.target.value)}
+                    onBlur={handleSyncUpdates}
                   />
                 </div>
               </div>
@@ -231,8 +267,9 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 <Textarea 
                   placeholder={`[Verse 1]\nEnter your lyrics here...`}
                   className="min-h-[600px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 focus:ring-primary"
-                  value={project.data.originalLyrics || ''}
-                  onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value } })}
+                  value={localOriginalLyrics}
+                  onChange={(e) => setLocalOriginalLyrics(e.target.value)}
+                  onBlur={handleSyncUpdates}
                 />
               </div>
             </div>
@@ -259,8 +296,9 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   <Textarea 
                     placeholder="예: 커피향, 창문, 오래된 노래... 가사에 반영하고 싶은 구체적인 상황이나 감정을 입력하세요."
                     className="min-h-[100px] bg-slate-900/50 border-white/5 rounded-xl text-[11px] p-4 font-bold focus:ring-primary"
-                    value={project.data.additionalKeywords || ''}
-                    onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
+                    value={localAdditionalKeywords}
+                    onChange={(e) => setLocalAdditionalKeywords(e.target.value)}
+                    onBlur={handleSyncUpdates}
                   />
                 </div>
                 
@@ -300,15 +338,21 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       <div className="flex justify-center pt-8">
         <Button 
           onClick={() => {
-            if (!project.data.originalLyrics?.trim() && !showOptions) {
+            // 마지막으로 입력한 내용 강제 동기화 후 이동
+            handleSyncUpdates();
+            if (!localOriginalLyrics.trim() && !showOptions) {
               toast({ variant: "destructive", title: "Lyrics Required", description: "Write or generate lyrics first." });
               return;
             }
             onNext({
+              title: localTitle,
               data: {
                 ...project.data,
-                sunoLyrics: project.data.originalLyrics,
-                sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
+                manualStylePrompt: localManualStyle,
+                originalLyrics: localOriginalLyrics,
+                additionalKeywords: localAdditionalKeywords,
+                sunoLyrics: localOriginalLyrics,
+                sunoStylePromptFull: project.data.sunoStylePromptFull || localManualStyle
               }
             });
           }}
