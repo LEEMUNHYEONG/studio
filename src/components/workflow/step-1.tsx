@@ -17,7 +17,8 @@ import {
   ChevronRight,
   History,
   Palette,
-  Edit3
+  Edit3,
+  PlusCircle
 } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
@@ -39,18 +40,26 @@ const CategorySection = memo(({
   label, 
   items, 
   selectedItems, 
-  onToggle 
+  onToggle,
+  customValue,
+  onCustomChange,
+  onCustomBlur
 }: { 
   categoryKey: string; 
   label: string; 
   items: string[]; 
   selectedItems: string[]; 
-  onToggle: (key: string, item: string) => void 
+  onToggle: (key: string, item: string) => void;
+  customValue: string;
+  onCustomChange: (val: string) => void;
+  onCustomBlur: () => void;
 }) => {
+  const isOtherSelected = selectedItems.includes("➕ 기타(추가)");
+
   return (
-    <div className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit">
+    <div className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit flex flex-col">
       <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{label}</Label>
-      <ScrollArea className="h-[140px] w-full">
+      <ScrollArea className="h-[140px] w-full flex-1">
         <div className="flex flex-wrap gap-1 pr-3">
           {items.map((item, index) => {
             const isSelected = selectedItems.includes(item);
@@ -70,6 +79,21 @@ const CategorySection = memo(({
           })}
         </div>
       </ScrollArea>
+      
+      {isOtherSelected && (
+        <div className="mt-3 pt-3 border-t border-white/5 animate-in slide-in-from-top-1 duration-200">
+          <div className="relative">
+            <PlusCircle className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-primary opacity-50" />
+            <Input 
+              placeholder="직접 입력..." 
+              className="h-8 pl-8 pr-3 bg-black/40 border-primary/20 text-[9px] font-bold rounded-lg focus:ring-primary/30"
+              value={customValue}
+              onChange={(e) => onCustomChange(e.target.value)}
+              onBlur={onCustomBlur}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 });
@@ -85,6 +109,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   const [localManualStyle, setLocalManualStyle] = useState(project.data.manualStylePrompt || '');
   const [localOriginalLyrics, setLocalOriginalLyrics] = useState(project.data.originalLyrics || '');
   const [localAdditionalKeywords, setLocalAdditionalKeywords] = useState(project.data.additionalKeywords || '');
+  const [localCustomTags, setLocalCustomTags] = useState<Record<string, string>>(project.data.customTags || {});
 
   // 프로젝트가 변경될 때 로컬 상태 동기화
   useEffect(() => {
@@ -92,14 +117,8 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
     setLocalManualStyle(project.data.manualStylePrompt || '');
     setLocalOriginalLyrics(project.data.originalLyrics || '');
     setLocalAdditionalKeywords(project.data.additionalKeywords || '');
+    setLocalCustomTags(project.data.customTags || {});
   }, [project.id]);
-
-  // AI 생성 결과가 반영될 때 로컬 상태 동기화
-  useEffect(() => {
-    if (project.data.originalLyrics && project.data.originalLyrics !== localOriginalLyrics) {
-      setLocalOriginalLyrics(project.data.originalLyrics);
-    }
-  }, [project.data.originalLyrics]);
 
   const handleToggleTag = useCallback((categoryKey: string, item: string) => {
     const currentTags = project.data.step1Tags || {};
@@ -111,7 +130,22 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
     onUpdate({ data: { ...project.data, step1Tags: { ...currentTags, [fieldKey]: updatedItems } } });
   }, [project.data, onUpdate]);
 
+  const handleSyncUpdates = useCallback(() => {
+    onUpdate({
+      title: localTitle,
+      data: {
+        ...project.data,
+        manualStylePrompt: localManualStyle,
+        originalLyrics: localOriginalLyrics,
+        additionalKeywords: localAdditionalKeywords,
+        customTags: localCustomTags
+      }
+    });
+  }, [localTitle, localManualStyle, localOriginalLyrics, localAdditionalKeywords, localCustomTags, project.data, onUpdate]);
+
   const handleGenerate = async () => {
+    handleSyncUpdates(); // 최종 상태 동기화
+    
     const keys = cloudKeys || storage.getApiKeys();
     const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
     if (!apiKey) {
@@ -122,13 +156,24 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
     try {
       const settings = storage.getSettings();
       const tags = project.data.step1Tags || {};
-      const themeString = Object.values(tags).flat().join(", ");
+      
+      // 태그와 커스텀 태그 결합
+      const tagStrings = Object.entries(tags).map(([key, items]) => {
+        let combined = [...(items as string[])];
+        if (combined.includes("➕ 기타(추가)") && localCustomTags[key]) {
+          combined = combined.filter(i => i !== "➕ 기타(추가)");
+          combined.push(localCustomTags[key]);
+        }
+        return combined.join(", ");
+      }).filter(s => s.length > 0);
+      
+      const themeString = tagStrings.join(" | ");
       
       const result = await generateLyricsFromTheme({
         theme: themeString || 'Free Theme',
         genre: (tags.genre || []).join(", ") || 'K-Pop',
         style: (tags.mood || []).join(", ") || 'Emotional',
-        additionalKeywords: localAdditionalKeywords, // 로컬 상태 사용
+        additionalKeywords: localAdditionalKeywords,
         lyricsLength: project.data.lyricsLength,
         referenceLyrics: project.data.referenceLyrics,
         instructionManual: settings.instructionBase,
@@ -158,18 +203,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       lastStep: Math.max(project.lastStep || 1, 2)
     });
     setShowOptions(false);
-  };
-
-  const handleSyncUpdates = () => {
-    onUpdate({
-      title: localTitle,
-      data: {
-        ...project.data,
-        manualStylePrompt: localManualStyle,
-        originalLyrics: localOriginalLyrics,
-        additionalKeywords: localAdditionalKeywords
-      }
-    });
   };
 
   if (showOptions && project.data.lyricOptions) {
@@ -284,6 +317,11 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                     items={cat.items}
                     selectedItems={project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []}
                     onToggle={handleToggleTag}
+                    customValue={localCustomTags[key] || ''}
+                    onCustomChange={(val) => {
+                      setLocalCustomTags(prev => ({ ...prev, [key]: val }));
+                    }}
+                    onCustomBlur={handleSyncUpdates}
                   />
                 ))}
               </div>
@@ -338,7 +376,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       <div className="flex justify-center pt-8">
         <Button 
           onClick={() => {
-            // 마지막으로 입력한 내용 강제 동기화 후 이동
             handleSyncUpdates();
             if (!localOriginalLyrics.trim() && !showOptions) {
               toast({ variant: "destructive", title: "Lyrics Required", description: "Write or generate lyrics first." });
@@ -351,6 +388,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 manualStylePrompt: localManualStyle,
                 originalLyrics: localOriginalLyrics,
                 additionalKeywords: localAdditionalKeywords,
+                customTags: localCustomTags,
                 sunoLyrics: localOriginalLyrics,
                 sunoStylePromptFull: project.data.sunoStylePromptFull || localManualStyle
               }

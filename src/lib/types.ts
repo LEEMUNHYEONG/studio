@@ -24,6 +24,7 @@ export interface Project {
       element?: string[];
       location?: string[];
     };
+    customTags?: Record<string, string>;
     additionalKeywords?: string;
     lyricsLength?: string;
     referenceLyrics?: {
