@@ -11,7 +11,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const MVSceneSchema = z.object({
-  time: z.string().describe('0:00-0:08 형식의 시간 구간'),
+  time: z.string().describe('장면의 시간 구간 (예: 0:00-0:08)'),
   scene: z.string().describe('장면 요약(한글) - 반드시 [번호/총개수] 로 시작'),
   promptEn: z.string().describe('초정밀 영문 시각 프롬프트 (배경, 인물, 조명, 카메라 상세 묘사)'),
   promptKo: z.string().describe('장면의 상세 시각 묘사 한글 번역'),
@@ -35,11 +35,17 @@ const prompt = ai.definePrompt({
       stylePrompt: z.string(),
       settings: z.any(),
       sceneCount: z.number(),
+      interval: z.number(),
     })
   },
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 세계 최고의 비주얼 디렉터이자 실사 사진 프롬프트 전문가입니다.
 가사의 서사(지시어 포함), 음악적 스타일, 그리고 사용자의 상세 설정을 완벽하게 분석하여 **정확히 {{sceneCount}}개**의 장면과 3개의 핵심 에셋을 생성하십시오.
+
+[시간 설정 지침]
+- **time 필드**: 각 장면의 시작 시간과 종료 시간을 **정확히 {{interval}}초 간격**으로 표시하십시오.
+- 형식: "분:초-분:초" (예: 첫 번째 장면은 0:00-0:{{interval}}, 두 번째 장면은 0:{{interval}}-0:{{#if (eq interval 8)}}16{{else}}...{{/if}} 형식을 따름)
+- 0:00부터 시작하여 마지막 장면까지 공백 없이 연속적인 시간대를 구성하십시오.
 
 [분석 및 분석 지침]
 1. **서사 분석**: 전체 가사 내의 [Intro], [Chorus], [Verse] 등 지시어와 가사의 감정선을 시각적 배경과 연결하십시오.
@@ -61,7 +67,7 @@ const prompt = ai.definePrompt({
 - **추가 요청**: {{{settings.customSettings}}}
 
 [출력 규칙]
-1. **scenes**: 배열 내 객체는 반드시 **정확히 {{sceneCount}}개**여야 합니다. (20개 내외에서 멈추지 마십시오)
+1. **scenes**: 배열 내 객체는 반드시 **정확히 {{sceneCount}}개**여야 합니다.
 2. **에셋 분리**: 썸네일, 배경, 인물 프롬프트는 독립된 필드에만 작성하십시오.
 3. **텍스트 제외**: "Midjourney 6.1 최적화"와 같은 기술적 문구는 절대 포함하지 마십시오.`,
 });
@@ -74,11 +80,13 @@ export async function generateMVScenes(input: any) {
   process.env.GOOGLE_GENAI_API_KEY = apiKey;
 
   try {
+    const interval = parseInt(input.settings.interval) || 8;
     const {output} = await prompt({
       fullLyrics: input.lyrics,
       stylePrompt: input.stylePrompt,
       settings: input.settings,
       sceneCount: input.sceneCount,
+      interval: interval,
     }, {
       model: modelId,
       config: { 

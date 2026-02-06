@@ -372,7 +372,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       <SelectValue placeholder="간격 선택" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
-                      {["2", "4", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
+                      {["2", "4", "5", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
