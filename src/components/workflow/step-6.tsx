@@ -85,6 +85,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     characters: project.data.mvSettings?.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
   });
 
+  // 프로젝트 데이터 변경 시 로컬 상태 업데이트
+  useEffect(() => {
+    if (project.data.mvSettings) {
+      setMvSettings(project.data.mvSettings);
+    }
+  }, [project.id]);
+
   useEffect(() => {
     const count = parseInt(mvSettings.characterCount) || 1;
     const currentChars = [...mvSettings.characters];
@@ -124,6 +131,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       const apiKey = keys.gemini;
       if (!apiKey) throw new Error("관리자 메뉴에서 Gemini API 키를 먼저 설정해 주세요.");
 
+      // AI 호출 전 설정을 먼저 프로젝트 데이터에 반영
+      onUpdate({ data: { ...project.data, mvSettings } });
+
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
         stylePrompt: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
@@ -135,7 +145,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       onUpdate({
         data: {
           ...project.data,
-          mvSettings,
+          mvSettings, // 한 번 더 확실히 저장
           marketing: {
             ...(project.data.marketing || {}),
             mvScenes: result.scenes,
