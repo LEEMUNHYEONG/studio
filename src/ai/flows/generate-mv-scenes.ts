@@ -51,7 +51,7 @@ Gemini 2.0 Flash 엔진을 사용하여 **정확히 {{sceneCount}}개**의 장�
    - **장소**: 선택된 장소들({{#each settings.selectedLocations}}{{{this}}}, {{/each}})을 씬별로 적절히 배분하십시오.
    - **인물 디테일 (중요)**: {{settings.characterCount}}명의 인물에 대해 다음을 상세히 기술하십시오.
      {{#each settings.characters}}
-     - 인물 {{@index + 1}}: {{gender}}, {{age}}, {{race}}, 외모 스타일: {{appearance}}
+     - 인물 상세: 성별({{gender}}), 나이({{age}}), 인종({{race}}), 외모 스타일({{appearance}})
      {{/each}}
      위 정보를 바탕으로 표정, 의상 재질, 포즈, 손가락과 발의 세부 동작을 묘사하십시오.
    - **기술적 요소**: 조명({{settings.lighting}}), 카메라({{settings.cameraWork}}), 분위기({{settings.mood}}) 설정을 사진 작가의 관점에서 정의하십시오.
