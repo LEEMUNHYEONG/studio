@@ -11,7 +11,6 @@ import {
   Megaphone, 
   Copy, 
   ChevronLeft, 
-  ChevronRight,
   Sparkles, 
   Loader2,
   ImageIcon,
@@ -25,7 +24,8 @@ import {
   Hash,
   Info,
   Video,
-  Music
+  Music,
+  Check
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -229,44 +229,44 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="bg-slate-900/50 p-1 rounded-xl mb-8 border border-white/5 w-full overflow-hidden">
+        <div className="bg-slate-900/50 p-1.5 rounded-2xl mb-8 border border-white/5 w-full overflow-hidden shadow-2xl">
           <ScrollArea className="w-full">
-            <TabsList className="bg-transparent border-none h-10 p-0 flex gap-1 w-max">
-              <TabsTrigger value="mv" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Video className="h-3 w-3" /> MV Prompts
+            <TabsList className="bg-transparent border-none h-11 p-0 flex gap-1.5 w-max">
+              <TabsTrigger value="mv" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <Video className="h-3.5 w-3.5" /> MV Prompts
               </TabsTrigger>
-              <TabsTrigger value="srt" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <FileText className="h-3 w-3" /> SRT Subtitles
+              <TabsTrigger value="srt" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <FileText className="h-3.5 w-3.5" /> SRT Subtitles
               </TabsTrigger>
-              <TabsTrigger value="youtube" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Youtube className="h-3 w-3" /> YouTube Desc
+              <TabsTrigger value="youtube" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <Youtube className="h-3.5 w-3.5" /> YouTube Desc
               </TabsTrigger>
-              <TabsTrigger value="tiktok" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Music className="h-3 w-3" /> TikTok Desc
+              <TabsTrigger value="tiktok" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <Music className="h-3.5 w-3.5" /> TikTok Desc
               </TabsTrigger>
-              <TabsTrigger value="thumbnails" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <ImageIcon className="h-3 w-3" /> Thumbnails
+              <TabsTrigger value="thumbnails" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <ImageIcon className="h-3.5 w-3.5" /> Thumbnails
               </TabsTrigger>
-              <TabsTrigger value="hashtags" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Hash className="h-3 w-3" /> Hashtags
+              <TabsTrigger value="hashtags" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <Hash className="h-3.5 w-3.5" /> Hashtags
               </TabsTrigger>
-              <TabsTrigger value="guide" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Info className="h-3 w-3" /> Upload Guide
+              <TabsTrigger value="guide" className="data-[state=active]:bg-primary data-[state=active]:text-white px-6 rounded-xl text-[10px] font-black uppercase tracking-widest gap-2.5 transition-all">
+                <Info className="h-3.5 w-3.5" /> Upload Guide
               </TabsTrigger>
             </TabsList>
-            <ScrollBar orientation="horizontal" />
+            <ScrollBar orientation="horizontal" className="h-1.5" />
           </ScrollArea>
         </div>
 
         <TabsContent value="mv">
           {mvStage === 'setup' ? (
-            <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
-              <div className="flex items-center justify-between border-b border-white/5 pb-5">
+            <Card className="bg-slate-950/50 border-white/5 rounded-3xl p-8 space-y-10 shadow-2xl text-left">
+              <div className="flex items-center justify-between border-b border-white/5 pb-6">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/10 rounded-xl"><Settings className="h-5 w-5 text-primary" /></div>
-                  <span className="font-black text-sm text-white uppercase tracking-widest">MV Configuration</span>
+                  <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20"><Settings className="h-5 w-5 text-primary" /></div>
+                  <span className="font-black text-[13px] text-white uppercase tracking-widest">MV Configuration</span>
                 </div>
-                <Button onClick={handleGenerateMarketing} disabled={marketLoading} variant="ghost" className="h-10 text-[9px] font-black uppercase tracking-widest bg-white/5 gap-2">
+                <Button onClick={handleGenerateMarketing} disabled={marketLoading} variant="ghost" className="h-11 px-6 text-[10px] font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-slate-300 gap-2.5 rounded-xl border border-white/5">
                   {marketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
                   Generate Marketing Text
                 </Button>
@@ -275,16 +275,16 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Total Duration (Min:Sec)</Label>
-                  <div className="flex items-center gap-2">
-                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-12 bg-slate-900 border-none text-center rounded-xl font-black text-xl" />
-                    <span className="text-white/20 font-black">:</span>
-                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-12 bg-slate-900 border-none text-center rounded-xl font-black text-xl" />
+                  <div className="flex items-center gap-3">
+                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40" />
+                    <span className="text-white/20 font-black text-2xl">:</span>
+                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40" />
                   </div>
                 </div>
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Scene Interval (Sec)</Label>
                   <Select value={mvSettings.interval} onValueChange={(val) => setMvSettings({...mvSettings, interval: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900 border-none rounded-xl text-[12px] font-black px-4">
+                    <SelectTrigger className="h-14 bg-slate-900/60 border-white/5 rounded-2xl text-[13px] font-black px-5 focus:ring-primary/40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
@@ -295,126 +295,133 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Era</Label>
+                <div className="space-y-3">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Era</Label>
                   <Select value={mvSettings.era} onValueChange={(val) => setMvSettings({...mvSettings, era: val})}>
-                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_ERAS.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white border-white/10">{MV_ERAS.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Country</Label>
+                <div className="space-y-3">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Country</Label>
                   <Select value={mvSettings.country} onValueChange={(val) => setMvSettings({...mvSettings, country: val})}>
-                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_COUNTRIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white border-white/10">{MV_COUNTRIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Mood</Label>
+                <div className="space-y-3">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Mood</Label>
                   <Select value={mvSettings.mood} onValueChange={(val) => setMvSettings({...mvSettings, mood: val})}>
-                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_MOODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white border-white/10">{MV_MOODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
 
-              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 text-sm uppercase tracking-widest shadow-2xl transition-all">
+              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3.5 text-[13px] uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all">
                 {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
                 Generate MV Prompts ({calculation.total} Assets)
               </Button>
             </Card>
           ) : (
             <div className="space-y-6 animate-in fade-in duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {[
                   { label: "Thumbnail Prompt", en: project.data.marketing?.thumbnailPromptEn, icon: ImageIcon },
                   { label: "Background Prompt", en: project.data.marketing?.backgroundPromptEn, icon: Palmtree },
                   { label: "Character Prompt", en: project.data.marketing?.characterPromptEn, icon: User }
                 ].map((item, idx) => (
-                  <Card key={idx} className="bg-slate-950 border-white/5 rounded-2xl text-left">
-                    <CardContent className="p-5 space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[9px] font-black uppercase text-primary flex items-center gap-2"><item.icon className="h-3.5 w-3.5" /> {item.label}</span>
-                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(item.en || '', item.label)} className="h-7 text-[8px] font-black bg-white/5">Copy</Button>
+                  <Card key={idx} className="bg-slate-950/60 border-white/5 rounded-3xl text-left shadow-xl">
+                    <CardContent className="p-6 space-y-4">
+                      <div className="flex justify-between items-center border-b border-white/5 pb-3">
+                        <span className="text-[10px] font-black uppercase text-primary flex items-center gap-2.5"><item.icon className="h-4 w-4" /> {item.label}</span>
+                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(item.en || '', item.label)} className="h-8 px-3 text-[9px] font-black bg-white/5 hover:bg-white/10 rounded-lg">Copy</Button>
                       </div>
-                      <div className="text-[10px] font-mono text-slate-400 bg-black/20 p-3 rounded-lg border border-white/5 h-32 overflow-y-auto scrollbar-hide">{item.en}</div>
+                      <div className="text-[10px] font-mono text-slate-400 bg-black/30 p-4 rounded-xl border border-white/5 h-36 overflow-y-auto scrollbar-hide leading-relaxed">{item.en}</div>
                     </CardContent>
                   </Card>
                 ))}
               </div>
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-5">
                 {(project.data.marketing?.mvScenes || []).map((scene, i) => (
-                  <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden text-left">
-                    <CardContent className="p-5 flex gap-6">
-                      <div className="w-20 bg-black/20 rounded-xl border border-white/5 flex flex-col items-center justify-center p-3 h-fit">
-                        <span className="text-[11px] font-black text-primary">{scene.time}</span>
+                  <Card key={i} className="bg-slate-950/60 border-white/5 rounded-3xl overflow-hidden text-left shadow-xl group hover:border-primary/20 transition-all">
+                    <CardContent className="p-6 flex gap-8">
+                      <div className="w-24 bg-primary/10 rounded-2xl border border-primary/20 flex flex-col items-center justify-center p-4 h-fit shadow-inner">
+                        <span className="text-[12px] font-black text-primary">{scene.time}</span>
                       </div>
                       <div className="flex-1 space-y-4">
                         <div className="flex justify-between items-center">
-                          <span className="text-[13px] font-black text-slate-200">{scene.scene}</span>
-                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, "Scene Prompt")} className="h-8 px-4 bg-white/5 text-[9px] font-black uppercase tracking-widest">Copy Prompt</Button>
+                          <span className="text-[14px] font-black text-slate-100 flex items-center gap-2">
+                            <Check className="h-4 w-4 text-emerald-500" />
+                            {scene.scene}
+                          </span>
+                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, "Scene Prompt")} className="h-9 px-5 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest rounded-xl border border-white/5">Copy Prompt</Button>
                         </div>
-                        <div className="text-[10px] font-mono text-slate-400 bg-black/40 p-4 rounded-xl border border-white/5">{scene.promptEn}</div>
+                        <div className="text-[11px] font-mono text-slate-400 bg-black/40 p-5 rounded-2xl border border-white/5 leading-relaxed">{scene.promptEn}</div>
                       </div>
                     </CardContent>
                   </Card>
                 ))}
               </div>
-              <Button variant="ghost" onClick={() => setMvStage('setup')} className="w-full h-12 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white gap-2">
-                <RotateCcw className="h-4 w-4" /> Reset & Reconfigure MV
+              <Button variant="ghost" onClick={() => setMvStage('setup')} className="w-full h-14 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white gap-3 rounded-2xl transition-all">
+                <RotateCcw className="h-5 w-5" /> Reset & Reconfigure MV
               </Button>
             </div>
           )}
         </TabsContent>
 
         <TabsContent value="srt">
-          <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-8">
-            <Button onClick={handleGenerateSRT} className="h-14 px-12 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl text-[11px] uppercase tracking-widest shadow-xl">Generate SRT Subtitles</Button>
-            {srtContent && (
-              <div className="space-y-4">
-                <ScrollArea className="h-96 bg-black/40 border border-white/5 rounded-2xl p-8">
-                  <pre className="text-[12px] font-mono text-slate-400 leading-relaxed">{srtContent}</pre>
-                </ScrollArea>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-12 rounded-xl text-[10px] font-black uppercase">Copy to Clipboard</Button>
-                  <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3"><Apple className="h-4 w-4" /> Download .srt</Button>
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl p-10 space-y-10 shadow-2xl text-left">
+            <div className="flex flex-col items-center gap-6">
+              <Button onClick={handleGenerateSRT} className="h-16 px-16 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl text-[12px] uppercase tracking-widest shadow-2xl shadow-indigo-500/20 transition-all">
+                Generate SRT Subtitles
+              </Button>
+              {srtContent && (
+                <div className="w-full space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+                  <ScrollArea className="h-[450px] bg-black/50 border border-white/10 rounded-2xl p-10 shadow-inner">
+                    <pre className="text-[13px] font-mono text-slate-300 leading-relaxed">{srtContent}</pre>
+                  </ScrollArea>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white">Copy to Clipboard</Button>
+                    <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300"><Apple className="h-5 w-5" /> Download .srt</Button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </Card>
         </TabsContent>
 
         <TabsContent value="youtube">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
-            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
-              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
-                <Youtube className="h-5 w-5 text-red-500" /> YouTube Description
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
+            <div className="flex justify-between items-center border-b border-white/5 pb-6 mb-8">
+              <Label className="text-[12px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3.5">
+                <Youtube className="h-6 w-6 text-red-500" /> YouTube Description
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', 'YouTube Desc')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', 'YouTube Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">Copy</Button>
             </div>
-            <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[400px] bg-black/20 border-white/5 text-sm leading-relaxed text-slate-300 rounded-xl" />
+            <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[500px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide" />
           </Card>
         </TabsContent>
 
         <TabsContent value="tiktok">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
-            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
-              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
-                <Music className="h-5 w-5 text-pink-500" /> TikTok Description
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
+            <div className="flex justify-between items-center border-b border-white/5 pb-6 mb-8">
+              <Label className="text-[12px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3.5">
+                <Music className="h-6 w-6 text-pink-500" /> TikTok Description
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', 'TikTok Desc')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', 'TikTok Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">Copy</Button>
             </div>
-            <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[200px] bg-black/20 border-white/5 text-sm leading-relaxed text-slate-300 rounded-xl" />
+            <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[250px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide" />
           </Card>
         </TabsContent>
 
         <TabsContent value="thumbnails">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {(project.data.marketing?.thumbnails || []).map((t, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5">
-                  <span className="text-sm font-bold text-slate-200">{t}</span>
-                  <Button variant="ghost" size="icon" onClick={() => copyToClipboard(t, "Thumbnail")} className="h-8 w-8"><Copy className="h-3.5 w-3.5" /></Button>
+                <div key={i} className="flex items-center justify-between p-5 bg-white/5 rounded-2xl border border-white/5 group hover:border-primary/30 transition-all">
+                  <span className="text-[13px] font-black text-slate-200">{t}</span>
+                  <Button variant="ghost" size="icon" onClick={() => copyToClipboard(t, "Thumbnail")} className="h-10 w-10 hover:bg-primary/20 hover:text-primary transition-all rounded-xl"><Copy className="h-4 w-4" /></Button>
                 </div>
               ))}
             </div>
@@ -422,41 +429,41 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         </TabsContent>
 
         <TabsContent value="hashtags">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
-            <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
-              <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
-                <Hash className="h-5 w-5 text-blue-500" /> Hashtags
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
+            <div className="flex justify-between items-center border-b border-white/5 pb-6 mb-8">
+              <Label className="text-[12px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3.5">
+                <Hash className="h-6 w-6 text-blue-500" /> Hashtags
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', 'Hashtags')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', 'Hashtags')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">Copy</Button>
             </div>
-            <div className="p-8 bg-black/20 rounded-xl border border-white/5 text-base font-mono text-blue-400/80 min-h-[150px] flex items-center justify-center">
+            <div className="p-10 bg-black/30 rounded-2xl border border-white/5 text-[16px] font-mono text-blue-400/90 min-h-[180px] flex items-center justify-center text-center leading-loose">
               {project.data.marketing?.hashtags || "No hashtags generated."}
             </div>
           </Card>
         </TabsContent>
 
         <TabsContent value="guide">
-          <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
-            <div className="p-8 bg-amber-500/5 rounded-2xl border border-amber-500/10 text-sm leading-relaxed text-slate-400 min-h-[300px] whitespace-pre-wrap">
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
+            <div className="p-10 bg-amber-500/5 rounded-2xl border border-amber-500/10 text-[14px] leading-relaxed text-slate-400 min-h-[350px] whitespace-pre-wrap font-medium">
               {project.data.marketing?.uploadGuide || "Upload strategy guide will appear here."}
             </div>
           </Card>
         </TabsContent>
       </Tabs>
 
-      <div className="flex justify-center gap-4 mt-12 border-t border-white/5 pt-10">
+      <div className="flex justify-center gap-6 mt-16 border-t border-white/5 pt-12">
         <Button 
           variant="ghost" 
           onClick={onPrev} 
-          className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
+          className="h-14 px-12 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all bg-white/5"
         >
-          <ChevronLeft className="h-4 w-4 mr-2" /> PREVIOUS STEP
+          <ChevronLeft className="h-5 w-5 mr-3" /> PREVIOUS STEP
         </Button>
         <Button 
           onClick={onRestart} 
-          className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
+          className="h-14 px-20 rounded-2xl bg-white hover:bg-slate-200 text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-3 shadow-2xl"
         >
-          <RotateCcw className="h-4 w-4" /> RESTART NEW PROJECT
+          <RotateCcw className="h-5 w-5" /> RESTART NEW PROJECT
         </Button>
       </div>
     </div>
