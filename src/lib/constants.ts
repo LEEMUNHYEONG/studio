@@ -169,7 +169,7 @@ export const MV_MOODS = [
   { value: "dramatic", label: "극적인 (Dramatic)" },
   { value: "dreamy", label: "몽환적인 (Dreamy)" },
   { value: "intense", label: "강렬한 (Intense)" },
-  { value: "gentle", label: "부드러운 (Gentle)" }
+  { value: "gentle", label: "부드운 (Gentle)" }
 ];
 
 export const LYRICS_LENGTHS = [
@@ -179,10 +179,12 @@ export const LYRICS_LENGTHS = [
 ];
 
 export const SOUND_SETTINGS = ["스테레오", "와이드 스테레오", "모노", "공간 오디오", "몰입형"];
-export const LOCATIONS = ["실외", "야외", "공원", "해변", "실내", "스튜디오", "라이브 하우스", "카페", "거리"];
+export const SUNO_VENUES = ["라이브 하우스", "콘서트 홀", "작은 방", "대형 경기장", "재즈 클럽", "길거리", "동굴", "숲속"];
 export const VOCAL_STYLES = [
-  "👩 여성 (감성)", "👩‍💼 여성 (파워풀)", "👨 남성 (저음)", "👨‍🎤 남성 (고음)", "👫 듀엣 (하모니)"
+  "👩 여성 (감성)", "👩‍💼 여성 (파워풀)", "👨 남성 (저음)", "👨‍🎤 남성 (고음)", "👫 듀엣 (하모니)", "🌪 허스키", "✨ 청아한", "🍂 몽환적"
 ];
+export const VOCAL_PARTS = ["Intro", "Verse 1", "Verse 2", "Pre-Chorus", "Chorus", "Bridge", "Outro"];
 export const INSTRUMENTS = [
   "피아노", "어쿠스틱 기타", "일렉트릭 기타", "베이스 기타", "드럼", "현악기", "브라스", "신시사이저", "오르간", "하모니카"
 ];
+export const TEMPO_PRESETS = [60, 70, 82, 90, 120, 140, 160];

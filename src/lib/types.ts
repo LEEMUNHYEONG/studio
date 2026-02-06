@@ -37,9 +37,10 @@ export interface Project {
     sunoStylePromptFull?: string;
     sunoStylePromptTranslation?: string;
     soundSetting?: string;
-    performanceLocations?: string[];
+    selectedVenues?: string[];
     selectedInstruments?: string[];
     vocalStyles?: string[];
+    vocalPartAssignments?: Record<string, string>;
     tempo?: string;
     
     // 3단계: AI 분석

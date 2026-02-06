@@ -1,8 +1,9 @@
+
 'use server';
 
 /**
  * @fileOverview 가사를 수노용 프롬프트로 변환 및 스타일 빌드를 수행하는 AI 플로우입니다.
- * 1단계 수동 스타일, 2단계 현재 스타일, 악기, 음향 설정을 모두 반영하도록 로직을 강화했습니다.
+ * 모든 설정값(연주 장소, 보컬 스타일, 파트별 보컬 지정 등)을 완벽하게 반영하도록 개선되었습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -14,6 +15,9 @@ const ConvertLyricsToSunoPromptInputSchema = z.object({
   mood: z.string().optional().describe('노래의 분위기.'),
   tempo: z.string().optional().describe('노래의 템포.'),
   soundSetting: z.string().optional().describe('음향 설정.'),
+  venues: z.array(z.string()).optional().describe('연주 장소.'),
+  vocalStyles: z.array(z.string()).optional().describe('전체 보컬 스타일.'),
+  vocalPartAssignments: z.record(z.string()).optional().describe('파트별 보컬 스타일 지정.'),
   instruments: z.array(z.string()).optional().describe('악기 구성.'),
   manualStylePrompt: z.string().optional().describe('1단계에서 작성한 수동 스타일 프롬프트.'),
   currentStylePrompt: z.string().optional().describe('2단계의 현재 스타일 프롬프트.'),
@@ -42,15 +46,22 @@ const prompt = ai.definePrompt({
 장르/분위기: {{{genre}}}, {{{mood}}}
 템포: {{{tempo}}}
 음향 설정: {{{soundSetting}}}
+연주 장소: {{#each venues}}{{{this}}}, {{/each}}
 악기 구성: {{#each instruments}}{{{this}}}, {{/each}}
+전체 보컬 스타일: {{#each vocalStyles}}{{{this}}}, {{/each}}
+
+【파트별 보컬 지정】
+{{#each vocalPartAssignments}}
+- {{{@key}}}: {{{this}}}
+{{/each}}
 
 【스타일 요청 사항】
 1단계 수동 입력 스타일: {{{manualStylePrompt}}}
 2단계 현재 스타일 프롬프트: {{{currentStylePrompt}}}
 
 【생성 규칙】
-1. sunoLyrics: [Intro], [Chorus] 등 지침서 구조를 엄격히 준수하여 가사를 재구성하세요.
-2. sunoStylePrompt: 1단계 수동 스타일과 2단계의 현재 설정(악기, 음향 등)을 융합하여 1,000자 이내의 고품질 영문 스타일 프롬프트를 작성하세요. 중복된 키워드는 제거하고 음악적으로 세련되게 표현하세요.
+1. sunoLyrics: [Intro], [Chorus] 등 지침서 구조를 엄격히 준수하여 가사를 재구성하세요. 파트별 보컬 지정이 있다면 해당 파트 시작 시점에 [Vocal: ...] 태그를 삽입하세요.
+2. sunoStylePrompt: 수집된 모든 설정(장소, 악기, 음향, 보컬 스타일, 템포)을 융합하여 1,000자 이내의 고품질 영문 스타일 프롬프트를 작성하세요. 
 3. translation: 생성된 sunoStylePrompt의 핵심 내용을 한글로 설명하세요.`,
 });
 
