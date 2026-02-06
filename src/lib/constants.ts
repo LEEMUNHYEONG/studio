@@ -35,7 +35,7 @@ export const CATEGORIES = {
 };
 
 export const MV_ERAS = [
-  { value: "", label: "선택 안 함" },
+  { value: "none", label: "선택 안 함" },
   { value: "modern", label: "현대 (2020년대)" },
   { value: "2010s", label: "2010년대" },
   { value: "2000s", label: "2000년대" },
@@ -53,7 +53,7 @@ export const MV_ERAS = [
 ];
 
 export const MV_COUNTRIES = [
-  { value: "", label: "선택 안 함" },
+  { value: "none", label: "선택 안 함" },
   { value: "korea", label: "한국" },
   { value: "japan", label: "일본" },
   { value: "china", label: "중국" },
@@ -131,9 +131,9 @@ export const MV_LOCATION_MAP: Record<string, { en: string; ko: string }> = {
 };
 
 export const MV_LIGHTING = [
-  { value: "", label: "선택 안 함" },
+  { value: "none", label: "선택 안 함" },
   { value: "natural", label: "자연광 (Natural)" },
-  { value: "soft", label: "부드러운 조명 (Soft)" },
+  { value: "soft", label: "부드운 조명 (Soft)" },
   { value: "dramatic", label: "드라마틱 조명 (Dramatic)" },
   { value: "warm", label: "따뜻한 느낌 (Warm)" },
   { value: "cool", label: "차가운 느낌 (Cool)" },
@@ -145,7 +145,7 @@ export const MV_LIGHTING = [
 ];
 
 export const MV_CAMERA = [
-  { value: "", label: "선택 안 함" },
+  { value: "none", label: "선택 안 함" },
   { value: "close-up", label: "클로즈업 (Close-up)" },
   { value: "wide-shot", label: "풀샷 (Wide Shot)" },
   { value: "medium-shot", label: "미디엄 샷" },
@@ -159,7 +159,7 @@ export const MV_CAMERA = [
 ];
 
 export const MV_MOODS = [
-  { value: "", label: "선택 안 함" },
+  { value: "none", label: "선택 안 함" },
   { value: "romantic", label: "로맨틱 (Romantic)" },
   { value: "melancholic", label: "우울한 (Melancholic)" },
   { value: "energetic", label: "활기찬 (Energetic)" },

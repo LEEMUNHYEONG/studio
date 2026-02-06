@@ -74,24 +74,23 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     durationMin: project.data.mvSettings?.durationMin || "3",
     durationSec: project.data.mvSettings?.durationSec || "30",
     interval: project.data.mvSettings?.interval || "8",
-    era: project.data.mvSettings?.era || "",
-    country: project.data.mvSettings?.country || "",
+    era: project.data.mvSettings?.era || "none",
+    country: project.data.mvSettings?.country || "none",
     selectedLocations: project.data.mvSettings?.selectedLocations || [] as string[],
     characterCount: project.data.mvSettings?.characterCount || "1",
-    lighting: project.data.mvSettings?.lighting || "",
-    cameraWork: project.data.mvSettings?.cameraWork || "",
-    mood: project.data.mvSettings?.mood || "",
+    lighting: project.data.mvSettings?.lighting || "none",
+    cameraWork: project.data.mvSettings?.cameraWork || "none",
+    mood: project.data.mvSettings?.mood || "none",
     customSettings: project.data.mvSettings?.customSettings || "",
-    characters: project.data.mvSettings?.characters || [{ gender: "", age: "", race: "", appearance: "" }]
+    characters: project.data.mvSettings?.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
   });
 
-  // 인물 수 변경 시 캐릭터 배열 조정
   useEffect(() => {
     const count = parseInt(mvSettings.characterCount) || 1;
     const currentChars = [...mvSettings.characters];
     if (currentChars.length < count) {
       for (let i = currentChars.length; i < count; i++) {
-        currentChars.push({ gender: "", age: "", race: "", appearance: "" });
+        currentChars.push({ gender: "none", age: "none", race: "none", appearance: "" });
       }
     } else if (currentChars.length > count) {
       currentChars.splice(count);
@@ -452,6 +451,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         }}>
                           <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px]"><SelectValue placeholder="성별" /></SelectTrigger>
                           <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="none">선택 안 함</SelectItem>
                             <SelectItem value="male">남성</SelectItem>
                             <SelectItem value="female">여성</SelectItem>
                             <SelectItem value="non-binary">논바이너리</SelectItem>
@@ -464,6 +464,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         }}>
                           <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px]"><SelectValue placeholder="나이" /></SelectTrigger>
                           <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="none">선택 안 함</SelectItem>
                             <SelectItem value="child">어린이</SelectItem>
                             <SelectItem value="teen">청소년</SelectItem>
                             <SelectItem value="20s">20대</SelectItem>
@@ -480,6 +481,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         }}>
                           <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px]"><SelectValue placeholder="인종" /></SelectTrigger>
                           <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="none">선택 안 함</SelectItem>
                             <SelectItem value="asian">아시아인</SelectItem>
                             <SelectItem value="caucasian">백인</SelectItem>
                             <SelectItem value="african">흑인</SelectItem>
