@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -199,7 +198,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   <div key={key} className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5">
                     <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{cat.label}</Label>
                     <div className="flex flex-wrap gap-1">
-                      {cat.items.slice(0, 8).map(item => {
+                      {cat.items.map(item => {
                         const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
                         return (
                           <button 
