@@ -32,7 +32,8 @@ import {
   Plus,
   Trash2,
   Users,
-  Video
+  Video,
+  Music
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -277,13 +278,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <FileText className="h-3 w-3" /> SRT 자막
               </TabsTrigger>
               <TabsTrigger value="youtube" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Youtube className="h-3 w-3" /> 유튜브 설명
+                <Youtube className="h-3 w-3" /> 유튜브 설명란
               </TabsTrigger>
               <TabsTrigger value="hashtags" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
                 <Hash className="h-3 w-3" /> 해시태그
               </TabsTrigger>
               <TabsTrigger value="tiktok" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
-                <Music className="h-3 w-3" /> 틱톡 설명
+                <Music className="h-3 w-3" /> 틱톡 설명란
               </TabsTrigger>
               <TabsTrigger value="thumbnails" className="data-[state=active]:bg-primary px-5 rounded-lg text-[9px] font-black uppercase tracking-widest gap-2">
                 <ImageIcon className="h-3 w-3" /> 썸네일 문구
@@ -636,7 +637,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           <Card className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden p-8">
             <div className="flex justify-between items-center border-b border-white/5 pb-4 mb-6">
               <Label className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3">
-                <Music className="h-5 w-5 text-pink-500" /> 틱톡/숏츠 설명란
+                <Music className="h-5 w-5 text-pink-500" /> 틱톡 설명란
               </Label>
               <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', '틱톡 설명')} className="h-8 text-[9px] font-black uppercase bg-white/5">복사하기</Button>
             </div>
@@ -686,3 +687,5 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     </div>
   );
 }
+
+    
