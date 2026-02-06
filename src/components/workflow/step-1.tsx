@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -28,7 +27,7 @@ import { CATEGORIES } from '@/lib/constants';
 interface Step1Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
-  onNext: () => void;
+  onNext: (updates?: Partial<Project>) => void;
   aiModel: 'Gemini' | 'ChatGPT';
   cloudKeys?: { gemini?: string; openai?: string };
 }
@@ -82,16 +81,22 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   };
 
   const selectLyrics = (lyrics: string) => {
-    onUpdate({ 
-      data: { ...project.data, originalLyrics: lyrics, sunoLyrics: lyrics }
+    // 가사 선택 시 2단계 필드로 데이터 확실히 전달 (Atomic Update)
+    onNext({
+      data: {
+        ...project.data,
+        originalLyrics: lyrics,
+        sunoLyrics: lyrics,
+        // 스타일 힌트가 있다면 2단계 프롬프트 초기값으로 설정
+        sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
+      }
     });
     setShowOptions(false);
-    onNext();
   };
 
   if (showOptions && project.data.lyricOptions) {
     return (
-      <div className="space-y-6 animate-in slide-in-from-right duration-500 pb-10">
+      <div className="space-y-6 animate-in slide-in-from-right duration-500 pb-10 text-left">
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-black text-white uppercase tracking-tight">Select Draft</h2>
           <p className="text-[10px] text-slate-500 uppercase tracking-widest">Choose the best inspiration for your track</p>
@@ -127,7 +132,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-10">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 text-left">
         <h2 className="text-xl font-black text-white uppercase tracking-tight">Lyric Composition</h2>
         <p className="text-[10px] text-slate-500 uppercase tracking-widest">Create the soul of your song</p>
       </div>
@@ -184,7 +189,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   placeholder={`[Verse 1]\nEnter your lyrics here...`}
                   className="min-h-[600px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 transition-all focus:ring-primary"
                   value={project.data.originalLyrics || ''}
-                  onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value, sunoLyrics: e.target.value } })}
+                  onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value } })}
                 />
               </div>
             </div>
@@ -266,7 +271,16 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
               toast({ variant: "destructive", title: "Lyrics Required", description: "Write or generate lyrics first." });
               return;
             }
-            onNext();
+            
+            // 2단계로 넘어갈 때 제목, 가사, 스타일 힌트를 확실하게 전달 (Atomic Sync)
+            onNext({
+              data: {
+                ...project.data,
+                sunoLyrics: project.data.originalLyrics,
+                // 기존 수노 스타일 프롬프트가 없을 때만 1단계 힌트를 초기값으로 설정
+                sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
+              }
+            });
           }}
           className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
         >

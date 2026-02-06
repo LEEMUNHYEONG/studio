@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,8 +15,8 @@ import { storage } from '@/lib/storage';
 interface Step5Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
-  onNext: () => void;
-  onPrev: () => void;
+  onNext: (updates?: Partial<Project>) => void;
+  onPrev: (updates?: Partial<Project>) => void;
   aiModel: 'Gemini' | 'ChatGPT';
 }
 
@@ -61,19 +61,10 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
               structure: '', emotion: '', rhythm: '', creativity: '', delivery: '', styleMatch: ''
             }),
             overallScore: result.beforeScore,
-          },
-          marketing: {
-            ...(project.data.marketing || {
-              youtubeDescription: '', tiktokDescription: '', hashtags: '', thumbnailIdeas: '', mvPrompts: '', srtSubtitles: '', uploadGuide: ''
-            }),
-          },
-          // 임시로 evaluation 결과를 analysisResults나 별도 필드에 저장할 수 있으나 
-          // 현재는 점수만 표시용으로 업데이트
+          }
         }
       });
       
-      // 결과 알림을 위해 토스트 대신 UI에 반영되도록 상태 업데이트가 필요할 수 있음
-      // 여기서는 result를 로컬 상태나 프로젝트 데이터에 저장
       toast({ title: "최종 평가 완료", description: "개선 전/후 점수가 분석되었습니다." });
     } catch (error: any) {
       toast({ variant: "destructive", title: "평가 실패", description: error.message });
@@ -83,7 +74,6 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
   };
 
   const scoreBefore = project.data.analysisResults?.overallScore || 70;
-  // 개선 사항 개수에 따른 보정 점수 (실제 AI 평가가 없을 경우의 폴백)
   const scoreAfter = Math.min(100, scoreBefore + (project.data.selectedImprovementIds?.length || 0) * 5);
   const grade = getGrade(scoreAfter);
 
@@ -184,8 +174,8 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
       </div>
 
       <div className="flex justify-center gap-4 mt-12">
-        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl hover:bg-white/5 transition-all">이전 단계</Button>
-        <Button onClick={onNext} className="h-12 px-16 rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold shadow-lg transition-all">6단계 마케팅 자료 생성 <ChevronRight className="h-5 w-5 ml-2" /></Button>
+        <Button variant="outline" onClick={() => onPrev()} className="h-12 px-10 rounded-xl hover:bg-white/5 transition-all">이전 단계</Button>
+        <Button onClick={() => onNext()} className="h-12 px-16 rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold shadow-lg transition-all">6단계 마케팅 자료 생성 <ChevronRight className="h-5 w-5 ml-2" /></Button>
       </div>
     </div>
   );

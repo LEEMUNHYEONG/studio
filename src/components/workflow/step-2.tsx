@@ -48,8 +48,8 @@ import {
 interface Step2Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
-  onNext: () => void;
-  onPrev: () => void;
+  onNext: (updates?: Partial<Project>) => void;
+  onPrev: (updates?: Partial<Project>) => void;
   aiModel: 'Gemini' | 'ChatGPT';
   cloudKeys?: { gemini?: string; openai?: string };
 }
@@ -61,17 +61,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
   const [selectedPart, setSelectedPart] = useState<string>("Intro");
   const [selectedVocal, setSelectedVocal] = useState<string>("");
   const [localTempo, setLocalTempo] = useState(project.data.tempo || "82");
-
-  useEffect(() => {
-    if (!project.data.sunoLyrics && project.data.originalLyrics) {
-      onUpdate({
-        data: {
-          ...project.data,
-          sunoLyrics: project.data.originalLyrics
-        }
-      });
-    }
-  }, [project.data.originalLyrics, project.data.sunoLyrics, onUpdate]);
 
   useEffect(() => {
     if (project.data.tempo && project.data.tempo !== localTempo) {
@@ -147,7 +136,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         instructionManual: settings.instructionBase,
         apiKey,
         model: aiModel,
-        preserveLyrics: true, // 요청하신 대로 가사는 유지하고 스타일만 생성
+        preserveLyrics: true, // 사용자가 입력한 가사 구조는 유지
       });
       
       onUpdate({ 
@@ -372,8 +361,8 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       </div>
 
       <div className="flex justify-center gap-4 pt-10 border-t border-white/5">
-        <Button variant="ghost" onClick={onPrev} className="h-12 px-12 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all">이전 단계</Button>
-        <Button onClick={onNext} className="h-12 px-20 bg-slate-100 hover:bg-white text-slate-900 rounded-xl text-[11px] font-black uppercase tracking-widest shadow-2xl transition-all gap-2">다음 단계로 <ChevronRight className="h-4 w-4" /></Button>
+        <Button variant="ghost" onClick={() => onPrev()} className="h-12 px-12 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all">이전 단계</Button>
+        <Button onClick={() => onNext()} className="h-12 px-20 bg-slate-100 hover:bg-white text-slate-900 rounded-xl text-[11px] font-black uppercase tracking-widest shadow-2xl transition-all gap-2">다음 단계로 <ChevronRight className="h-4 w-4" /></Button>
       </div>
     </div>
   );

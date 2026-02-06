@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -27,8 +26,8 @@ import { storage } from '@/lib/storage';
 interface Step3Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
-  onNext: () => void;
-  onPrev: () => void;
+  onNext: (updates?: Partial<Project>) => void;
+  onPrev: (updates?: Partial<Project>) => void;
   aiModel: 'Gemini' | 'ChatGPT';
 }
 
@@ -101,7 +100,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel }: Step3Props
         </Button>
       </div>
 
-      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden mb-8">
+      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden mb-8 text-left">
         <CardContent className="p-6 space-y-6">
           <div className="flex items-center gap-2 border-b border-white/5 pb-4">
             <ClipboardCheck className="h-5 w-5 text-primary" />
@@ -132,7 +131,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel }: Step3Props
         </CardContent>
       </Card>
 
-      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
+      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden text-left">
         <CardContent className="p-6 space-y-6">
           <div className="flex justify-between items-center border-b border-white/5 pb-4">
             <div className="flex items-center gap-2">
@@ -150,7 +149,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel }: Step3Props
                     <Lightbulb className="h-5 w-5 text-yellow-400" />
                   </div>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 text-left">
                   <span className="text-[14px] font-bold text-foreground/90">{item.label}</span>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {item.content || (loading ? "분석 중..." : "분석 시작 버튼을 눌러 피드백을 받아보세요.")}
@@ -163,10 +162,10 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel }: Step3Props
       </Card>
 
       <div className="flex justify-center gap-4 mt-12">
-        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl border-white/10 hover:bg-white/5 gap-2 font-bold bg-[#1e293b]/50">
+        <Button variant="outline" onClick={() => onPrev()} className="h-12 px-10 rounded-xl border-white/10 hover:bg-white/5 gap-2 font-bold bg-[#1e293b]/50">
           <ChevronLeft className="h-5 w-5" /> 이전
         </Button>
-        <Button onClick={onNext} className="h-12 px-16 rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5] shadow-lg gap-2 font-bold text-base">
+        <Button onClick={() => onNext()} className="h-12 px-16 rounded-xl bg-[#6366f1] text-white hover:bg-[#4f46e5] shadow-lg gap-2 font-bold text-base">
           🔧 개선안 반영 <ChevronRight className="h-5 w-5" />
         </Button>
       </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -26,8 +25,8 @@ import { storage } from '@/lib/storage';
 interface Step4Props {
   project: Project;
   onUpdate: (data: Partial<Project>) => void;
-  onNext: () => void;
-  onPrev: () => void;
+  onNext: (updates?: Partial<Project>) => void;
+  onPrev: (updates?: Partial<Project>) => void;
   aiModel: 'Gemini' | 'ChatGPT';
 }
 
@@ -98,7 +97,7 @@ export function Step4({ project, onUpdate, onNext, onPrev, aiModel }: Step4Props
         </h2>
       </div>
 
-      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden">
+      <Card className="bg-[#0f172a] border-white/5 shadow-2xl rounded-2xl overflow-hidden text-left">
         <CardContent className="p-8 space-y-10">
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b border-white/5 pb-4">
@@ -166,8 +165,8 @@ export function Step4({ project, onUpdate, onNext, onPrev, aiModel }: Step4Props
       </Card>
 
       <div className="flex justify-center gap-4 mt-12">
-        <Button variant="outline" onClick={onPrev} className="h-12 px-10 rounded-xl">이전</Button>
-        <Button onClick={onNext} className="h-12 px-16 rounded-xl bg-[#6366f1] text-white font-bold text-base">✅ 확정 완료 <ChevronRight className="h-5 w-5 ml-2" /></Button>
+        <Button variant="outline" onClick={() => onPrev()} className="h-12 px-10 rounded-xl">이전</Button>
+        <Button onClick={() => onNext()} className="h-12 px-16 rounded-xl bg-[#6366f1] text-white font-bold text-base">✅ 확정 완료 <ChevronRight className="h-5 w-5 ml-2" /></Button>
       </div>
     </div>
   );

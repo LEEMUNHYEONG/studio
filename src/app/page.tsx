@@ -153,8 +153,15 @@ export default function LyricFlowApp() {
     const props = { 
       project: activeProject, 
       onUpdate: updateProject,
-      onNext: () => updateProject({ currentStep: step + 1, lastStep: Math.max(activeProject.lastStep || 1, step + 1) }),
-      onPrev: () => updateProject({ currentStep: step - 1 }),
+      onNext: (additionalUpdates?: Partial<Project>) => updateProject({ 
+        ...additionalUpdates,
+        currentStep: step + 1, 
+        lastStep: Math.max(activeProject.lastStep || 1, step + 1) 
+      }),
+      onPrev: (additionalUpdates?: Partial<Project>) => updateProject({ 
+        ...additionalUpdates,
+        currentStep: step - 1 
+      }),
       aiModel,
       cloudKeys,
     };
