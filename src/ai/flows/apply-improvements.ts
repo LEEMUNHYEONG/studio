@@ -1,8 +1,9 @@
+
 'use server';
 
 /**
  * @fileOverview 선택된 개선 사항을 가사와 스타일 프롬프트에 반영하여 최종본을 생성합니다.
- * 인증 오류 해결을 위해 apiKey 주입 로직을 강화했습니다.
+ * 모델 식별 오류 해결을 위해 gpt-4o를 사용합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -60,7 +61,7 @@ const applyImprovementsFlow = ai.defineFlow(
       throw new Error("API 키가 누락되었습니다.");
     }
 
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o' : 'googleai/gemini-2.0-flash';
 
     if (input.model === 'ChatGPT') {
       process.env.OPENAI_API_KEY = input.apiKey;

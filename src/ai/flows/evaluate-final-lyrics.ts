@@ -1,8 +1,9 @@
+
 'use server';
 
 /**
- * @fileOverview Gemini 2.0-flash를 사용하여 개선 전/후 가사를 비교 평가합니다.
- * API 인증 오류 해결을 위해 환경 변수 강제 주입 로직을 추가했습니다.
+ * @fileOverview Gemini 2.0-flash 또는 GPT-4o를 사용하여 개선 전/후 가사를 비교 평가합니다.
+ * 모델 식별 오류 해결을 위해 gpt-4o를 사용합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -50,9 +51,8 @@ export async function evaluateFinalLyrics(input: z.infer<typeof EvaluateFinalLyr
     throw new Error("API 키가 누락되었습니다. 관리자 메뉴에서 설정해 주세요.");
   }
 
-  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o' : 'googleai/gemini-2.0-flash';
   
-  // API 인증 오류 해결을 위해 강제 주입
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;
   } else {

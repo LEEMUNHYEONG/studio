@@ -1,8 +1,9 @@
+
 'use server';
 
 /**
  * @fileOverview 주제 및 설정을 바탕으로 4가지 가사 선택지를 생성하는 AI 플로우입니다.
- * 인증 오류 해결을 위해 apiKey 주입 방식을 보완했습니다.
+ * 인증 오류 및 모델 식별 오류 해결을 위해 gpt-4o 모델 사용 및 apiKey 주입 방식을 보완했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -67,7 +68,8 @@ export async function generateLyricsFromTheme(input: GenerateLyricsFromThemeInpu
     throw new Error("API 키가 누락되었습니다.");
   }
 
-  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+  // 호환성을 위해 gpt-4o-mini 대신 gpt-4o 사용
+  const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o' : 'googleai/gemini-2.0-flash';
   
   if (input.model === 'ChatGPT') {
     process.env.OPENAI_API_KEY = input.apiKey;

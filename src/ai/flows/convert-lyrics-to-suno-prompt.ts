@@ -3,7 +3,7 @@
 
 /**
  * @fileOverview 가사와 다양한 음악적 설정값을 융합하여 수노용 스타일 프롬프트를 생성하는 AI 플로우입니다.
- * 템포 다이나믹스(가속/감속) 정보를 스타일 프롬프트 최우선 키워드로 반영하도록 로직이 강화되었습니다.
+ * 모델 식별 오류 해결을 위해 gpt-4o를 기본 ChatGPT 모델로 설정했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -56,7 +56,7 @@ const prompt = ai.definePrompt({
 
 【생성 규칙】
 1. sunoStylePrompt (영문): 
-   - 반드시 설정된 템포와 리듬 변화(예: {{{tempo}}})로 시작하십시오.
+   - 반드시 설정된 템포 및 리듬 변화(예: {{{tempo}}})로 시작하십시오.
    - 템포가 가속(Accelerating)되거나 감속(Decelerating)되는 경우 이를 프롬프트에 명시하여 역동성을 부여하십시오.
    - 1단계 스타일 힌트와 2단계 세부 설정을 창의적으로 조합하여 1,000자 이내의 고품질 영문 문장을 작성하십시오.
    - 보컬의 성별, 나이대, 음색 디테일을 매우 구체적으로 기술하십시오.
@@ -78,7 +78,7 @@ export async function convertLyricsToSunoPrompt(input: z.infer<typeof ConvertLyr
   }
 
   try {
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o' : 'googleai/gemini-2.0-flash';
     
     const {output} = await prompt(input, {
       model: modelId,

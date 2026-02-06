@@ -2,8 +2,8 @@
 'use server';
 
 /**
- * @fileOverview Gemini 2.0-flash 또는 GPT-4o-mini를 사용하여 가사와 스타일을 정밀 분석합니다.
- * 타임아웃 및 API 키 반영 로직을 강화했습니다.
+ * @fileOverview Gemini 2.0-flash 또는 GPT-4o를 사용하여 가사와 스타일을 정밀 분석합니다.
+ * 모델 식별 오류 해결을 위해 gpt-4o를 기본 ChatGPT 모델로 설정했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -76,9 +76,8 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
       throw new Error("API 키가 누락되었습니다. 관리자 메뉴에서 설정해 주세요.");
     }
 
-    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
+    const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o' : 'googleai/gemini-2.0-flash';
     
-    // 환경 변수 강제 주입 (Genkit 모델 호출 전 필수)
     if (input.model === 'ChatGPT') {
       process.env.OPENAI_API_KEY = input.apiKey;
     } else {
@@ -88,6 +87,7 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
     try {
       const {output} = await prompt(input, {
         model: modelId,
+        config: { apiKey: input.apiKey }
       });
 
       if (!output) {
@@ -97,8 +97,7 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error("Analysis Flow Error:", error);
-      // "Failed to fetch" 대신 구체적인 에러 메시지 반환
-      throw new Error(error.message || "AI 분석 중 통신 오류가 발생했습니다.");
+      throw new Error(error.message || "AI 분석 중 오류가 발생했습니다.");
     }
   }
 );
