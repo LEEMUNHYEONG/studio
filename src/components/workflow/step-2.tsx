@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -21,7 +22,11 @@ import {
   Plus,
   Trash2,
   Copy,
-  LayoutGrid
+  LayoutGrid,
+  Zap,
+  TrendingUp,
+  TrendingDown,
+  Activity
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
@@ -37,6 +42,7 @@ import {
 } from '@/lib/constants';
 import { storage } from '@/lib/storage';
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -60,13 +66,23 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
 
   const [selectedPart, setSelectedPart] = useState<string>("Intro");
   const [selectedVocal, setSelectedVocal] = useState<string>("");
-  const [localTempo, setLocalTempo] = useState(project.data.tempo || "82");
+  
+  // 템포 다이나믹스 상태
+  const [tempoEnabled, setTempoEnabled] = useState(project.data.tempoEnabled || false);
+  const [tempoRange, setTempoRange] = useState<[number, number]>([
+    parseInt(project.data.tempoMin || "80"),
+    parseInt(project.data.tempoMax || "120")
+  ]);
+  const [tempoMode, setTempoMode] = useState<'constant' | 'accelerating' | 'decelerating'>(project.data.tempoMode || 'constant');
 
   useEffect(() => {
-    if (project.data.tempo && project.data.tempo !== localTempo) {
-      setLocalTempo(project.data.tempo);
-    }
-  }, [project.data.tempo]);
+    setTempoEnabled(project.data.tempoEnabled || false);
+    setTempoRange([
+      parseInt(project.data.tempoMin || "80"),
+      parseInt(project.data.tempoMax || "120")
+    ]);
+    setTempoMode(project.data.tempoMode || 'constant');
+  }, [project.id]);
 
   const handleToggleTag = (field: keyof Project['data'], item: string) => {
     const current = (project.data[field] as string[]) || [];
@@ -120,23 +136,33 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         throw new Error("API 키가 없습니다. 관리자 메뉴에서 키를 설정해 주세요.");
       }
 
-      const currentTempoString = `${localTempo} BPM`;
+      // 템포 정보 구성
+      let tempoInfo = "No tempo specified";
+      if (tempoEnabled) {
+        if (tempoMode === 'constant') {
+          tempoInfo = `${tempoRange[0]} BPM (Constant)`;
+        } else if (tempoMode === 'accelerating') {
+          tempoInfo = `Accelerating from ${tempoRange[0]} BPM to ${tempoRange[1]} BPM`;
+        } else if (tempoMode === 'decelerating') {
+          tempoInfo = `Decelerating from ${tempoRange[1]} BPM to ${tempoRange[0]} BPM`;
+        }
+      }
 
       const result = await convertLyricsToSunoPrompt({
         lyrics: lyricsToUse,
         genre: (project.data.step1Tags?.genre || []).join(", "),
         mood: (project.data.step1Tags?.mood || []).join(", "),
-        tempo: currentTempoString,
+        tempo: tempoInfo,
         soundSetting: project.data.soundSetting,
         venues: project.data.selectedVenues,
         vocalStyles: project.data.vocalStyles,
         vocalPartAssignments: project.data.vocalPartAssignments,
         instruments: project.data.selectedInstruments,
-        manualStylePrompt: project.data.manualStylePrompt, // 1단계 Style Hint 전달
+        manualStylePrompt: project.data.manualStylePrompt,
         instructionManual: settings.instructionBase,
         apiKey,
         model: aiModel,
-        preserveLyrics: true, // 사용자가 입력한 가사 구조는 유지
+        preserveLyrics: true,
       });
       
       onUpdate({ 
@@ -144,7 +170,11 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           ...project.data,
           sunoStylePromptFull: result.sunoStylePrompt,
           sunoStylePromptTranslation: result.translation,
-          tempo: localTempo 
+          tempoEnabled,
+          tempoMin: tempoRange[0].toString(),
+          tempoMax: tempoRange[1].toString(),
+          tempoMode,
+          tempo: tempoInfo
         }
       });
       toast({ title: "스타일 프롬프트 융합 완료", description: "가사를 유지한 상태에서 모든 설정값이 반영되었습니다." });
@@ -284,32 +314,110 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               </ScrollArea>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-6 p-5 bg-slate-900/40 rounded-3xl border border-white/5">
               <div className="flex justify-between items-center">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Clock className="h-3 w-3" /> Tempo Dynamics (BPM)</Label>
-                <span className="text-[12px] font-black text-primary">{localTempo} BPM</span>
+                <div className="flex items-center gap-3">
+                  <Clock className="h-4 w-4 text-primary" />
+                  <Label className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Tempo Dynamics (BPM)</Label>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{tempoEnabled ? "ON" : "OFF"}</span>
+                  <Switch 
+                    checked={tempoEnabled} 
+                    onCheckedChange={(val) => {
+                      setTempoEnabled(val);
+                      onUpdate({ data: { ...project.data, tempoEnabled: val } });
+                    }} 
+                  />
+                </div>
               </div>
-              <Slider 
-                value={[parseInt(localTempo) || 82]} 
-                max={200} min={40} step={1}
-                onValueChange={(val) => setLocalTempo(val[0].toString())}
-                onValueCommit={(val) => onUpdate({ data: { ...project.data, tempo: val[0].toString() } })}
-                className="py-2"
-              />
-              <div className="flex flex-wrap gap-1">
-                {TEMPO_PRESETS.map(bpm => (
-                  <button 
-                    key={bpm} 
-                    onClick={() => {
-                      setLocalTempo(bpm.toString());
-                      onUpdate({ data: { ...project.data, tempo: bpm.toString() } });
-                    }}
-                    className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${localTempo === bpm.toString() ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
-                  >
-                    {bpm}
-                  </button>
-                ))}
-              </div>
+
+              {tempoEnabled && (
+                <div className="space-y-6 animate-in slide-in-from-top-2 duration-300">
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'constant', label: 'Constant', icon: Activity },
+                      { id: 'accelerating', label: 'Accelerate', icon: TrendingUp },
+                      { id: 'decelerating', label: 'Decelerate', icon: TrendingDown }
+                    ].map((mode) => (
+                      <button
+                        key={mode.id}
+                        onClick={() => {
+                          setTempoMode(mode.id as any);
+                          onUpdate({ data: { ...project.data, tempoMode: mode.id as any } });
+                        }}
+                        className={`flex flex-col items-center justify-center gap-1.5 py-2 rounded-xl border transition-all ${
+                          tempoMode === mode.id 
+                            ? 'bg-primary/20 border-primary text-primary' 
+                            : 'bg-black/20 border-white/5 text-slate-500 hover:bg-white/5'
+                        }`}
+                      >
+                        <mode.icon className="h-3.5 w-3.5" />
+                        <span className="text-[8px] font-black uppercase tracking-widest">{mode.label}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] font-black text-slate-500 uppercase">Tempo Range</span>
+                      <span className="text-[11px] font-black text-primary">
+                        {tempoMode === 'constant' ? `${tempoRange[0]} BPM` : `${tempoRange[0]} → ${tempoRange[1]} BPM`}
+                      </span>
+                    </div>
+                    <Slider 
+                      value={tempoMode === 'constant' ? [tempoRange[0]] : tempoRange} 
+                      max={200} min={40} step={1}
+                      onValueChange={(val) => {
+                        if (val.length === 1) {
+                          setTempoRange([val[0], val[0]]);
+                        } else {
+                          setTempoRange([val[0], val[1]]);
+                        }
+                      }}
+                      onValueCommit={(val) => {
+                        const min = val[0];
+                        const max = val.length > 1 ? val[1] : val[0];
+                        onUpdate({ 
+                          data: { 
+                            ...project.data, 
+                            tempoMin: min.toString(), 
+                            tempoMax: max.toString() 
+                          } 
+                        });
+                      }}
+                      className="py-2"
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {TEMPO_PRESETS.map(bpm => (
+                        <button 
+                          key={bpm} 
+                          onClick={() => {
+                            setTempoRange([bpm, bpm]);
+                            setTempoMode('constant');
+                            onUpdate({ 
+                              data: { 
+                                ...project.data, 
+                                tempoMin: bpm.toString(), 
+                                tempoMax: bpm.toString(),
+                                tempoMode: 'constant'
+                              } 
+                            });
+                          }}
+                          className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${tempoRange[0] === bpm && tempoMode === 'constant' ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
+                        >
+                          {bpm}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {!tempoEnabled && (
+                <div className="text-center py-4 bg-black/10 rounded-2xl border border-dashed border-white/5">
+                  <p className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Tempo reflections disabled</p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-3">

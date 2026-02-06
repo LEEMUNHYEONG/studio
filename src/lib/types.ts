@@ -41,7 +41,11 @@ export interface Project {
     selectedInstruments?: string[];
     vocalStyles?: string[];
     vocalPartAssignments?: Record<string, string>;
-    tempo?: string;
+    tempo?: string; // 단일 템포 또는 설명 문자열
+    tempoEnabled?: boolean;
+    tempoMin?: string;
+    tempoMax?: string;
+    tempoMode?: 'constant' | 'accelerating' | 'decelerating';
     
     // 3단계: AI 분석
     analysisResults?: {
