@@ -134,11 +134,14 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         throw new Error("API 키가 없습니다. 관리자 메뉴에서 키를 설정해 주세요.");
       }
 
+      // AI 호출 시 현재 화면의 로컬 템포를 우선적으로 사용
+      const currentTempoString = `${localTempo} BPM`;
+
       const result = await convertLyricsToSunoPrompt({
         lyrics: lyricsToUse,
         genre: (project.data.step1Tags?.genre || []).join(", "),
         mood: (project.data.step1Tags?.mood || []).join(", "),
-        tempo: `${localTempo} BPM`,
+        tempo: currentTempoString,
         soundSetting: project.data.soundSetting,
         venues: project.data.selectedVenues,
         vocalStyles: project.data.vocalStyles,
@@ -157,7 +160,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           sunoLyrics: result.sunoLyrics,
           sunoStylePromptFull: result.sunoStylePrompt,
           sunoStylePromptTranslation: result.translation,
-          tempo: localTempo // 생성 시 현재 로컬 템포 확정 저장
+          tempo: localTempo 
         }
       });
       toast({ title: "스타일 프롬프트 빌드 완료", description: "설정값이 반영된 새로운 프롬프트가 생성되었습니다." });
