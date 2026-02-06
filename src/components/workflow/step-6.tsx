@@ -12,27 +12,21 @@ import {
   ChevronLeft, 
   Sparkles, 
   Loader2,
-  MonitorPlay,
   ImageIcon,
   User,
   Palmtree,
   RotateCcw,
   FileText,
-  Settings2,
   ChevronRight,
   Settings,
-  AlertCircle,
   Monitor,
   Apple,
-  Languages,
-  CheckCircle2,
   Youtube,
   Hash,
   MessageSquare,
   Info,
   Zap,
-  Layout,
-  Terminal
+  CheckCircle2
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -43,7 +37,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MV_ERAS, MV_LIGHTING, MV_CAMERA, MV_MOODS, MV_COUNTRIES } from '@/lib/constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
 
 interface Step6Props {
   project: Project;
@@ -83,7 +76,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const interval = parseInt(mvSettings.interval) || 8;
     const totalSec = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSec / interval);
-    // 총 합계 = 비디오 장면 수 + 핵심 에셋 3종(썸네일, 배경, 인물)
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -91,7 +83,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     setMvLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
-      const apiKey = keys.gemini; // MV 생성은 Gemini 고정
+      const apiKey = keys.gemini;
       if (!apiKey) throw new Error("관리자 메뉴에서 Gemini API 키를 먼저 설정해 주세요.");
 
       const result = await generateMVScenes({
@@ -131,7 +123,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     setMarketLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
-      const apiKey = keys.gemini; // 마케팅도 Gemini 고정
+      const apiKey = keys.gemini;
       if (!apiKey) throw new Error("Gemini API 키가 필요합니다.");
 
       const result = await generateMarketingMaterial({
@@ -194,13 +186,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
   const handleDownloadSRT = (platform: 'mac' | 'windows') => {
     if (!srtContent) return;
-    
     let content = srtContent;
-    // 윈도우는 CRLF 줄바꿈을 선호함
     if (platform === 'windows') {
       content = srtContent.replace(/\n/g, '\r\n');
     }
-    
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -231,19 +220,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           </TabsList>
         </div>
 
-        {/* 탭 1: 마케팅 자료 */}
         <TabsContent value="content" className="space-y-6">
           <div className="flex justify-end mb-4">
-            <Button 
-              onClick={handleGenerateMarketing} 
-              disabled={marketLoading}
-              className="h-12 px-10 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl gap-2 shadow-lg text-[10px] uppercase tracking-widest"
-            >
+            <Button onClick={handleGenerateMarketing} disabled={marketLoading} className="h-12 px-10 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl gap-2 shadow-lg text-[10px] uppercase tracking-widest">
               {marketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               마케팅 자료 일괄 생성
             </Button>
           </div>
-
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="bg-slate-950/50 border-white/5 rounded-2xl">
               <CardContent className="p-6 space-y-6">
@@ -254,12 +237,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </Label>
                     <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', '유튜브 설명')} className="h-7 text-[8px] font-black uppercase tracking-widest bg-white/5">Copy</Button>
                   </div>
-                  <Textarea 
-                    value={project.data.marketing?.youtubeDescription || ''} 
-                    readOnly
-                    className="min-h-[180px] bg-black/20 border-white/5 text-[11px] leading-relaxed text-slate-300 rounded-xl"
-                    placeholder="생성된 유튜브 설명란이 여기에 표시됩니다."
-                  />
+                  <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[180px] bg-black/20 border-white/5 text-[11px] leading-relaxed text-slate-300 rounded-xl" placeholder="생성된 유튜브 설명란이 여기에 표시됩니다." />
                 </div>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center border-b border-white/5 pb-2">
@@ -268,16 +246,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     </Label>
                     <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', '틱톡 설명')} className="h-7 text-[8px] font-black uppercase tracking-widest bg-white/5">Copy</Button>
                   </div>
-                  <Textarea 
-                    value={project.data.marketing?.tiktokDescription || ''} 
-                    readOnly
-                    className="min-h-[100px] bg-black/20 border-white/5 text-[11px] leading-relaxed text-slate-300 rounded-xl"
-                    placeholder="생성된 틱톡 설명란이 여기에 표시됩니다."
-                  />
+                  <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[100px] bg-black/20 border-white/5 text-[11px] leading-relaxed text-slate-300 rounded-xl" placeholder="생성된 틱톡 설명란이 여기에 표시됩니다." />
                 </div>
               </CardContent>
             </Card>
-
             <Card className="bg-slate-950/50 border-white/5 rounded-2xl">
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-4">
@@ -322,7 +294,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           </div>
         </TabsContent>
 
-        {/* 탭 2: MV 프롬프트 */}
         <TabsContent value="mv">
           {mvStage === 'setup' ? (
             <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-8">
@@ -333,7 +304,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
                 <div className="text-[10px] font-black text-amber-500 uppercase">Gemini 2.0 Flash 고정 엔진</div>
               </div>
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">노래 총 길이 (분:초)</Label>
@@ -353,12 +323,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   </Select>
                 </div>
               </div>
-
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes {calculation.base} + 3 Assets)</span>
                 <span className="text-4xl font-black text-primary">{calculation.total}</span>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">시대</Label>
@@ -389,14 +357,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   </Select>
                 </div>
               </div>
-
-              <Textarea 
-                value={mvSettings.customSettings} 
-                onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} 
-                className="h-24 bg-slate-900 border-none rounded-xl text-[12px] p-4" 
-                placeholder="인물 외모, 특정 오브제 등 추가 상세 설정..." 
-              />
-
+              <Textarea value={mvSettings.customSettings} onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} className="h-24 bg-slate-900 border-none rounded-xl text-[12px] p-4" placeholder="인물 외모, 특정 오브제 등 추가 상세 설정..." />
               <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 text-sm uppercase tracking-widest shadow-2xl group">
                 {mvLoading ? (
                   <>
@@ -431,12 +392,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   </Card>
                 ))}
               </div>
-
               <div className="flex justify-between items-center bg-slate-900/50 p-4 rounded-xl border border-white/5">
                 <span className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> {project.data.marketing?.mvScenes?.length} Scenes Generated</span>
                 <Button onClick={() => setMvStage('setup')} variant="ghost" className="h-9 px-4 text-[9px] font-black uppercase text-slate-400 hover:text-white gap-2"><RotateCcw className="h-3.5 w-3.5" /> Re-Configure</Button>
               </div>
-
               <div className="grid grid-cols-1 gap-4">
                 {(project.data.marketing?.mvScenes || []).map((scene, i) => (
                   <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden group">
@@ -463,7 +422,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           )}
         </TabsContent>
 
-        {/* 탭 3: SRT 자막 */}
         <TabsContent value="srt">
           <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-8">
             <div className="flex items-center gap-3 border-b border-white/10 pb-5">
@@ -480,14 +438,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </ScrollArea>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-12 rounded-xl text-[10px] font-black uppercase tracking-widest">📋 전체 복사</Button>
-                  
-                  <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10">
-                    <Apple className="h-4 w-4" /> 맥용 다운로드
-                  </Button>
-                  
-                  <Button onClick={() => handleDownloadSRT('windows')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10">
-                    <Monitor className="h-4 w-4" /> 윈도우용 다운로드
-                  </Button>
+                  <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10"><Apple className="h-4 w-4" /> 맥용 다운로드</Button>
+                  <Button onClick={() => handleDownloadSRT('windows')} variant="outline" className="h-12 rounded-xl text-[10px] font-black uppercase gap-3 border-white/10"><Monitor className="h-4 w-4" /> 윈도우용 다운로드</Button>
                 </div>
               </div>
             )}
