@@ -15,7 +15,8 @@ import {
   CheckCircle2,
   ChevronRight,
   History,
-  Palette
+  Palette,
+  Edit3
 } from 'lucide-react';
 import { generateLyricsFromTheme } from '@/ai/flows/generate-lyrics-from-theme';
 import { useToast } from '@/hooks/use-toast';
@@ -219,9 +220,21 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-black/20 rounded-xl border border-white/5">
+              <div className="space-y-6 p-6 bg-black/20 rounded-xl border border-white/5">
                 <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Length</Label>
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2">
+                    <Edit3 className="h-3.5 w-3.5 text-primary" /> 세부 요소 직접 입력 (수기 작성)
+                  </Label>
+                  <Textarea 
+                    placeholder="가사에 반영하고 싶은 구체적인 상황, 감정, 문구 등을 자유롭게 입력하세요. (예: 비 내리는 홍대 거리에서 우연히 마주친 옛 연인의 눈빛)"
+                    className="min-h-[100px] bg-slate-900/50 border-white/5 rounded-xl text-[11px] p-4 font-bold focus:ring-primary"
+                    value={project.data.additionalKeywords || ''}
+                    onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
+                  />
+                </div>
+                
+                <div className="space-y-3 border-t border-white/5 pt-6">
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Lyrics Length</Label>
                   <div className="flex gap-1.5">
                     {['short', 'medium', 'long'].map(len => (
                       <button
@@ -237,15 +250,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                       </button>
                     ))}
                   </div>
-                </div>
-                <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">Extra Keywords</Label>
-                  <Input 
-                    placeholder="Keywords..."
-                    className="h-9 bg-slate-900/50 border-white/5 rounded-lg text-[10px] px-4 font-bold"
-                    value={project.data.additionalKeywords || ''}
-                    onChange={(e) => onUpdate({ data: { ...project.data, additionalKeywords: e.target.value } })}
-                  />
                 </div>
               </div>
 
@@ -279,7 +283,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
           }}
           className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
         >
-          Next: Suno Conversion <ChevronRight className="h-4 w-4" />
+          NEXT: SUNO CONVERSION <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
