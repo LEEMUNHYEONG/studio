@@ -52,11 +52,11 @@ const CategorySection = memo(({
       <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{label}</Label>
       <ScrollArea className="h-[140px] w-full">
         <div className="flex flex-wrap gap-1 pr-3">
-          {items.map(item => {
+          {items.map((item, index) => {
             const isSelected = selectedItems.includes(item);
             return (
               <button 
-                key={item} 
+                key={`${categoryKey}-${item}-${index}`} 
                 className={`h-6 px-2 text-[8px] font-black rounded-md transition-all border uppercase tracking-widest ${
                   isSelected 
                     ? 'bg-primary text-white border-transparent' 
