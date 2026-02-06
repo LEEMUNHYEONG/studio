@@ -249,11 +249,15 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     URL.revokeObjectURL(url);
   };
 
-  const marketingTabs = ["youtube", "tiktok", "thumbnails", "hashtags", "guide"];
-  const isMarketingTab = marketingTabs.includes(activeTab);
-
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-20 text-left">
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
+          <Megaphone className="h-5 w-5 text-primary" /> Marketing Materials
+        </h2>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Generate promotional content and MV assets</p>
+      </div>
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="bg-slate-900/50 p-1 rounded-xl mb-8 border border-white/5 w-full overflow-hidden">
           <ScrollArea className="w-full">
@@ -283,15 +287,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
         </div>
-
-        {isMarketingTab && (
-          <div className="flex justify-end mb-6">
-            <Button onClick={handleGenerateMarketing} disabled={marketLoading} className="h-11 px-8 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl gap-2 shadow-lg text-[10px] uppercase tracking-widest transition-all">
-              {marketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Generate All Materials
-            </Button>
-          </div>
-        )}
 
         <TabsContent value="mv">
           {mvStage === 'setup' ? (

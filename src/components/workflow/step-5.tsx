@@ -100,82 +100,82 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-24 max-w-full mx-auto">
-      <div className="flex flex-col items-center gap-2 text-center mb-6">
-        <h2 className="text-2xl font-bold flex items-center gap-3 text-left">
-          <Target className="h-6 w-6 text-primary" />
-          Step 5: Final Output & Evaluation
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
+          <Target className="h-5 w-5 text-primary" /> Final Output & Evaluation
         </h2>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Review and finalize your creation</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="bg-[#0f172a] border-white/5 rounded-2xl overflow-hidden shadow-xl text-left">
-          <CardContent className="p-6 space-y-6">
+        <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden text-left">
+          <CardContent className="p-8 space-y-6">
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <Label className="text-[15px] font-bold flex items-center gap-2">
-                  <Music2 className="h-4 w-4 text-blue-400" /> Song Title
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                  <Music2 className="h-4 w-4 text-primary" /> Song Title
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.title, 'Title')} className="h-8 text-xs bg-white/5">Copy</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.title, 'Title')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
               </div>
               <Input 
                 value={project.title}
                 readOnly
-                className="bg-black/40 border-white/5 h-12 text-sm font-bold text-white rounded-xl"
+                className="bg-slate-900/50 border-none h-12 text-[12px] font-black text-white rounded-xl px-4"
               />
             </div>
 
             <div className="space-y-4 pt-2">
               <div className="flex justify-between items-center">
-                <Label className="text-[15px] font-bold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-500" /> Final Lyrics
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" /> Final Lyrics
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', 'Lyrics')} className="h-8 text-xs bg-white/5">Copy</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', 'Lyrics')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
               </div>
               <Textarea 
                 value={project.data.finalizedLyrics || project.data.sunoLyrics || ''}
                 readOnly
-                className="bg-black/40 border-white/5 min-h-[440px] text-sm font-mono leading-relaxed text-purple-200 rounded-xl scrollbar-hide"
+                className="bg-slate-900/50 border-none min-h-[440px] text-[13px] font-mono leading-relaxed text-slate-300 rounded-2xl p-6 scrollbar-hide"
               />
             </div>
           </CardContent>
         </Card>
 
         <div className="space-y-6 text-left">
-          <Card className="bg-[#0f172a] border-white/5 rounded-2xl overflow-hidden shadow-xl">
-            <CardContent className="p-6 space-y-4">
+          <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden">
+            <CardContent className="p-8 space-y-4">
               <div className="flex justify-between items-center">
-                <Label className="text-[15px] font-bold flex items-center gap-2">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
                   <Zap className="h-4 w-4 text-yellow-400" /> Final Style Prompt
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '', 'Style')} className="h-8 text-xs bg-white/5">Copy</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '', 'Style')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
               </div>
               <Textarea 
                 value={project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || ''}
                 readOnly
-                className="bg-black/40 border-white/5 min-h-[120px] text-xs font-mono text-muted-foreground rounded-xl scrollbar-hide"
+                className="bg-slate-900/50 border-none min-h-[120px] text-[11px] font-mono text-slate-400 rounded-2xl p-5 scrollbar-hide"
               />
             </CardContent>
           </Card>
 
-          <Card className="bg-[#0f172a] border-primary/20 rounded-2xl overflow-hidden shadow-xl border relative">
-            <div className="absolute top-0 right-0 p-4">
+          <Card className="bg-slate-950/50 border-primary/20 rounded-3xl overflow-hidden border relative">
+            <div className="absolute top-8 right-8">
               <div className="h-16 w-16 rounded-full border-4 border-primary/30 flex items-center justify-center bg-primary/10">
                 <span className="text-2xl font-black text-primary">{grade}</span>
               </div>
             </div>
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="p-8 space-y-8">
               <div className="flex items-center gap-2 border-b border-white/5 pb-4">
                 <BarChart3 className="h-5 w-5 text-primary" />
-                <span className="font-bold text-lg">AI Final Performance</span>
+                <span className="font-black text-sm text-white uppercase tracking-widest">AI Final Performance</span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/5 space-y-2">
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Before</span>
-                  <div className="text-2xl font-black text-muted-foreground">{scoreBefore}pt</div>
+                  <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest">Before</span>
+                  <div className="text-2xl font-black text-slate-400">{scoreBefore}pt</div>
                 </div>
                 <div className="p-4 bg-primary/10 rounded-2xl border border-primary/30 space-y-2">
-                  <span className="text-[10px] text-primary font-bold uppercase tracking-wider">After</span>
+                  <span className="text-[9px] text-primary font-black uppercase tracking-widest">After</span>
                   <div className="text-2xl font-black text-primary">{scoreAfter}pt</div>
                 </div>
               </div>
@@ -183,10 +183,9 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
               <Button 
                 onClick={handleEvaluate} 
                 disabled={loading} 
-                variant="outline" 
-                className="w-full h-12 border-primary/30 text-primary font-bold rounded-xl gap-2 hover:bg-primary/5 transition-all"
+                className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 shadow-2xl text-[11px] uppercase tracking-widest transition-all"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
                 Run Final Evaluation
               </Button>
             </CardContent>
