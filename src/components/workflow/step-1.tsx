@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, memo } from 'react';
+import React, { useState, memo, useCallback } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -80,7 +80,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   const [showOptions, setShowOptions] = useState(false);
   const { toast } = useToast();
 
-  const handleToggleTag = (categoryKey: string, item: string) => {
+  const handleToggleTag = useCallback((categoryKey: string, item: string) => {
     const currentTags = project.data.step1Tags || {};
     const fieldKey = categoryKey as keyof typeof currentTags;
     const currentItems = (currentTags[fieldKey] as string[]) || [];
@@ -88,7 +88,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       ? currentItems.filter(i => i !== item)
       : [...currentItems, item];
     onUpdate({ data: { ...project.data, step1Tags: { ...currentTags, [fieldKey]: updatedItems } } });
-  };
+  }, [project.data, onUpdate]);
 
   const handleGenerate = async () => {
     const keys = cloudKeys || storage.getApiKeys();
@@ -219,19 +219,18 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                     <Palette className="h-3 w-3" /> Style Hint
                   </Label>
                   <Textarea 
-                    placeholder="Describe your musical style in detail (e.g., K-Pop Ballad with 80s synth, intimate female vocals, cinematic reverb)..."
-                    className="min-h-[350px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold scrollbar-hide focus:ring-primary"
+                    placeholder="Describe your musical style in detail..."
+                    className="min-h-[150px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold focus:ring-primary"
                     value={project.data.manualStylePrompt || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
                   />
                 </div>
               </div>
-
               <div className="space-y-2">
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Lyrics Content</Label>
                 <Textarea 
                   placeholder={`[Verse 1]\nEnter your lyrics here...`}
-                  className="min-h-[600px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 transition-all focus:ring-primary"
+                  className="min-h-[600px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 focus:ring-primary"
                   value={project.data.originalLyrics || ''}
                   onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value } })}
                 />
@@ -282,14 +281,13 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                       </button>
                     ))}
                   </div>
-                  <p className="text-[8px] text-slate-500 font-bold uppercase tracking-widest mt-1">💡 가사 길이를 선택하지 않으면 제한 없음으로 생성됩니다 • 선택된 항목을 다시 클릭하면 해제됩니다</p>
                 </div>
               </div>
 
               <Button 
                 onClick={handleGenerate} 
                 disabled={loading} 
-                className="w-full h-12 text-[11px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg shadow-primary/20 gap-2 transition-all"
+                className="w-full h-12 text-[11px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg transition-all"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 Generate AI Drafts

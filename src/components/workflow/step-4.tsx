@@ -13,8 +13,6 @@ import {
   ChevronLeft,
   Sparkles, 
   Bot,
-  Wand2,
-  TrendingUp,
   Loader2
 } from 'lucide-react';
 import { applyImprovements } from '@/ai/flows/apply-improvements';
