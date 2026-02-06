@@ -177,9 +177,20 @@ export const LYRICS_LENGTHS = [
   { value: "long", label: "긺 (서사가 풍부한 구성)" }
 ];
 
-export const SOUND_SETTINGS = ["스테레오", "와이드 스테레오", "모노", "공간 오디오", "몰입형", "Lo-Fi", "HIFI Clean"];
+export const SOUND_SETTINGS = [
+  "Hi-Fi (Professional)", "Studio Master", "Clean Mix", "Loud & Clear", 
+  "Stereo (Standard)", "Wide Stereo", "Binaural (3D)", "Spatial Audio", "Surround Sound",
+  "Mono (Vintage)", "Lo-Fi (Atmospheric)", "Vinyl Texture", "Cassette Tape", "Analog Warmth",
+  "Radio Filter", "Telephone Effect", "Underwater", "Distorted", "Bitcrushed"
+];
 
-export const SUNO_VENUES = ["라이브 하우스", "콘서트 홀", "작은 방", "대형 경기장", "재즈 클럽", "길거리", "동굴", "숲속", "지하 창고", "우주 공간"];
+export const SUNO_VENUES = [
+  "Studio (Dry)", "Living Room", "Bedroom", "Small Bar", "Jazz Club", "Live House",
+  "Concert Hall", "Opera House", "Grand Cathedral", "Large Stadium", "Arena",
+  "Outdoor Festival", "Forest Echo", "Deep Cave", "Mountain Valley", "Canyon",
+  "Subway Station", "Empty Warehouse", "Parking Garage", "Bathroom Reverb", 
+  "Empty Hallway", "Underwater Hall", "Space Void"
+];
 
 export const VOCAL_STYLES = [
   "👧 소녀 (맑은, 청량한)", "👱‍♀️ 젊은 여성 (세련된, 팝)", "👩 성인 여성 (풍부한, 깊은)", "👵 중년 여성 (허스키, 연륜)", "👩‍🎤 여성 벨팅 (파워풀)", "👸 여성 오페라틱", "💨 여성 브레시 (숨소리 섞인)", "🍯 여성 실키 (매끄러운)",

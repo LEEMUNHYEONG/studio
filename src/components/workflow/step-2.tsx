@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -177,7 +176,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 왼쪽: 가사 카드 */}
         <Card className="bg-slate-950/50 border-white/5 rounded-3xl text-left overflow-hidden">
           <CardContent className="p-8 space-y-6">
             <div className="flex justify-between items-center border-b border-white/5 pb-4">
@@ -200,11 +198,9 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           </CardContent>
         </Card>
 
-        {/* 오른쪽: 스타일 카드 */}
         <Card className="bg-slate-950/50 border-white/5 rounded-3xl text-left overflow-hidden">
           <CardContent className="p-8 space-y-8">
-            {/* 음향 및 장소 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6">
               <div className="space-y-3">
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> Audio Fidelity</Label>
                 <div className="flex flex-wrap gap-1">
@@ -222,22 +218,23 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               </div>
               <div className="space-y-3">
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> Venue Reverb</Label>
-                <div className="flex flex-wrap gap-1">
-                  {SUNO_VENUES.map(item => (
-                    <Badge 
-                      key={item} 
-                      variant={project.data.selectedVenues?.includes(item) ? "default" : "secondary"} 
-                      className={`cursor-pointer text-[8px] px-2 py-0.5 rounded-md transition-all ${project.data.selectedVenues?.includes(item) ? 'bg-primary text-white' : 'bg-white/5 text-slate-500 hover:bg-white/10 border-white/5'}`}
-                      onClick={() => handleToggleTag('selectedVenues', item)}
-                    >
-                      {item}
-                    </Badge>
-                  ))}
-                </div>
+                <ScrollArea className="h-[100px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
+                  <div className="flex flex-wrap gap-1">
+                    {SUNO_VENUES.map(item => (
+                      <Badge 
+                        key={item} 
+                        variant={project.data.selectedVenues?.includes(item) ? "default" : "secondary"} 
+                        className={`cursor-pointer text-[8px] px-2 py-0.5 rounded-md transition-all ${project.data.selectedVenues?.includes(item) ? 'bg-primary text-white' : 'bg-white/5 text-slate-500 hover:bg-white/10 border-white/5'}`}
+                        onClick={() => handleToggleTag('selectedVenues', item)}
+                      >
+                        {item}
+                      </Badge>
+                    ))}
+                  </div>
+                </ScrollArea>
               </div>
             </div>
 
-            {/* 보컬 스타일 세분화 */}
             <div className="space-y-3">
               <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> Detailed Vocal Timbre</Label>
               <ScrollArea className="h-[120px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
@@ -256,7 +253,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               </ScrollArea>
             </div>
 
-            {/* 파트별 보컬 지정 (세분화된 파트 반영) */}
             <div className="space-y-4 p-5 bg-black/20 rounded-2xl border border-white/5">
               <Label className="text-[9px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2">Vocal Structure Assignments</Label>
               <div className="flex gap-2">
@@ -290,7 +286,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               </ScrollArea>
             </div>
 
-            {/* 템포 및 다양한 악기 */}
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Clock className="h-3 w-3" /> Tempo Dynamics (BPM)</Label>
@@ -333,7 +328,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               </ScrollArea>
             </div>
 
-            {/* 스타일 프롬프트 결과 */}
             <div className="space-y-4 pt-6 border-t border-white/5">
               <div className="flex justify-between items-center">
                 <Label className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-4 w-4" /> Suno Style Prompt</Label>
