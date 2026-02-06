@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,7 +28,10 @@ import {
   Info,
   Zap,
   CheckCircle2,
-  Maximize2
+  Maximize2,
+  Plus,
+  Trash2,
+  Users
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -36,8 +40,16 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { storage } from '@/lib/storage';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { MV_ERAS, MV_LIGHTING, MV_CAMERA, MV_MOODS, MV_COUNTRIES } from '@/lib/constants';
+import { 
+  MV_ERAS, 
+  MV_LIGHTING, 
+  MV_CAMERA, 
+  MV_MOODS, 
+  MV_COUNTRIES, 
+  MV_LOCATION_MAP 
+} from '@/lib/constants';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
 
 interface Step6Props {
   project: Project;
@@ -60,16 +72,34 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
   const [mvSettings, setMvSettings] = useState({
     durationMin: project.data.mvSettings?.durationMin || "3",
-    durationSec: project.data.mvSettings?.durationSec || "52",
+    durationSec: project.data.mvSettings?.durationSec || "30",
     interval: project.data.mvSettings?.interval || "8",
-    era: project.data.mvSettings?.era || "현대 (현재)",
-    country: project.data.mvSettings?.country || "한국",
-    lighting: project.data.mvSettings?.lighting || "자연광 (Natural)",
-    cameraWork: project.data.mvSettings?.cameraWork || "시네마틱",
-    mood: project.data.mvSettings?.mood || "감성적인",
-    customSettings: project.data.mvSettings?.customSettings || "",
+    era: project.data.mvSettings?.era || "",
+    country: project.data.mvSettings?.country || "",
+    selectedLocations: project.data.mvSettings?.selectedLocations || [] as string[],
     characterCount: project.data.mvSettings?.characterCount || "1",
+    lighting: project.data.mvSettings?.lighting || "",
+    cameraWork: project.data.mvSettings?.cameraWork || "",
+    mood: project.data.mvSettings?.mood || "",
+    customSettings: project.data.mvSettings?.customSettings || "",
+    characters: project.data.mvSettings?.characters || [{ gender: "", age: "", race: "", appearance: "" }]
   });
+
+  // 인물 수 변경 시 캐릭터 배열 조정
+  useEffect(() => {
+    const count = parseInt(mvSettings.characterCount) || 1;
+    const currentChars = [...mvSettings.characters];
+    if (currentChars.length < count) {
+      for (let i = currentChars.length; i < count; i++) {
+        currentChars.push({ gender: "", age: "", race: "", appearance: "" });
+      }
+    } else if (currentChars.length > count) {
+      currentChars.splice(count);
+    }
+    if (JSON.stringify(currentChars) !== JSON.stringify(mvSettings.characters)) {
+      setMvSettings(prev => ({ ...prev, characters: currentChars }));
+    }
+  }, [mvSettings.characterCount]);
 
   const calculation = useMemo(() => {
     const min = parseInt(mvSettings.durationMin) || 0;
@@ -79,6 +109,14 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const baseScenes = Math.ceil(totalSec / interval);
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
+
+  const handleToggleLocation = (locKey: string) => {
+    const current = mvSettings.selectedLocations;
+    const updated = current.includes(locKey)
+      ? current.filter(k => k !== locKey)
+      : [...current, locKey];
+    setMvSettings({ ...mvSettings, selectedLocations: updated });
+  };
 
   const handleGenerateMV = async () => {
     setMvLoading(true);
@@ -297,7 +335,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
         <TabsContent value="mv">
           {mvStage === 'setup' ? (
-            <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-8">
+            <Card className="bg-slate-950 border-white/5 rounded-3xl p-8 space-y-10">
               <div className="flex items-center justify-between border-b border-white/5 pb-5">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-primary/10 rounded-xl"><Settings className="h-5 w-5 text-primary" /></div>
@@ -305,6 +343,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
                 <div className="text-[10px] font-black text-amber-500 uppercase">Gemini 2.0 Flash 고정 엔진</div>
               </div>
+
+              {/* 노래 길이 및 간격 설정 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">노래 총 길이 (분:초)</Label>
@@ -317,61 +357,191 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">장면 간격 (초)</Label>
                   <Select value={mvSettings.interval} onValueChange={(val) => setMvSettings({...mvSettings, interval: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900 border-none rounded-xl text-[12px] font-black px-4"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900 border-none rounded-xl text-[12px] font-black px-4">
+                      <SelectValue placeholder="간격 선택" />
+                    </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
-                      {["4", "6", "8", "10", "12"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
+                      {["2", "4", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
+
+              {/* 예상 이미지 수 표시 */}
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
                 <div className="flex flex-col gap-1">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes {calculation.base} + 3 Assets)</span>
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (SCENES {calculation.base} + 3 ASSETS)</span>
                   <span className="text-[8px] text-slate-500">※ 가사 분할 장면에 핵심 에셋 3장이 별도로 추가됩니다.</span>
                 </div>
                 <span className="text-4xl font-black text-primary">{calculation.total}</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+              {/* 상세 설정 섹션 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">시대</Label>
                   <Select value={mvSettings.era} onValueChange={(val) => setMvSettings({...mvSettings, era: val})}>
-                    <SelectTrigger className="h-10 bg-slate-900 border-none text-[11px] rounded-lg"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_ERAS.map(e => <SelectItem key={e} value={e}>{e}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue placeholder="시대 선택" /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">{MV_ERAS.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">국가</Label>
                   <Select value={mvSettings.country} onValueChange={(val) => setMvSettings({...mvSettings, country: val})}>
-                    <SelectTrigger className="h-10 bg-slate-900 border-none text-[11px] rounded-lg"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue placeholder="국가 선택" /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">{MV_COUNTRIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">조명</Label>
-                  <Select value={mvSettings.lighting} onValueChange={(val) => setMvSettings({...mvSettings, lighting: val})}>
-                    <SelectTrigger className="h-10 bg-slate-900 border-none text-[11px] rounded-lg"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_LIGHTING.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">인물 수</Label>
+                  <Select value={mvSettings.characterCount} onValueChange={(val) => setMvSettings({...mvSettings, characterCount: val})}>
+                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">
+                      <SelectItem value="1">1인</SelectItem>
+                      <SelectItem value="2">2인</SelectItem>
+                      <SelectItem value="3">3인 이상</SelectItem>
+                    </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">분위기</Label>
                   <Select value={mvSettings.mood} onValueChange={(val) => setMvSettings({...mvSettings, mood: val})}>
-                    <SelectTrigger className="h-10 bg-slate-900 border-none text-[11px] rounded-lg"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white">{MV_MOODS.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue placeholder="분위기 선택" /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">{MV_MOODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
-              <Textarea value={mvSettings.customSettings} onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} className="h-24 bg-slate-900 border-none rounded-xl text-[12px] p-4" placeholder="인물 외모, 특정 오브제 등 추가 상세 설정..." />
-              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 text-sm uppercase tracking-widest shadow-2xl group">
+
+              {/* 장소 태그 선택 */}
+              <div className="space-y-4">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">장소 유형 (다중 선택)</Label>
+                <div className="flex flex-wrap gap-2 p-4 bg-slate-900/30 rounded-2xl border border-white/5">
+                  {Object.entries(MV_LOCATION_MAP).map(([key, data]) => (
+                    <Badge 
+                      key={key} 
+                      onClick={() => handleToggleLocation(key)}
+                      className={`cursor-pointer h-7 px-3 text-[9px] font-black uppercase tracking-widest transition-all rounded-lg border ${
+                        mvSettings.selectedLocations.includes(key)
+                          ? 'bg-primary text-white border-transparent'
+                          : 'bg-white/5 text-slate-500 border-white/5 hover:bg-white/10'
+                      }`}
+                    >
+                      {data.ko}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              {/* 인물별 상세 정보 */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-primary" />
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Character Details</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {mvSettings.characters.map((char, idx) => (
+                    <div key={idx} className="p-5 bg-white/5 rounded-2xl border border-white/5 space-y-4">
+                      <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                        <span className="text-[9px] font-black text-primary uppercase">인물 {idx + 1}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <Select value={char.gender} onValueChange={(val) => {
+                          const newChars = [...mvSettings.characters];
+                          newChars[idx].gender = val;
+                          setMvSettings({...mvSettings, characters: newChars});
+                        }}>
+                          <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px]"><SelectValue placeholder="성별" /></SelectTrigger>
+                          <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="male">남성</SelectItem>
+                            <SelectItem value="female">여성</SelectItem>
+                            <SelectItem value="non-binary">논바이너리</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Select value={char.age} onValueChange={(val) => {
+                          const newChars = [...mvSettings.characters];
+                          newChars[idx].age = val;
+                          setMvSettings({...mvSettings, characters: newChars});
+                        }}>
+                          <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px]"><SelectValue placeholder="나이" /></SelectTrigger>
+                          <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="child">어린이</SelectItem>
+                            <SelectItem value="teen">청소년</SelectItem>
+                            <SelectItem value="20s">20대</SelectItem>
+                            <SelectItem value="30s">30대</SelectItem>
+                            <SelectItem value="40s">40대</SelectItem>
+                            <SelectItem value="50s">50대</SelectItem>
+                            <SelectItem value="elder">장년</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Select value={char.race} onValueChange={(val) => {
+                          const newChars = [...mvSettings.characters];
+                          newChars[idx].race = val;
+                          setMvSettings({...mvSettings, characters: newChars});
+                        }}>
+                          <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px]"><SelectValue placeholder="인종" /></SelectTrigger>
+                          <SelectContent className="bg-slate-900 text-white">
+                            <SelectItem value="asian">아시아인</SelectItem>
+                            <SelectItem value="caucasian">백인</SelectItem>
+                            <SelectItem value="african">흑인</SelectItem>
+                            <SelectItem value="hispanic">히스패닉</SelectItem>
+                            <SelectItem value="middle-eastern">중동인</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Input 
+                        placeholder="외모/스타일 (예: 긴 생머리, 흰색 원피스)"
+                        value={char.appearance}
+                        onChange={(e) => {
+                          const newChars = [...mvSettings.characters];
+                          newChars[idx].appearance = e.target.value;
+                          setMvSettings({...mvSettings, characters: newChars});
+                        }}
+                        className="h-9 bg-slate-900 border-none text-[10px] px-3"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 조명 및 카메라 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">조명</Label>
+                  <Select value={mvSettings.lighting} onValueChange={(val) => setMvSettings({...mvSettings, lighting: val})}>
+                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue placeholder="조명 선택" /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">{MV_LIGHTING.map(l => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">카메라 워크</Label>
+                  <Select value={mvSettings.cameraWork} onValueChange={(val) => setMvSettings({...mvSettings, cameraWork: val})}>
+                    <SelectTrigger className="h-11 bg-slate-900 border-none text-[11px] rounded-xl"><SelectValue placeholder="카메라 선택" /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 text-white">{MV_CAMERA.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* 기타 상세 설정 */}
+              <div className="space-y-4">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">기타 상세 설정</Label>
+                <Textarea 
+                  value={mvSettings.customSettings} 
+                  onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} 
+                  className="h-28 bg-slate-900 border-none rounded-2xl text-[12px] p-5 leading-relaxed" 
+                  placeholder="특별한 분위기, 색감, 특정 오브제 등 상세 정보를 입력하세요..." 
+                />
+              </div>
+
+              <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 text-sm uppercase tracking-widest shadow-2xl group transition-all">
                 {mvLoading ? (
                   <>
                     <Loader2 className="h-6 w-6 animate-spin" />
-                    정확히 {calculation.base}개 장면 생성 중...
+                    정확히 {calculation.base}개 장면 및 3개 자산 생성 중...
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-6 w-6 group-hover:scale-125 transition-transform" />
-                    MV 프롬프트 생성 시작 ({calculation.total} Images)
+                    🎬 MV 프롬프트 생성 시작 ({calculation.total} Images)
                   </>
                 )}
               </Button>
