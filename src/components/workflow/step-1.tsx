@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -170,7 +171,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   </Label>
                   <Textarea 
                     placeholder="Describe your musical style in detail (e.g., K-Pop Ballad with 80s synth, intimate female vocals, cinematic reverb)..."
-                    className="min-h-[120px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold scrollbar-hide focus:ring-primary"
+                    className="min-h-[400px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold scrollbar-hide focus:ring-primary"
                     value={project.data.manualStylePrompt || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
                   />
