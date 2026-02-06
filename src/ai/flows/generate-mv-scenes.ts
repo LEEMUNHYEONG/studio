@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -36,6 +35,7 @@ const prompt = ai.definePrompt({
       settings: z.any(),
       sceneCount: z.number(),
       interval: z.number(),
+      intervalTwice: z.number(),
     })
   },
   output: {schema: GenerateMVScenesOutputSchema},
@@ -44,7 +44,7 @@ const prompt = ai.definePrompt({
 
 [시간 설정 지침]
 - **time 필드**: 각 장면의 시작 시간과 종료 시간을 **정확히 {{interval}}초 간격**으로 표시하십시오.
-- 형식: "분:초-분:초" (예: 첫 번째 장면은 0:00-0:{{interval}}, 두 번째 장면은 0:{{interval}}-0:{{#if (eq interval 8)}}16{{else}}...{{/if}} 형식을 따름)
+- 형식: "분:초-분:초" (예: 첫 번째 장면은 0:00-0:{{interval}}, 두 번째 장면은 0:{{interval}}-0:{{intervalTwice}} 형식을 따름)
 - 0:00부터 시작하여 마지막 장면까지 공백 없이 연속적인 시간대를 구성하십시오.
 
 [분석 및 분석 지침]
@@ -87,6 +87,7 @@ export async function generateMVScenes(input: any) {
       settings: input.settings,
       sceneCount: input.sceneCount,
       interval: interval,
+      intervalTwice: interval * 2,
     }, {
       model: modelId,
       config: { 
