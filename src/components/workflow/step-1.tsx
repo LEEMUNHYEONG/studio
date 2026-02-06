@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +33,48 @@ interface Step1Props {
   aiModel: 'Gemini' | 'ChatGPT';
   cloudKeys?: { gemini?: string; openai?: string };
 }
+
+// Memoized Category Item to prevent heavy re-renders
+const CategorySection = memo(({ 
+  categoryKey, 
+  label, 
+  items, 
+  selectedItems, 
+  onToggle 
+}: { 
+  categoryKey: string; 
+  label: string; 
+  items: string[]; 
+  selectedItems: string[]; 
+  onToggle: (key: string, item: string) => void 
+}) => {
+  return (
+    <div className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit">
+      <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{label}</Label>
+      <ScrollArea className="h-[140px] w-full">
+        <div className="flex flex-wrap gap-1 pr-3">
+          {items.map(item => {
+            const isSelected = selectedItems.includes(item);
+            return (
+              <button 
+                key={item} 
+                className={`h-6 px-2 text-[8px] font-black rounded-md transition-all border uppercase tracking-widest ${
+                  isSelected 
+                    ? 'bg-primary text-white border-transparent' 
+                    : 'bg-black/20 text-slate-500 hover:text-slate-300 border-white/5'
+                }`}
+                onClick={() => onToggle(categoryKey, item)}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+});
+CategorySection.displayName = 'CategorySection';
 
 export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Props) {
   const [loading, setLoading] = useState(false);
@@ -197,29 +240,14 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
             <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <div key={key} className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit">
-                    <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{cat.label}</Label>
-                    <ScrollArea className="h-[140px] w-full">
-                      <div className="flex flex-wrap gap-1 pr-3">
-                        {cat.items.map(item => {
-                          const isSelected = (project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []).includes(item);
-                          return (
-                            <button 
-                              key={item} 
-                              className={`h-6 px-2 text-[8px] font-black rounded-md transition-all border uppercase tracking-widest ${
-                                isSelected 
-                                  ? 'bg-primary text-white border-transparent' 
-                                  : 'bg-black/20 text-slate-500 hover:text-slate-300 border-white/5'
-                              }`}
-                              onClick={() => handleToggleTag(key, item)}
-                            >
-                              {item}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </ScrollArea>
-                  </div>
+                  <CategorySection 
+                    key={key}
+                    categoryKey={key}
+                    label={cat.label}
+                    items={cat.items}
+                    selectedItems={project.data.step1Tags?.[key as keyof typeof project.data.step1Tags] || []}
+                    onToggle={handleToggleTag}
+                  />
                 ))}
               </div>
 
