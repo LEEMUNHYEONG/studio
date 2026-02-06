@@ -2,8 +2,7 @@
 
 /**
  * @fileOverview Gemini 2.0-flash 고정 모델을 사용하여 초정밀 MV 씬 및 에셋 프롬프트를 생성합니다.
- * 사용자가 요청한 'sceneCount'를 단 하나도 누락하지 않고 100% 생성하도록 지시어를 극대화했습니다.
- * 3개의 핵심 에셋(썸네일, 배경, 인물)을 무조건 포함하도록 보장합니다.
+ * 장면(scenes) 배열과 핵심 에셋(3 Assets)을 엄격히 분리하여 수량 오차를 원천 차단합니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -17,7 +16,7 @@ const MVSceneSchema = z.object({
 });
 
 const GenerateMVScenesOutputSchema = z.object({
-  scenes: z.array(MVSceneSchema).describe('가사 흐름에 따른 전체 장면 배열'),
+  scenes: z.array(MVSceneSchema).describe('가사 흐름에 따른 순수 장면 배열 (Assets 미포함)'),
   thumbnailPromptEn: z.string().describe('썸네일용 초정밀 영문 프롬프트'),
   thumbnailPromptKo: z.string().describe('썸네일용 상세 한글 묘사'),
   backgroundPromptEn: z.string().describe('배경용 초정밀 영문 프롬프트'),
@@ -47,12 +46,13 @@ const prompt = ai.definePrompt({
   },
   output: {schema: GenerateMVScenesOutputSchema},
   prompt: `당신은 세계 최고의 비주얼 디렉터이자 실사 사진 프롬프트 전문가입니다.
-Gemini 2.0 Flash 엔진을 사용하여 **정확히 {{sceneCount}}개**의 장면과 핵심 에셋 3종(썸네일, 배경, 인물)을 생성하세요.
+Gemini 2.0 Flash 엔진을 사용하여 **정확히 {{sceneCount}}개**의 장면(scenes 배열)을 생성하고, 별도의 독립된 필드에 핵심 에셋 3종(썸네일, 배경, 인물)을 생성하세요.
 
-[필독: 수량 준수 및 누락 방지 원칙]
-1. **강제 사항**: 당신은 반드시 **정확히 {{sceneCount}}개**의 장면(scenes)을 생성해야 합니다. 
-2. 절대로 중간에 "..." 이나 "etc" 등으로 생략하지 마십시오. 1번부터 {{sceneCount}}번까지 모든 인덱스를 채워야 합니다.
-3. 20개 내외에서 생략하는 습관(Laziness)은 시스템 오류로 간주됩니다. 끝까지 작성하십시오.
+[필독: 수량 및 구조 준수 원칙 - 위반 시 시스템 오류]
+1. **장면(scenes) 배열 수량**: 반드시 **정확히 {{sceneCount}}개**의 객체만 포함해야 합니다. 단 하나라도 많거나 적어서는 안 됩니다.
+2. **핵심 에셋(Assets) 분리**: thumbnailPrompt, backgroundPrompt, characterPrompt 필드는 scenes 배열에 포함시키지 말고, 각각 독립된 필드에 작성하세요. scenes 배열의 크기는 오직 {{sceneCount}}이어야 합니다.
+3. **내용 중복 금지**: scenes 배열에 썸네일이나 배경용 프롬프트를 중복해서 넣지 마십시오. scenes는 오직 노래의 서사 흐름에 따른 장면만 포함합니다.
+4. **생략 금지**: 절대로 중간에 "..." 이나 "etc" 등으로 생략하지 마십시오. 1번부터 {{sceneCount}}번까지 모든 인덱스를 채워야 합니다.
 
 [비주얼 작성 가이드라인]
 1. 모든 영문 프롬프트는 'Photorealistic', 'Ultra-high definition', '8k', 'Cinematic lighting'을 기본으로 포함합니다.
@@ -79,7 +79,6 @@ export async function generateMVScenes(input: any) {
   const apiKey = input.apiKey;
   if (!apiKey) throw new Error("API 키가 누락되었습니다.");
 
-  // 대규모 처리를 위해 Gemini 2.0 Flash로 엔진 고정
   const modelId = 'googleai/gemini-2.0-flash';
   process.env.GOOGLE_GENAI_API_KEY = apiKey;
 
@@ -96,7 +95,7 @@ export async function generateMVScenes(input: any) {
       config: { 
         apiKey: apiKey,
         temperature: 0.7,
-        maxOutputTokens: 8192 // 대규모 32개 이상의 데이터를 위해 토큰 한도 최대 확장
+        maxOutputTokens: 8192 
       }
     });
 
@@ -104,9 +103,9 @@ export async function generateMVScenes(input: any) {
       throw new Error("AI가 장면 생성에 실패했습니다.");
     }
 
-    // AI가 요청된 개수보다 적게 생성했을 경우에 대한 강력한 검증
-    if (output.scenes.length < input.sceneCount) {
-      console.warn(`AI 생성 수량 부족: 요청(${input.sceneCount}) vs 생성(${output.scenes.length})`);
+    // AI가 요청된 개수와 다르게 생성했을 경우에 대한 로그
+    if (output.scenes.length !== input.sceneCount) {
+      console.warn(`수량 불일치 감지: 요청(${input.sceneCount}) vs 생성(${output.scenes.length})`);
     }
 
     return output;

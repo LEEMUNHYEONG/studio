@@ -76,6 +76,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const interval = parseInt(mvSettings.interval) || 8;
     const totalSec = (min * 60) + sec;
     const baseScenes = Math.ceil(totalSec / interval);
+    // base는 순수 장면 수, total은 에셋 3개를 포함한 총 이미지 수
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -86,6 +87,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       const apiKey = keys.gemini;
       if (!apiKey) throw new Error("관리자 메뉴에서 Gemini API 키를 먼저 설정해 주세요.");
 
+      // AI에게는 순수 장면 수(base)만 sceneCount로 전달
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
         stylePrompt: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
@@ -111,7 +113,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       });
       setMvStage('overview');
-      toast({ title: "MV 프롬프트 생성 완료" });
+      toast({ title: `MV 프롬프트 생성 완료 (장면 ${result.scenes.length}개 + 에셋 3개)` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
@@ -324,7 +326,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
               </div>
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes {calculation.base} + 3 Assets)</span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes {calculation.base} + 3 Assets)</span>
+                  <span className="text-[8px] text-slate-500">※ 가사 분할 장면에 핵심 에셋 3장이 별도로 추가됩니다.</span>
+                </div>
                 <span className="text-4xl font-black text-primary">{calculation.total}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -393,7 +398,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 ))}
               </div>
               <div className="flex justify-between items-center bg-slate-900/50 p-4 rounded-xl border border-white/5">
-                <span className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> {project.data.marketing?.mvScenes?.length} Scenes Generated</span>
+                <span className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> {project.data.marketing?.mvScenes?.length} Scenes Generated (Request: {calculation.base})</span>
                 <Button onClick={() => setMvStage('setup')} variant="ghost" className="h-9 px-4 text-[9px] font-black uppercase text-slate-400 hover:text-white gap-2"><RotateCcw className="h-3.5 w-3.5" /> Re-Configure</Button>
               </div>
               <div className="grid grid-cols-1 gap-4">
