@@ -34,7 +34,6 @@ interface Step1Props {
   cloudKeys?: { gemini?: string; openai?: string };
 }
 
-// Memoized Category Item to prevent heavy re-renders
 const CategorySection = memo(({ 
   categoryKey, 
   label, 
@@ -126,13 +125,15 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   };
 
   const selectLyrics = (lyrics: string) => {
-    onNext({
+    onUpdate({
       data: {
         ...project.data,
         originalLyrics: lyrics,
         sunoLyrics: lyrics,
         sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
-      }
+      },
+      currentStep: 2,
+      lastStep: Math.max(project.lastStep || 1, 2)
     });
     setShowOptions(false);
   };

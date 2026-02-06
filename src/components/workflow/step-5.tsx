@@ -199,13 +199,13 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
           onClick={() => onPrev()} 
           className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
         >
-          <ChevronLeft className="h-4 w-4 mr-2" /> Previous Step
+          <ChevronLeft className="h-4 w-4 mr-2" /> PREVIOUS STEP
         </Button>
         <Button 
           onClick={() => onNext()} 
           className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
         >
-          Next: Marketing Materials <ChevronRight className="h-4 w-4" />
+          NEXT: MARKETING MATERIALS <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
