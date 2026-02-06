@@ -26,7 +26,8 @@ import {
   MessageSquare,
   Info,
   Zap,
-  CheckCircle2
+  CheckCircle2,
+  Maximize2
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -75,7 +76,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const sec = parseInt(mvSettings.durationSec) || 0;
     const interval = parseInt(mvSettings.interval) || 8;
     const totalSec = (min * 60) + sec;
-    // 정확한 장면 수 계산: 232초 / 8초 = 29.0 -> 29개
     const baseScenes = Math.ceil(totalSec / interval);
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
@@ -390,7 +390,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         <span className="text-[9px] font-black uppercase text-primary flex items-center gap-2"><item.icon className="h-3.5 w-3.5" /> {item.label}</span>
                         <Button variant="ghost" size="sm" onClick={() => copyToClipboard(item.en || '', item.label)} className="h-7 text-[8px] font-black bg-white/5">Copy</Button>
                       </div>
-                      <div className="text-[10px] font-mono text-slate-400 bg-black/20 p-3 rounded-lg border border-white/5 h-20 overflow-y-auto scrollbar-hide">{item.en}</div>
+                      <div className="text-[10px] font-mono text-slate-400 bg-black/20 p-3 rounded-lg border border-white/5 h-32 overflow-y-auto scrollbar-hide leading-relaxed">{item.en}</div>
                       <div className="text-[9px] text-slate-500 italic bg-white/5 p-2 rounded-lg">{item.ko}</div>
                     </CardContent>
                   </Card>
@@ -407,7 +407,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 {(project.data.marketing?.mvScenes || []).map((scene, i) => (
                   <Card key={i} className="bg-slate-950 border-white/5 rounded-2xl overflow-hidden group">
                     <CardContent className="p-5 flex gap-6">
-                      <div className="w-20 bg-black/20 rounded-xl border border-white/5 flex flex-col items-center justify-center p-3">
+                      <div className="w-20 bg-black/20 rounded-xl border border-white/5 flex flex-col items-center justify-center p-3 h-fit">
                         <span className="text-[11px] font-black text-primary">{scene.time}</span>
                         <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest">Scene {i+1}</span>
                       </div>
@@ -417,8 +417,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                           <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, "Scene Prompt")} className="h-8 px-4 bg-white/5 text-[9px] font-black uppercase tracking-widest">Copy Prompt</Button>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div className="bg-black/40 p-4 rounded-xl text-[10px] font-mono text-slate-400 border border-white/5 leading-relaxed">{scene.promptEn}</div>
-                          <div className="bg-primary/5 p-4 rounded-xl text-[10px] text-slate-300 italic leading-relaxed border border-primary/10">{scene.promptKo}</div>
+                          <ScrollArea className="h-32 bg-black/40 p-4 rounded-xl border border-white/5">
+                            <div className="text-[10px] font-mono text-slate-400 leading-relaxed">{scene.promptEn}</div>
+                          </ScrollArea>
+                          <ScrollArea className="h-32 bg-primary/5 p-4 rounded-xl border border-primary/10">
+                            <div className="text-[10px] text-slate-300 italic leading-relaxed">{scene.promptKo}</div>
+                          </ScrollArea>
                         </div>
                       </div>
                     </CardContent>
