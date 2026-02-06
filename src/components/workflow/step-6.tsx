@@ -122,7 +122,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
             thumbnailPromptEn: result.thumbnailPromptEn,
             thumbnailPromptKo: result.thumbnailPromptKo,
             backgroundPromptEn: result.backgroundPromptEn,
-            backgroundPromptKo: result.backgroundPromptKo,
+            backgroundPromptKo: result.backgroundPromptEn,
             characterPromptEn: result.characterPromptEn,
             characterPromptKo: result.characterPromptKo,
           }
