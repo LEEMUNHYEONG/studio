@@ -42,7 +42,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
   const handleAnalyze = async () => {
     const lyricsToAnalyze = project.data.sunoLyrics || project.data.originalLyrics;
     if (!lyricsToAnalyze) {
-      toast({ variant: "destructive", title: "데이터 부족", description: "가사를 먼저 작성해 주세요." });
+      toast({ variant: "destructive", title: "데이터 부족", description: "분석할 가사가 없습니다. 1단계로 돌아가 가사를 작성해 주세요." });
       return;
     }
 
@@ -50,7 +50,12 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
-      if (!apiKey) throw new Error("API 키가 설정되지 않았습니다.");
+      
+      if (!apiKey) {
+        toast({ variant: "destructive", title: "API 키 누락", description: "관리자 메뉴에서 API 키를 먼저 설정해 주세요." });
+        setLoading(false);
+        return;
+      }
 
       const result = await analyzeLyricsForImprovements({
         lyrics: lyricsToAnalyze,
@@ -60,9 +65,16 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       });
 
       onUpdate({ data: { ...project.data, analysisResults: result } });
-      toast({ title: "정밀 분석 완료", description: "항목별 점수와 개선안이 도출되었습니다." });
+      toast({ title: "정밀 분석 완료", description: "곡의 완성도를 항목별로 채점했습니다." });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "분석 실패", description: error.message });
+      console.error("Step 3 Analysis Error:", error);
+      toast({ 
+        variant: "destructive", 
+        title: "분석 실패", 
+        description: error.message === 'Failed to fetch' 
+          ? "서버와의 연결이 일시적으로 끊겼습니다. 잠시 후 다시 시도해 주세요." 
+          : error.message 
+      });
     } finally {
       setLoading(false);
     }
@@ -105,12 +117,21 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
               <ScrollArea className="h-[250px] w-full rounded-2xl border border-white/5 bg-black/20 p-5">
                 <div className="text-[12px] font-mono leading-relaxed text-slate-300 whitespace-pre-wrap">{project.data.sunoLyrics || project.data.originalLyrics}</div>
               </ScrollArea>
-              <div className="bg-black/20 border border-white/5 p-4 rounded-xl text-[10px] font-mono text-slate-400">{project.data.sunoStylePromptFull}</div>
+              <div className="bg-black/20 border border-white/5 p-4 rounded-xl text-[10px] font-mono text-slate-400 truncate">{project.data.sunoStylePromptFull}</div>
             </div>
 
             <Button onClick={handleAnalyze} disabled={loading} className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 shadow-2xl text-[11px] uppercase tracking-widest transition-all">
-              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <TrendingUp className="h-5 w-5" />}
-              AI 분석 및 채점 시작
+              {loading ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  분석 중... (최대 1분 소요)
+                </>
+              ) : (
+                <>
+                  <TrendingUp className="h-5 w-5" />
+                  AI 분석 및 채점 시작
+                </>
+              )}
             </Button>
           </CardContent>
         </Card>
@@ -137,14 +158,14 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                     {cat.data.score < 100 && cat.data.improvements.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {cat.data.improvements.slice(0, 2).map((imp, idx) => (
-                          <Badge key={idx} variant="outline" className="text-[8px] border-white/5 bg-white/5 text-slate-500 font-bold px-2 py-0.5">💡 {imp.slice(0, 25)}...</Badge>
+                          <Badge key={idx} variant="outline" className="text-[8px] border-white/5 bg-white/5 text-slate-500 font-bold px-2 py-0.5">💡 {imp.slice(0, 30)}...</Badge>
                         ))}
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="h-10 flex items-center justify-center border border-dashed border-white/5 rounded-xl text-[9px] font-black text-slate-600 uppercase tracking-widest">
-                    {loading ? "분석 중..." : "분석 전"}
+                    {loading ? "AI가 데이터를 검토 중입니다..." : "분석 시작 버튼을 눌러주세요."}
                   </div>
                 )}
               </CardContent>
@@ -161,7 +182,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
 
       <div className="flex justify-center gap-4 pt-10 border-t border-white/5">
         <Button variant="ghost" onClick={() => onPrev()} className="h-12 px-12 rounded-xl text-[11px] font-black uppercase text-slate-500 hover:text-white transition-all">이전</Button>
-        <Button onClick={() => onNext()} disabled={!project.data.analysisResults} className="h-12 px-20 bg-slate-100 hover:bg-white text-slate-900 rounded-xl text-[11px] font-black uppercase tracking-widest shadow-2xl transition-all gap-2">개선안 선택 및 반영 <ChevronRight className="h-4 w-4" /></Button>
+        <Button onClick={() => onNext()} disabled={!project.data.analysisResults || loading} className="h-12 px-20 bg-slate-100 hover:bg-white text-slate-900 rounded-xl text-[11px] font-black uppercase tracking-widest shadow-2xl transition-all gap-2">개선안 선택 및 반영 <ChevronRight className="h-4 w-4" /></Button>
       </div>
     </div>
   );

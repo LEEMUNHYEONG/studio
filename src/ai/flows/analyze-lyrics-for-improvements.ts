@@ -2,7 +2,8 @@
 'use server';
 
 /**
- * @fileOverview Gemini 2.0-flash를 사용하여 가사와 스타일을 항목별 점수와 함께 정밀 분석합니다.
+ * @fileOverview Gemini 2.0-flash 또는 GPT-4o-mini를 사용하여 가사와 스타일을 정밀 분석합니다.
+ * 타임아웃 및 API 키 반영 로직을 강화했습니다.
  */
 
 import {ai} from '@/ai/genkit';
@@ -20,6 +21,7 @@ const AnalyzeLyricsForImprovementsInputSchema = z.object({
   apiKey: z.string().optional().describe('API 키.'),
   model: z.enum(['Gemini', 'ChatGPT']).optional().default('Gemini'),
 });
+export type AnalyzeLyricsForImprovementsInput = z.infer<typeof AnalyzeLyricsForImprovementsInputSchema>;
 
 const AnalyzeLyricsForImprovementsOutputSchema = z.object({
   structure: CategoryAnalysisSchema,
@@ -31,10 +33,11 @@ const AnalyzeLyricsForImprovementsOutputSchema = z.object({
   overallScore: z.number().min(0).max(100).describe('종합 점수.'),
   summary: z.string().describe('전체적인 총평.'),
 });
+export type AnalyzeLyricsForImprovementsOutput = z.infer<typeof AnalyzeLyricsForImprovementsOutputSchema>;
 
 export async function analyzeLyricsForImprovements(
-  input: z.infer<typeof AnalyzeLyricsForImprovementsInputSchema>
-): Promise<z.infer<typeof AnalyzeLyricsForImprovementsOutputSchema>> {
+  input: AnalyzeLyricsForImprovementsInput
+): Promise<AnalyzeLyricsForImprovementsOutput> {
   return analyzeLyricsForImprovementsFlow(input);
 }
 
@@ -69,10 +72,13 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
     outputSchema: AnalyzeLyricsForImprovementsOutputSchema,
   },
   async input => {
-    if (!input.apiKey) throw new Error("API 키가 누락되었습니다.");
+    if (!input.apiKey) {
+      throw new Error("API 키가 누락되었습니다. 관리자 메뉴에서 설정해 주세요.");
+    }
 
     const modelId = input.model === 'ChatGPT' ? 'openai/gpt-4o-mini' : 'googleai/gemini-2.0-flash';
     
+    // 환경 변수 강제 주입 (Genkit 모델 호출 전 필수)
     if (input.model === 'ChatGPT') {
       process.env.OPENAI_API_KEY = input.apiKey;
     } else {
@@ -82,12 +88,17 @@ const analyzeLyricsForImprovementsFlow = ai.defineFlow(
     try {
       const {output} = await prompt(input, {
         model: modelId,
-        config: { apiKey: input.apiKey }
       });
-      return output!;
+
+      if (!output) {
+        throw new Error("AI가 분석 결과를 생성하지 못했습니다. 다시 시도해 주세요.");
+      }
+
+      return output;
     } catch (error: any) {
-      console.error("Analysis Error:", error);
-      throw new Error(error.message || "분석 중 오류가 발생했습니다.");
+      console.error("Analysis Flow Error:", error);
+      // "Failed to fetch" 대신 구체적인 에러 메시지 반환
+      throw new Error(error.message || "AI 분석 중 통신 오류가 발생했습니다.");
     }
   }
 );
