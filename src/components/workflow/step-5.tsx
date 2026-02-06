@@ -5,8 +5,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Project } from '@/lib/types';
-import { Target, Copy, ChevronLeft, ChevronRight, CheckCircle2, Zap, BarChart3, Bot, Loader2, Sparkles } from 'lucide-react';
+import { 
+  Target, 
+  Copy, 
+  ChevronLeft, 
+  ChevronRight, 
+  CheckCircle2, 
+  Zap, 
+  BarChart3, 
+  Bot, 
+  Loader2, 
+  Sparkles,
+  Music2
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from "@/components/ui/progress";
 import { evaluateFinalLyrics } from '@/ai/flows/evaluate-final-lyrics';
@@ -58,7 +71,14 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
           ...project.data,
           analysisResults: {
             ...(project.data.analysisResults || {
-              structure: '', emotion: '', rhythm: '', creativity: '', delivery: '', styleMatch: ''
+              structure: { score: 0, analysis: '', improvements: [] },
+              emotion: { score: 0, analysis: '', improvements: [] },
+              rhythm: { score: 0, analysis: '', improvements: [] },
+              creativity: { score: 0, analysis: '', improvements: [] },
+              delivery: { score: 0, analysis: '', improvements: [] },
+              styleMatch: { score: 0, analysis: '', improvements: [] },
+              overallScore: result.beforeScore,
+              summary: result.aiComment
             }),
             overallScore: result.beforeScore,
           }
@@ -89,17 +109,33 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card className="bg-[#0f172a] border-white/5 rounded-2xl overflow-hidden shadow-xl text-left">
           <CardContent className="p-6 space-y-6">
-            <div className="flex justify-between items-center">
-              <Label className="text-[15px] font-bold flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-green-500" /> 📝 최종 확정 가사
-              </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', '최종 가사')} className="h-8 text-xs bg-white/5">복사</Button>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Label className="text-[15px] font-bold flex items-center gap-2">
+                  <Music2 className="h-4 w-4 text-blue-400" /> 🎵 노래 제목
+                </Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.title, '노래 제목')} className="h-8 text-xs bg-white/5">복사</Button>
+              </div>
+              <Input 
+                value={project.title}
+                readOnly
+                className="bg-black/40 border-white/5 h-12 text-sm font-bold text-white rounded-xl"
+              />
             </div>
-            <Textarea 
-              value={project.data.finalizedLyrics || project.data.sunoLyrics || ''}
-              readOnly
-              className="bg-black/40 border-white/5 min-h-[500px] text-sm font-mono leading-relaxed text-purple-200 rounded-xl scrollbar-hide"
-            />
+
+            <div className="space-y-4 pt-2">
+              <div className="flex justify-between items-center">
+                <Label className="text-[15px] font-bold flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-500" /> 📝 최종 확정 가사
+                </Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', '최종 가사')} className="h-8 text-xs bg-white/5">복사</Button>
+              </div>
+              <Textarea 
+                value={project.data.finalizedLyrics || project.data.sunoLyrics || ''}
+                readOnly
+                className="bg-black/40 border-white/5 min-h-[440px] text-sm font-mono leading-relaxed text-purple-200 rounded-xl scrollbar-hide"
+              />
+            </div>
           </CardContent>
         </Card>
 
@@ -160,12 +196,12 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
                 <div className="space-y-1">
                   <span className="text-[13px] font-bold">AI 제작 철학 반영 결과</span>
                   <p className="text-[12px] text-muted-foreground leading-relaxed">
-                    {grade === 'S' ? "완벽한 서사 구조와 보컬 명료도가 확보되었습니다." : "전반적인 밸런스가 개선되어 풍부한 표현이 기대됩니다."}
+                    {project.data.analysisResults?.summary || (grade === 'S' ? "완벽한 서사 구조와 보컬 명료도가 확보되었습니다." : "전반적인 밸런스가 개선되어 풍부한 표현이 기대됩니다.")}
                   </p>
                 </div>
               </div>
 
-              <Button className="w-full h-14 bg-primary hover:bg-primary/90 font-bold rounded-xl gap-2 shadow-lg transition-all" onClick={() => copyToClipboard(`${project.data.finalizedLyrics || project.data.sunoLyrics}\n\n${project.data.finalizedStylePrompt || project.data.sunoStylePromptFull}`, '통합 텍스트')}>
+              <Button className="w-full h-14 bg-primary hover:bg-primary/90 font-bold rounded-xl gap-2 shadow-lg transition-all" onClick={() => copyToClipboard(`${project.title}\n\n${project.data.finalizedLyrics || project.data.sunoLyrics}\n\n${project.data.finalizedStylePrompt || project.data.sunoStylePromptFull}`, '통합 텍스트')}>
                 <Copy className="h-5 w-5" /> 수노용 통합 텍스트 복사
               </Button>
             </CardContent>
