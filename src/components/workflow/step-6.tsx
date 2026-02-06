@@ -355,7 +355,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </div>
 
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 flex justify-between items-center">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes + 3 Assets)</span>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">예상 이미지 생성 총합 (Scenes {calculation.base} + 3 Assets)</span>
                 <span className="text-4xl font-black text-primary">{calculation.total}</span>
               </div>
 
@@ -401,7 +401,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 {mvLoading ? (
                   <>
                     <Loader2 className="h-6 w-6 animate-spin" />
-                    대규모 장면 생성 중 (최대 5분 소요)...
+                    대규모 장면 생성 중 (총 {calculation.total}개)...
                   </>
                 ) : (
                   <>
