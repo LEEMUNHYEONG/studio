@@ -75,8 +75,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     const sec = parseInt(mvSettings.durationSec) || 0;
     const interval = parseInt(mvSettings.interval) || 8;
     const totalSec = (min * 60) + sec;
+    // 정확한 장면 수 계산: 232초 / 8초 = 29.0 -> 29개
     const baseScenes = Math.ceil(totalSec / interval);
-    // base는 순수 장면 수, total은 에셋 3개를 포함한 총 이미지 수
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
@@ -87,7 +87,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       const apiKey = keys.gemini;
       if (!apiKey) throw new Error("관리자 메뉴에서 Gemini API 키를 먼저 설정해 주세요.");
 
-      // AI에게는 순수 장면 수(base)만 sceneCount로 전달
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
         stylePrompt: project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '',
@@ -113,7 +112,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       });
       setMvStage('overview');
-      toast({ title: `MV 프롬프트 생성 완료 (장면 ${result.scenes.length}개 + 에셋 3개)` });
+      toast({ title: `MV 프롬프트 생성 완료 (Scenes: ${result.scenes.length}, Assets: 3)` });
     } catch (error: any) {
       toast({ variant: "destructive", title: "생성 실패", description: error.message });
     } finally {
@@ -367,7 +366,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 {mvLoading ? (
                   <>
                     <Loader2 className="h-6 w-6 animate-spin" />
-                    대규모 장면 생성 중 (총 {calculation.total}개)...
+                    정확히 {calculation.base}개 장면 생성 중...
                   </>
                 ) : (
                   <>
@@ -398,7 +397,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 ))}
               </div>
               <div className="flex justify-between items-center bg-slate-900/50 p-4 rounded-xl border border-white/5">
-                <span className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> {project.data.marketing?.mvScenes?.length} Scenes Generated (Request: {calculation.base})</span>
+                <span className="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2">
+                  <CheckCircle2 className={`h-4 w-4 ${project.data.marketing?.mvScenes?.length === calculation.base ? 'text-emerald-500' : 'text-amber-500'}`} /> 
+                  Scenes: {project.data.marketing?.mvScenes?.length} / {calculation.base} (Assets: 3)
+                </span>
                 <Button onClick={() => setMvStage('setup')} variant="ghost" className="h-9 px-4 text-[9px] font-black uppercase text-slate-400 hover:text-white gap-2"><RotateCcw className="h-3.5 w-3.5" /> Re-Configure</Button>
               </div>
               <div className="grid grid-cols-1 gap-4">
