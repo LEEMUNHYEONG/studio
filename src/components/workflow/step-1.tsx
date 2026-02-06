@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -81,13 +82,11 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
   };
 
   const selectLyrics = (lyrics: string) => {
-    // 가사 선택 시 2단계 필드로 데이터 확실히 전달 (Atomic Update)
     onNext({
       data: {
         ...project.data,
         originalLyrics: lyrics,
         sunoLyrics: lyrics,
-        // 스타일 힌트가 있다면 2단계 프롬프트 초기값으로 설정
         sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
       }
     });
@@ -264,20 +263,17 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
         </CardContent>
       </Card>
 
-      <div className="flex justify-center pt-4">
+      <div className="flex justify-center pt-8">
         <Button 
           onClick={() => {
             if (!project.data.originalLyrics?.trim() && !showOptions) {
               toast({ variant: "destructive", title: "Lyrics Required", description: "Write or generate lyrics first." });
               return;
             }
-            
-            // 2단계로 넘어갈 때 제목, 가사, 스타일 힌트를 확실하게 전달 (Atomic Sync)
             onNext({
               data: {
                 ...project.data,
                 sunoLyrics: project.data.originalLyrics,
-                // 기존 수노 스타일 프롬프트가 없을 때만 1단계 힌트를 초기값으로 설정
                 sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
               }
             });

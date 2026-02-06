@@ -9,15 +9,12 @@ import { Project } from '@/lib/types';
 import { 
   Search, 
   ChevronRight, 
+  ChevronLeft,
   Sparkles, 
   Lightbulb, 
   ClipboardCheck, 
-  Bot,
-  Music,
-  Palette,
   Loader2,
-  TrendingUp,
-  AlertCircle
+  TrendingUp
 } from 'lucide-react';
 import { analyzeLyricsForImprovements } from '@/ai/flows/analyze-lyrics-for-improvements';
 import { useToast } from '@/hooks/use-toast';
@@ -42,7 +39,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
   const handleAnalyze = async () => {
     const lyricsToAnalyze = project.data.sunoLyrics || project.data.originalLyrics;
     if (!lyricsToAnalyze) {
-      toast({ variant: "destructive", title: "데이터 부족", description: "분석할 가사가 없습니다. 1단계로 돌아가 가사를 작성해 주세요." });
+      toast({ variant: "destructive", title: "Missing data", description: "No lyrics found to analyze." });
       return;
     }
 
@@ -52,7 +49,7 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       const apiKey = aiModel === 'ChatGPT' ? keys.openai : keys.gemini;
       
       if (!apiKey) {
-        toast({ variant: "destructive", title: "API 키 누락", description: "관리자 메뉴에서 API 키를 먼저 설정해 주세요." });
+        toast({ variant: "destructive", title: "API Key missing", description: "Set it in the admin menu." });
         setLoading(false);
         return;
       }
@@ -65,15 +62,13 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       });
 
       onUpdate({ data: { ...project.data, analysisResults: result } });
-      toast({ title: "정밀 분석 완료", description: "곡의 완성도를 항목별로 채점했습니다." });
+      toast({ title: "Analysis complete" });
     } catch (error: any) {
-      console.error("Step 3 Analysis Error:", error);
+      console.error("Analysis Error:", error);
       toast({ 
         variant: "destructive", 
-        title: "분석 실패", 
-        description: error.message === 'Failed to fetch' 
-          ? "서버와의 연결이 일시적으로 끊겼습니다. 잠시 후 다시 시도해 주세요." 
-          : error.message 
+        title: "Analysis failed", 
+        description: error.message 
       });
     } finally {
       setLoading(false);
@@ -81,31 +76,31 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
   };
 
   const categories = [
-    { id: 'structure', label: '곡 구조', data: project.data.analysisResults?.structure },
-    { id: 'emotion', label: '감정 표현', data: project.data.analysisResults?.emotion },
-    { id: 'rhythm', label: '운율/리듬', data: project.data.analysisResults?.rhythm },
-    { id: 'creativity', label: '창의성', data: project.data.analysisResults?.creativity },
-    { id: 'delivery', label: '전달력', data: project.data.analysisResults?.delivery },
-    { id: 'styleMatch', label: '스타일 적합성', data: project.data.analysisResults?.styleMatch },
+    { id: 'structure', label: 'Structure', data: project.data.analysisResults?.structure },
+    { id: 'emotion', label: 'Emotion', data: project.data.analysisResults?.emotion },
+    { id: 'rhythm', label: 'Rhythm', data: project.data.analysisResults?.rhythm },
+    { id: 'creativity', label: 'Creativity', data: project.data.analysisResults?.creativity },
+    { id: 'delivery', label: 'Delivery', data: project.data.analysisResults?.delivery },
+    { id: 'styleMatch', label: 'Style Match', data: project.data.analysisResults?.styleMatch },
   ];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       <div className="flex flex-col items-center gap-1 text-center">
         <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
-          <Search className="h-5 w-5 text-primary" /> AI 항목별 정밀 분석
+          <Search className="h-5 w-5 text-primary" /> AI Detailed Analysis
         </h2>
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest">100점 만점 기준 채점 및 취약점 보완 가이드</p>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Scoring and improvement guide based on 100 points</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="bg-slate-950/50 border-white/5 rounded-3xl text-left overflow-hidden h-fit">
           <CardContent className="p-8 space-y-6">
             <div className="flex items-center justify-between border-b border-white/5 pb-4">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> 분석 대상</span>
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><ClipboardCheck className="h-4 w-4" /> Target Content</span>
               {project.data.analysisResults && (
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-black text-slate-500 uppercase">종합 점수</span>
+                  <span className="text-[10px] font-black text-slate-500 uppercase">Overall Score</span>
                   <div className="h-10 w-10 rounded-full border-2 border-primary flex items-center justify-center bg-primary/10">
                     <span className="text-sm font-black text-primary">{project.data.analysisResults.overallScore}</span>
                   </div>
@@ -121,17 +116,8 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             </div>
 
             <Button onClick={handleAnalyze} disabled={loading} className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 shadow-2xl text-[11px] uppercase tracking-widest transition-all">
-              {loading ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  분석 중... (최대 1분 소요)
-                </>
-              ) : (
-                <>
-                  <TrendingUp className="h-5 w-5" />
-                  AI 분석 및 채점 시작
-                </>
-              )}
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <TrendingUp className="h-5 w-5" />}
+              Start AI Analysis
             </Button>
           </CardContent>
         </Card>
@@ -148,24 +134,17 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                     <span className="text-[11px] font-black text-white uppercase tracking-widest">{cat.label}</span>
                   </div>
                   {cat.data && (
-                    <Badge variant={cat.data.score < 70 ? "destructive" : "default"} className="h-6 text-[10px] font-black rounded-md">{cat.data.score}점</Badge>
+                    <Badge variant={cat.data.score < 70 ? "destructive" : "default"} className="h-6 text-[10px] font-black rounded-md">{cat.data.score}pt</Badge>
                   )}
                 </div>
                 {cat.data ? (
                   <div className="space-y-3">
-                    <Progress value={cat.data.score} className={`h-1 ${cat.data.score < 70 ? 'bg-red-950' : 'bg-slate-900'}`} />
+                    <Progress value={cat.data.score} className="h-1 bg-slate-900" />
                     <p className="text-[11px] text-slate-400 leading-relaxed">{cat.data.analysis}</p>
-                    {cat.data.score < 100 && cat.data.improvements.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {cat.data.improvements.slice(0, 2).map((imp, idx) => (
-                          <Badge key={idx} variant="outline" className="text-[8px] border-white/5 bg-white/5 text-slate-500 font-bold px-2 py-0.5">💡 {imp.slice(0, 30)}...</Badge>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="h-10 flex items-center justify-center border border-dashed border-white/5 rounded-xl text-[9px] font-black text-slate-600 uppercase tracking-widest">
-                    {loading ? "AI가 데이터를 검토 중입니다..." : "분석 시작 버튼을 눌러주세요."}
+                    Run analysis to see results
                   </div>
                 )}
               </CardContent>
@@ -174,15 +153,21 @@ export function Step3({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         </div>
       </div>
 
-      {project.data.analysisResults?.summary && (
-        <Card className="bg-primary/5 border-primary/20 rounded-2xl p-6 text-center">
-          <p className="text-[11px] text-slate-300 font-medium italic">“ {project.data.analysisResults.summary} ”</p>
-        </Card>
-      )}
-
       <div className="flex justify-center gap-4 pt-10 border-t border-white/5">
-        <Button variant="ghost" onClick={() => onPrev()} className="h-12 px-12 rounded-xl text-[11px] font-black uppercase text-slate-500 hover:text-white transition-all">이전</Button>
-        <Button onClick={() => onNext()} disabled={!project.data.analysisResults || loading} className="h-12 px-20 bg-slate-100 hover:bg-white text-slate-900 rounded-xl text-[11px] font-black uppercase tracking-widest shadow-2xl transition-all gap-2">개선안 선택 및 반영 <ChevronRight className="h-4 w-4" /></Button>
+        <Button 
+          variant="ghost" 
+          onClick={() => onPrev()} 
+          className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
+        >
+          <ChevronLeft className="h-4 w-4 mr-2" /> Previous Step
+        </Button>
+        <Button 
+          onClick={() => onNext()} 
+          disabled={!project.data.analysisResults || loading} 
+          className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
+        >
+          Next: Refine & Apply <ChevronRight className="h-4 w-4" />
+        </Button>
       </div>
     </div>
   );

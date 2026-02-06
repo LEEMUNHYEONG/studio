@@ -21,12 +21,10 @@ import {
   Clock,
   Plus,
   Trash2,
-  Copy,
   LayoutGrid,
-  Zap,
+  Activity,
   TrendingUp,
-  TrendingDown,
-  Activity
+  TrendingDown
 } from 'lucide-react';
 import { convertLyricsToSunoPrompt } from '@/ai/flows/convert-lyrics-to-suno-prompt';
 import { useToast } from '@/hooks/use-toast';
@@ -103,7 +101,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         }
       }
     });
-    toast({ title: "보컬 스타일 지정됨", description: `${selectedPart} -> ${selectedVocal}` });
+    toast({ title: "Vocal assigned", description: `${selectedPart} -> ${selectedVocal}` });
   };
 
   const handleRemoveVocal = (part: string) => {
@@ -121,7 +119,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
     const lyricsToUse = project.data.sunoLyrics || project.data.originalLyrics;
     
     if (!lyricsToUse) {
-      toast({ variant: "destructive", title: "가사 없음", description: "1단계에서 가사를 먼저 작성해 주세요." });
+      toast({ variant: "destructive", title: "No lyrics", description: "Please write lyrics in Step 1 first." });
       return;
     }
 
@@ -132,17 +130,13 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       const apiKey = aiModel === 'ChatGPT' ? (keys.openai || '') : (keys.gemini || '');
 
       if (!apiKey) {
-        throw new Error("API 키가 없습니다. 관리자 메뉴에서 키를 설정해 주세요.");
+        throw new Error("API Key missing. Please set it in admin menu.");
       }
 
       let tempoInfo = "No tempo specified";
       if (tempoEnabled) {
         if (tempoMode === 'constant') {
-          if (tempoRange[0] === tempoRange[1]) {
-            tempoInfo = `${tempoRange[0]} BPM`;
-          } else {
-            tempoInfo = `Stable tempo around ${tempoRange[0]}-${tempoRange[1]} BPM`;
-          }
+          tempoInfo = `${tempoRange[0]} BPM`;
         } else if (tempoMode === 'accelerating') {
           tempoInfo = `Accelerating from ${tempoRange[0]} BPM to ${tempoRange[1]} BPM`;
         } else if (tempoMode === 'decelerating') {
@@ -179,9 +173,9 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           tempo: tempoInfo
         }
       });
-      toast({ title: "스타일 프롬프트 융합 완료", description: "가사를 유지한 상태에서 모든 설정값이 반영되었습니다." });
+      toast({ title: "Style prompt generated" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "AI 생성 실패", description: error.message });
+      toast({ variant: "destructive", title: "Generation failed", description: error.message });
     } finally {
       setLoading(false);
     }
@@ -192,7 +186,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
     if (el) {
       el.select();
       navigator.clipboard.writeText(el.value);
-      toast({ title: `${label} 복사됨` });
+      toast({ title: `${label} copied` });
     }
   };
 
@@ -202,7 +196,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
           <Music className="h-5 w-5 text-primary" /> Suno AI Conversion
         </h2>
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest">수노용 가사 구조화 및 고정밀 보컬/악기 설계</p>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Structure lyrics and design vocals/instruments</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -210,20 +204,20 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           <CardContent className="p-8 space-y-6">
             <div className="flex justify-between items-center border-b border-white/5 pb-4">
               <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Optimized Lyrics (Suno Format)</Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard('sunoLyrics', '수노 가사')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard('sunoLyrics', 'Suno Lyrics')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
             </div>
             <Input 
               value={project.title} 
               onChange={(e) => onUpdate({ title: e.target.value })} 
               className="bg-slate-900/50 border-none h-11 text-[12px] font-black rounded-xl px-4"
-              placeholder="수노용 노래 제목"
+              placeholder="Song Title"
             />
             <Textarea 
               id="sunoLyrics"
               value={project.data.sunoLyrics || ''} 
               onChange={(e) => onUpdate({ data: { ...project.data, sunoLyrics: e.target.value } })} 
               className="bg-slate-900/50 border-none min-h-[600px] text-[13px] font-mono leading-relaxed text-slate-300 rounded-2xl p-6 scrollbar-hide focus:ring-primary/20"
-              placeholder="[Intro], [Chorus] 등의 태그가 포함된 가사입니다."
+              placeholder="Structured lyrics with [Intro], [Chorus], etc."
             />
           </CardContent>
         </Card>
@@ -232,7 +226,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           <CardContent className="p-8 space-y-8">
             <div className="grid grid-cols-1 gap-6">
               <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> 음향 설정 (Audio Fidelity)</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> Audio Fidelity</Label>
                 <div className="flex flex-wrap gap-1">
                   {SOUND_SETTINGS.map(item => (
                     <Badge 
@@ -247,7 +241,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                 </div>
               </div>
               <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> 연주 장소 (Venue Reverb)</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> Venue Reverb</Label>
                 <ScrollArea className="h-[100px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
                   <div className="flex flex-wrap gap-1">
                     {SUNO_VENUES.map(item => (
@@ -266,7 +260,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             </div>
 
             <div className="space-y-3">
-              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> 보컬 스타일 (Vocal Timbre)</Label>
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">Vocal Timbre</Label>
               <ScrollArea className="h-[120px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
                 <div className="flex flex-wrap gap-1">
                   {VOCAL_STYLES.map(item => (
@@ -284,11 +278,11 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             </div>
 
             <div className="space-y-4 p-5 bg-black/20 rounded-2xl border border-white/5">
-              <Label className="text-[9px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2">Vocal Structure Assignments</Label>
+              <Label className="text-[9px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2">Vocal Part Assignments</Label>
               <div className="flex gap-2">
                 <Select value={selectedPart} onValueChange={setSelectedPart}>
                   <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-black flex-1">
-                    <SelectValue placeholder="파트" />
+                    <SelectValue placeholder="Part" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 text-white">
                     {VOCAL_PARTS.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -296,7 +290,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                 </Select>
                 <Select value={selectedVocal} onValueChange={setSelectedVocal}>
                   <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-black flex-[1.5]">
-                    <SelectValue placeholder="보컬 선택" />
+                    <SelectValue placeholder="Vocal Style" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 text-white">
                     {VOCAL_STYLES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -411,15 +405,10 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                   </div>
                 </div>
               )}
-              {!tempoEnabled && (
-                <div className="text-center py-4 bg-black/10 rounded-2xl border border-dashed border-white/5">
-                  <p className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Tempo reflections disabled</p>
-                </div>
-              )}
             </div>
 
             <div className="space-y-3">
-              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-3 w-3" /> 악기 구성 (Instrumentation)</Label>
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">Instrumentation</Label>
               <ScrollArea className="h-[100px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
                 <div className="flex flex-wrap gap-1">
                   {INSTRUMENTS.map(item => (
@@ -438,28 +427,23 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
 
             <div className="space-y-4 pt-6 border-t border-white/5">
               <div className="flex justify-between items-center">
-                <Label className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-4 w-4" /> Suno Style Prompt</Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard('stylePrompt', '스타일 프롬프트')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
+                <Label className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-1.5">Suno Style Prompt</Label>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard('stylePrompt', 'Style Prompt')} className="h-8 text-[9px] font-black uppercase bg-white/5">Copy</Button>
               </div>
               <Textarea 
                 id="stylePrompt"
                 value={project.data.sunoStylePromptFull || ''} 
                 onChange={(e) => onUpdate({ data: { ...project.data, sunoStylePromptFull: e.target.value } })} 
                 className="bg-slate-900/50 border-none min-h-[140px] text-[11px] font-mono leading-relaxed text-slate-400 rounded-2xl p-5 scrollbar-hide focus:ring-primary/20"
-                placeholder="Suno에 입력할 영문 스타일 프롬프트입니다."
+                placeholder="English style prompt for Suno AI"
               />
-              {project.data.sunoStylePromptTranslation && (
-                <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10 text-[10px] text-slate-400 leading-relaxed italic">
-                  💡 {project.data.sunoStylePromptTranslation}
-                </div>
-              )}
               <Button 
                 onClick={handleGenerateAI} 
                 disabled={loading} 
                 className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3 shadow-2xl text-[11px] uppercase tracking-widest transition-all"
               >
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wand2 className="h-5 w-5" />}
-                ✨ AI 스타일 프롬프트 생성
+                Generate Style Prompt
               </Button>
             </div>
           </CardContent>
@@ -467,8 +451,19 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
       </div>
 
       <div className="flex justify-center gap-4 pt-10 border-t border-white/5">
-        <Button variant="ghost" onClick={() => onPrev()} className="h-12 px-12 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all">이전 단계</Button>
-        <Button onClick={() => onNext()} className="h-12 px-20 bg-slate-100 hover:bg-white text-slate-900 rounded-xl text-[11px] font-black uppercase tracking-widest shadow-2xl transition-all gap-2">다음 단계로 <ChevronRight className="h-4 w-4" /></Button>
+        <Button 
+          variant="ghost" 
+          onClick={() => onPrev()} 
+          className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
+        >
+          <ChevronLeft className="h-4 w-4 mr-2" /> Previous Step
+        </Button>
+        <Button 
+          onClick={() => onNext()} 
+          className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
+        >
+          Next: AI Analysis <ChevronRight className="h-4 w-4" />
+        </Button>
       </div>
     </div>
   );

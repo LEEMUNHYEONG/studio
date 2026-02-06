@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -48,7 +49,7 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
   const copyToClipboard = (text: string, title: string) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    toast({ title: `${title} 복사됨` });
+    toast({ title: `${title} copied` });
   };
 
   const handleEvaluate = async () => {
@@ -85,9 +86,9 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
         }
       });
       
-      toast({ title: "최종 평가 완료", description: "개선 전/후 점수가 분석되었습니다." });
+      toast({ title: "Evaluation complete" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "평가 실패", description: error.message });
+      toast({ variant: "destructive", title: "Evaluation failed", description: error.message });
     } finally {
       setLoading(false);
     }
@@ -102,7 +103,7 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
       <div className="flex flex-col items-center gap-2 text-center mb-6">
         <h2 className="text-2xl font-bold flex items-center gap-3 text-left">
           <Target className="h-6 w-6 text-primary" />
-          5단계: 최종 출력 및 평가
+          Step 5: Final Output & Evaluation
         </h2>
       </div>
 
@@ -112,9 +113,9 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <Label className="text-[15px] font-bold flex items-center gap-2">
-                  <Music2 className="h-4 w-4 text-blue-400" /> 🎵 노래 제목
+                  <Music2 className="h-4 w-4 text-blue-400" /> Song Title
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.title, '노래 제목')} className="h-8 text-xs bg-white/5">복사</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.title, 'Title')} className="h-8 text-xs bg-white/5">Copy</Button>
               </div>
               <Input 
                 value={project.title}
@@ -126,9 +127,9 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
             <div className="space-y-4 pt-2">
               <div className="flex justify-between items-center">
                 <Label className="text-[15px] font-bold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-500" /> 📝 최종 확정 가사
+                  <CheckCircle2 className="h-4 w-4 text-green-500" /> Final Lyrics
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', '최종 가사')} className="h-8 text-xs bg-white/5">복사</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedLyrics || project.data.sunoLyrics || '', 'Lyrics')} className="h-8 text-xs bg-white/5">Copy</Button>
               </div>
               <Textarea 
                 value={project.data.finalizedLyrics || project.data.sunoLyrics || ''}
@@ -144,9 +145,9 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
             <CardContent className="p-6 space-y-4">
               <div className="flex justify-between items-center">
                 <Label className="text-[15px] font-bold flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-yellow-400" /> 🎨 최종 스타일 프롬프트
+                  <Zap className="h-4 w-4 text-yellow-400" /> Final Style Prompt
                 </Label>
-                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '', '최종 스타일')} className="h-8 text-xs bg-white/5">복사</Button>
+                <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || '', 'Style')} className="h-8 text-xs bg-white/5">Copy</Button>
               </div>
               <Textarea 
                 value={project.data.finalizedStylePrompt || project.data.sunoStylePromptFull || ''}
@@ -165,19 +166,17 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
             <CardContent className="p-6 space-y-6">
               <div className="flex items-center gap-2 border-b border-white/5 pb-4">
                 <BarChart3 className="h-5 w-5 text-primary" />
-                <span className="font-bold text-lg">🤖 AI 최종 성능 평가</span>
+                <span className="font-bold text-lg">AI Final Performance</span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/5 space-y-2">
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">개선 전</span>
-                  <div className="text-2xl font-black text-muted-foreground">{scoreBefore}점</div>
-                  <Progress value={scoreBefore} className="h-1 bg-white/5" />
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Before</span>
+                  <div className="text-2xl font-black text-muted-foreground">{scoreBefore}pt</div>
                 </div>
                 <div className="p-4 bg-primary/10 rounded-2xl border border-primary/30 space-y-2">
-                  <span className="text-[10px] text-primary font-bold uppercase tracking-wider">개선 후</span>
-                  <div className="text-2xl font-black text-primary">{scoreAfter}점</div>
-                  <Progress value={scoreAfter} className="h-1" />
+                  <span className="text-[10px] text-primary font-bold uppercase tracking-wider">After</span>
+                  <div className="text-2xl font-black text-primary">{scoreAfter}pt</div>
                 </div>
               </div>
 
@@ -188,30 +187,27 @@ export function Step5({ project, onPrev, onNext, onUpdate, aiModel }: Step5Props
                 className="w-full h-12 border-primary/30 text-primary font-bold rounded-xl gap-2 hover:bg-primary/5 transition-all"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                AI 정밀 평가 수행 (Before/After)
-              </Button>
-
-              <div className="p-5 bg-secondary/20 rounded-2xl border border-white/5 flex gap-4">
-                <Bot className="h-6 w-6 text-purple-400 shrink-0" />
-                <div className="space-y-1">
-                  <span className="text-[13px] font-bold">AI 제작 철학 반영 결과</span>
-                  <p className="text-[12px] text-muted-foreground leading-relaxed">
-                    {project.data.analysisResults?.summary || (grade === 'S' ? "완벽한 서사 구조와 보컬 명료도가 확보되었습니다." : "전반적인 밸런스가 개선되어 풍부한 표현이 기대됩니다.")}
-                  </p>
-                </div>
-              </div>
-
-              <Button className="w-full h-14 bg-primary hover:bg-primary/90 font-bold rounded-xl gap-2 shadow-lg transition-all" onClick={() => copyToClipboard(`${project.title}\n\n${project.data.finalizedLyrics || project.data.sunoLyrics}\n\n${project.data.finalizedStylePrompt || project.data.sunoStylePromptFull}`, '통합 텍스트')}>
-                <Copy className="h-5 w-5" /> 수노용 통합 텍스트 복사
+                Run Final Evaluation
               </Button>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      <div className="flex justify-center gap-4 mt-12">
-        <Button variant="outline" onClick={() => onPrev()} className="h-12 px-10 rounded-xl hover:bg-white/5 transition-all">이전 단계</Button>
-        <Button onClick={() => onNext()} className="h-12 px-16 rounded-xl bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold shadow-lg transition-all">6단계 마케팅 자료 생성 <ChevronRight className="h-5 w-5 ml-2" /></Button>
+      <div className="flex justify-center gap-4 mt-12 border-t border-white/5 pt-10">
+        <Button 
+          variant="ghost" 
+          onClick={() => onPrev()} 
+          className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
+        >
+          <ChevronLeft className="h-4 w-4 mr-2" /> Previous Step
+        </Button>
+        <Button 
+          onClick={() => onNext()} 
+          className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
+        >
+          Next: Marketing Materials <ChevronRight className="h-4 w-4" />
+        </Button>
       </div>
     </div>
   );
