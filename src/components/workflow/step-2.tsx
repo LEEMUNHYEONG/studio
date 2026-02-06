@@ -380,28 +380,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                       }}
                       className="py-2"
                     />
-                    <div className="flex flex-wrap gap-1">
-                      {TEMPO_PRESETS.map(bpm => (
-                        <button 
-                          key={bpm} 
-                          onClick={() => {
-                            setTempoRange([bpm, bpm]);
-                            setTempoMode('constant');
-                            onUpdate({ 
-                              data: { 
-                                ...project.data, 
-                                tempoMin: bpm.toString(), 
-                                tempoMax: bpm.toString(),
-                                tempoMode: 'constant'
-                              } 
-                            });
-                          }}
-                          className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${tempoRange[0] === bpm && tempoRange[1] === bpm && tempoMode === 'constant' ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
-                        >
-                          {bpm}
-                        </button>
-                      ))}
-                    </div>
                   </div>
                 </div>
               )}
@@ -456,13 +434,13 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           onClick={() => onPrev()} 
           className="h-12 px-10 rounded-xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all"
         >
-          <ChevronLeft className="h-4 w-4 mr-2" /> Previous Step
+          <ChevronLeft className="h-4 w-4 mr-2" /> PREVIOUS STEP
         </Button>
         <Button 
           onClick={() => onNext()} 
           className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
         >
-          Next: AI Analysis <ChevronRight className="h-4 w-4" />
+          NEXT: AI ANALYSIS <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>

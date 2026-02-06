@@ -1,11 +1,6 @@
 
 'use server';
 
-/**
- * @fileOverview 주제 및 설정을 바탕으로 4가지 가사 선택지를 생성하는 AI 플로우입니다.
- * 모델 식별 오류 해결을 위해 gpt-4o 모델을 사용하며, API 키 전달 방식을 보완했습니다.
- */
-
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
@@ -14,7 +9,7 @@ const GenerateLyricsFromThemeInputSchema = z.object({
   genre: z.string().describe('노래의 장르.'),
   style: z.string().describe('노래의 스타일.'),
   additionalKeywords: z.string().optional().describe('추가 키워드.'),
-  lyricsLength: z.string().optional().describe('가사 길이 (short, medium, long).'),
+  lyricsLength: z.string().optional().describe('가사 길이.'),
   referenceLyrics: z.object({
     title: z.string().optional(),
     artist: z.string().optional(),

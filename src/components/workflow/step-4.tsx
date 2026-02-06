@@ -170,27 +170,6 @@ export function Step4({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         </div>
       </div>
 
-      {project.data.finalizedLyrics && (
-        <Card className="bg-slate-950 border-white/10 rounded-3xl overflow-hidden text-left">
-          <CardContent className="p-8 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Final Lyrics</Label>
-                <ScrollArea className="h-[300px] w-full rounded-2xl bg-black/40 p-6">
-                  <pre className="text-[12px] font-mono text-slate-300 leading-relaxed whitespace-pre-wrap">{project.data.finalizedLyrics}</pre>
-                </ScrollArea>
-              </div>
-              <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Final Style Prompt</Label>
-                <div className="bg-black/40 p-5 rounded-2xl border border-white/5 text-[11px] font-mono text-slate-400 leading-relaxed min-h-[120px]">
-                  {project.data.finalizedStylePrompt}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       <div className="flex justify-center gap-4 pt-10 border-t border-white/5">
         <Button 
           variant="ghost" 
