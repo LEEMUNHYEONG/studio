@@ -67,7 +67,6 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
   const [selectedPart, setSelectedPart] = useState<string>("Intro");
   const [selectedVocal, setSelectedVocal] = useState<string>("");
   
-  // 템포 다이나믹스 상태
   const [tempoEnabled, setTempoEnabled] = useState(project.data.tempoEnabled || false);
   const [tempoRange, setTempoRange] = useState<[number, number]>([
     parseInt(project.data.tempoMin || "80"),
@@ -136,11 +135,14 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
         throw new Error("API 키가 없습니다. 관리자 메뉴에서 키를 설정해 주세요.");
       }
 
-      // 템포 정보 구성
       let tempoInfo = "No tempo specified";
       if (tempoEnabled) {
         if (tempoMode === 'constant') {
-          tempoInfo = `${tempoRange[0]} BPM (Constant)`;
+          if (tempoRange[0] === tempoRange[1]) {
+            tempoInfo = `${tempoRange[0]} BPM`;
+          } else {
+            tempoInfo = `Stable tempo around ${tempoRange[0]}-${tempoRange[1]} BPM`;
+          }
         } else if (tempoMode === 'accelerating') {
           tempoInfo = `Accelerating from ${tempoRange[0]} BPM to ${tempoRange[1]} BPM`;
         } else if (tempoMode === 'decelerating') {
@@ -230,7 +232,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
           <CardContent className="p-8 space-y-8">
             <div className="grid grid-cols-1 gap-6">
               <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> Audio Fidelity</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><LayoutGrid className="h-3 w-3" /> 음향 설정 (Audio Fidelity)</Label>
                 <div className="flex flex-wrap gap-1">
                   {SOUND_SETTINGS.map(item => (
                     <Badge 
@@ -245,7 +247,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                 </div>
               </div>
               <div className="space-y-3">
-                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> Venue Reverb</Label>
+                <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><MapPin className="h-3 w-3" /> 연주 장소 (Venue Reverb)</Label>
                 <ScrollArea className="h-[100px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
                   <div className="flex flex-wrap gap-1">
                     {SUNO_VENUES.map(item => (
@@ -264,7 +266,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             </div>
 
             <div className="space-y-3">
-              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> Detailed Vocal Timbre</Label>
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Mic2 className="h-3 w-3" /> 보컬 스타일 (Vocal Timbre)</Label>
               <ScrollArea className="h-[120px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
                 <div className="flex flex-wrap gap-1">
                   {VOCAL_STYLES.map(item => (
@@ -362,27 +364,23 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                     <div className="flex justify-between items-center">
                       <span className="text-[10px] font-black text-slate-500 uppercase">Tempo Range</span>
                       <span className="text-[11px] font-black text-primary">
-                        {tempoMode === 'constant' ? `${tempoRange[0]} BPM` : `${tempoRange[0]} → ${tempoRange[1]} BPM`}
+                        {tempoMode === 'constant' && tempoRange[0] === tempoRange[1]
+                          ? `${tempoRange[0]} BPM` 
+                          : `${tempoRange[0]} → ${tempoRange[1]} BPM`}
                       </span>
                     </div>
                     <Slider 
-                      value={tempoMode === 'constant' ? [tempoRange[0]] : tempoRange} 
+                      value={tempoRange} 
                       max={200} min={40} step={1}
                       onValueChange={(val) => {
-                        if (val.length === 1) {
-                          setTempoRange([val[0], val[0]]);
-                        } else {
-                          setTempoRange([val[0], val[1]]);
-                        }
+                        setTempoRange([val[0], val[1]]);
                       }}
                       onValueCommit={(val) => {
-                        const min = val[0];
-                        const max = val.length > 1 ? val[1] : val[0];
                         onUpdate({ 
                           data: { 
                             ...project.data, 
-                            tempoMin: min.toString(), 
-                            tempoMax: max.toString() 
+                            tempoMin: val[0].toString(), 
+                            tempoMax: val[1].toString() 
                           } 
                         });
                       }}
@@ -404,7 +402,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
                               } 
                             });
                           }}
-                          className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${tempoRange[0] === bpm && tempoMode === 'constant' ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
+                          className={`h-7 px-3 text-[9px] font-black rounded-lg border transition-all ${tempoRange[0] === bpm && tempoRange[1] === bpm && tempoMode === 'constant' ? 'bg-primary text-white border-transparent' : 'bg-slate-900/50 text-slate-500 border-white/5 hover:bg-slate-800'}`}
                         >
                           {bpm}
                         </button>
@@ -421,7 +419,7 @@ export function Step2({ project, onUpdate, onNext, onPrev, aiModel, cloudKeys }:
             </div>
 
             <div className="space-y-3">
-              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-3 w-3" /> Instrumentation (Diverse selection)</Label>
+              <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><Palette className="h-3 w-3" /> 악기 구성 (Instrumentation)</Label>
               <ScrollArea className="h-[100px] w-full bg-black/20 rounded-xl p-3 border border-white/5">
                 <div className="flex flex-wrap gap-1">
                   {INSTRUMENTS.map(item => (
