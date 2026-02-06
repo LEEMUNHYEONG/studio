@@ -85,16 +85,21 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     characters: project.data.mvSettings?.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
   });
 
-  // 프로젝트 데이터 변경 시 로컬 상태 업데이트
+  // 프로젝트 데이터 변경 시 로컬 상태 업데이트 및 기본값 보장
   useEffect(() => {
     if (project.data.mvSettings) {
-      setMvSettings(project.data.mvSettings);
+      setMvSettings({
+        ...mvSettings,
+        ...project.data.mvSettings,
+        selectedLocations: project.data.mvSettings.selectedLocations || [],
+        characters: project.data.mvSettings.characters || [{ gender: "none", age: "none", race: "none", appearance: "" }]
+      });
     }
   }, [project.id]);
 
   useEffect(() => {
     const count = parseInt(mvSettings.characterCount) || 1;
-    const currentChars = [...mvSettings.characters];
+    const currentChars = [...(mvSettings.characters || [])];
     if (currentChars.length < count) {
       for (let i = currentChars.length; i < count; i++) {
         currentChars.push({ gender: "none", age: "none", race: "none", appearance: "" });
@@ -117,7 +122,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
   const handleToggleLocation = (locKey: string) => {
-    const current = mvSettings.selectedLocations;
+    const current = mvSettings.selectedLocations || [];
     const updated = current.includes(locKey)
       ? current.filter(k => k !== locKey)
       : [...current, locKey];
@@ -430,7 +435,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                       key={key} 
                       onClick={() => handleToggleLocation(key)}
                       className={`cursor-pointer h-7 px-3 text-[9px] font-black uppercase tracking-widest transition-all rounded-lg border ${
-                        mvSettings.selectedLocations.includes(key)
+                        (mvSettings.selectedLocations || []).includes(key)
                           ? 'bg-primary text-white border-transparent'
                           : 'bg-white/5 text-slate-500 border-white/5 hover:bg-white/10'
                       }`}
@@ -448,14 +453,14 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Character Details</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {mvSettings.characters.map((char, idx) => (
+                  {(mvSettings.characters || []).map((char, idx) => (
                     <div key={idx} className="p-5 bg-white/5 rounded-2xl border border-white/5 space-y-4">
                       <div className="flex items-center justify-between border-b border-white/5 pb-2">
                         <span className="text-[9px] font-black text-primary uppercase">인물 {idx + 1}</span>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         <Select value={char.gender} onValueChange={(val) => {
-                          const newChars = [...mvSettings.characters];
+                          const newChars = [...(mvSettings.characters || [])];
                           newChars[idx].gender = val;
                           setMvSettings({...mvSettings, characters: newChars});
                         }}>
@@ -468,7 +473,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                           </SelectContent>
                         </Select>
                         <Select value={char.age} onValueChange={(val) => {
-                          const newChars = [...mvSettings.characters];
+                          const newChars = [...(mvSettings.characters || [])];
                           newChars[idx].age = val;
                           setMvSettings({...mvSettings, characters: newChars});
                         }}>
@@ -485,7 +490,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                           </SelectContent>
                         </Select>
                         <Select value={char.race} onValueChange={(val) => {
-                          const newChars = [...mvSettings.characters];
+                          const newChars = [...(mvSettings.characters || [])];
                           newChars[idx].race = val;
                           setMvSettings({...mvSettings, characters: newChars});
                         }}>
@@ -504,7 +509,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         placeholder="외모/스타일 (예: 긴 생머리, 흰색 원피스)"
                         value={char.appearance}
                         onChange={(e) => {
-                          const newChars = [...mvSettings.characters];
+                          const newChars = [...(mvSettings.characters || [])];
                           newChars[idx].appearance = e.target.value;
                           setMvSettings({...mvSettings, characters: newChars});
                         }}
