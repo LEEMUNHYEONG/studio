@@ -152,7 +152,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
         <CardContent className="p-6 space-y-8">
           {project.data.isManualEntry ? (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-6">
                 <div className="space-y-2">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                     <History className="h-3 w-3" /> Song Title
@@ -168,9 +168,9 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                     <Palette className="h-3 w-3" /> Style Hint
                   </Label>
-                  <Input 
-                    placeholder="e.g., K-Pop, Ballad"
-                    className="h-10 bg-slate-900/50 border-white/5 text-[11px] rounded-lg px-4 font-bold"
+                  <Textarea 
+                    placeholder="Describe your musical style in detail (e.g., K-Pop Ballad with 80s synth, intimate female vocals, cinematic reverb)..."
+                    className="min-h-[120px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold scrollbar-hide focus:ring-primary"
                     value={project.data.manualStylePrompt || ''}
                     onChange={(e) => onUpdate({ data: { ...project.data, manualStylePrompt: e.target.value } })}
                   />
@@ -181,7 +181,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Lyrics Content</Label>
                 <Textarea 
                   placeholder={`[Verse 1]\nEnter your lyrics here...`}
-                  className="min-h-[300px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 transition-all scrollbar-hide"
+                  className="min-h-[300px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 transition-all scrollbar-hide focus:ring-primary"
                   value={project.data.originalLyrics || ''}
                   onChange={(e) => onUpdate({ data: { ...project.data, originalLyrics: e.target.value, sunoLyrics: e.target.value } })}
                 />
