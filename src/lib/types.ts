@@ -65,7 +65,7 @@ export interface Project {
     finalizedLyrics?: string;
     finalizedStylePrompt?: string;
 
-    // 6단계: 마케팅 자료
+    // 6단계: 마케팅 자료 및 MV
     marketing?: {
       youtubeDescription?: string;
       tiktokDescription?: string;

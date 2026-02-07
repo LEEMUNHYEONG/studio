@@ -52,7 +52,7 @@ export const CATEGORIES = {
       "비오는 날", "소나기", "눈오는 날", "첫눈", "바람", "무지개", "별빛", "보름달", "초승달", "일출", 
       "일몰", "편지", "전화", "사진", "일기", "노래", "음악", "라디오", "영화", "책", "약속", "만남", 
       "기다림", "설렘", "커피", "차", "술", "와인", "케이크", "선물", "꽃", "장미", "벚꽃", "단풍", "향기", 
-      "향수", "촛불", "불꽃놀이", "거울", "창문", "우산", "시계", "반지", "휴대폰", "고양이", "강아지", "하늘", 
+      "향기로운", "촛불", "불꽃놀이", "거울", "창문", "우산", "시계", "반지", "휴대폰", "고양이", "강아지", "하늘", 
       "달", "별", "도시의 불빛", "네온사인", "옥상", "베란다", "계단", "엘리베이터", "자동차", "버스", "지하철", 
       "기차", "비행기", "자전거", "피아노", "기타", "바이올린", "드럼", "➕ 기타(추가)"
     ]
@@ -131,6 +131,24 @@ export const MV_MOODS = [
   { value: "energetic", label: "활기찬" },
   { value: "peaceful", label: "평화로운" },
   { value: "mysterious", label: "신비로운" }
+];
+
+export const MV_LIGHTING = [
+  { value: "natural", label: "자연광" },
+  { value: "cinematic", label: "시네마틱" },
+  { value: "neon", label: "네온/사이버" },
+  { value: "warm", label: "따뜻한 골든아워" },
+  { value: "cold", label: "차가운 블루톤" },
+  { value: "dramatic", label: "드라마틱한 대비" }
+];
+
+export const MV_CAMERA_WORK = [
+  { value: "fixed", label: "고정 샷" },
+  { value: "medium-shot", label: "미디엄 샷" },
+  { value: "close-up", label: "클로즈업" },
+  { value: "slow-pan", label: "느린 팬" },
+  { value: "dolly-zoom", label: "달리 줌" },
+  { value: "handheld", label: "핸드헬드 (역동적)" }
 ];
 
 export const LYRICS_LENGTHS = [
