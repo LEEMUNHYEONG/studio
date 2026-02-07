@@ -57,7 +57,7 @@ const CategorySection = memo(({
   const isOtherSelected = selectedItems.includes("➕ 기타(추가)");
 
   return (
-    <div className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit flex flex-col">
+    <div className="space-y-3 p-4 bg-slate-900/50 rounded-xl border border-white/5 h-fit flex flex-col text-left">
       <Label className="text-[8px] font-black text-primary uppercase tracking-widest block border-b border-white/5 pb-2 mb-2">{label}</Label>
       <ScrollArea className="h-[140px] w-full flex-1">
         <div className="flex flex-wrap gap-1 pr-3">
@@ -86,7 +86,7 @@ const CategorySection = memo(({
             <PlusCircle className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-primary opacity-50" />
             <Input 
               placeholder="직접 입력..." 
-              className="h-8 pl-8 pr-3 bg-black/40 border-primary/20 text-[9px] font-bold rounded-lg focus:ring-primary/30"
+              className="h-8 pl-8 pr-3 bg-black/40 border-primary/20 text-[9px] font-bold rounded-lg focus:ring-primary/30 text-white"
               value={customValue}
               onChange={(e) => onCustomChange(e.target.value)}
               onBlur={onCustomBlur}
@@ -248,21 +248,21 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
       <div className="flex gap-1 p-1 bg-slate-900 rounded-lg border border-white/5 w-fit mx-auto shadow-xl">
         <Button 
           variant={project.data.isManualEntry ? "secondary" : "ghost"} 
-          className={`h-8 px-6 rounded-md text-[9px] font-black uppercase tracking-widest transition-all gap-2 ${project.data.isManualEntry ? 'bg-white/10 text-white' : 'text-slate-500'}`}
+          className={`h-8 px-6 rounded-md text-[9px] font-black uppercase tracking-widest transition-all gap-2 ${project.data.isManualEntry ? 'bg-white/10 text-white shadow-lg' : 'text-slate-500'}`}
           onClick={() => onUpdate({ data: { ...project.data, isManualEntry: true } })}
         >
           <PenTool className="h-3.5 w-3.5" /> Manual
         </Button>
         <Button 
           variant={!project.data.isManualEntry ? "secondary" : "ghost"} 
-          className={`h-8 px-6 rounded-md text-[9px] font-black uppercase tracking-widest transition-all gap-2 ${!project.data.isManualEntry ? 'bg-primary text-white' : 'text-slate-500'}`}
+          className={`h-8 px-6 rounded-md text-[9px] font-black uppercase tracking-widest transition-all gap-2 ${!project.data.isManualEntry ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-500'}`}
           onClick={() => onUpdate({ data: { ...project.data, isManualEntry: false } })}
         >
           <Sparkles className="h-3.5 w-3.5" /> AI Draft
         </Button>
       </div>
 
-      <Card className="bg-slate-950/50 border-white/5 rounded-xl overflow-hidden text-left relative">
+      <Card className="bg-slate-950/50 border-white/5 rounded-xl overflow-hidden text-left relative shadow-2xl">
         <CardContent className="p-6 space-y-8">
           {project.data.isManualEntry ? (
             <div className="space-y-6">
@@ -273,7 +273,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   </Label>
                   <Input 
                     placeholder="e.g., Starlight" 
-                    className="h-10 bg-slate-900/50 border-white/5 text-[11px] rounded-lg px-4 font-bold"
+                    className="h-10 bg-slate-900/50 border-white/5 text-[11px] rounded-lg px-4 font-bold text-white"
                     value={localTitle} 
                     onChange={(e) => setLocalTitle(e.target.value)}
                     onBlur={handleSyncUpdates}
@@ -285,7 +285,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   </Label>
                   <Textarea 
                     placeholder="Describe your musical style in detail..."
-                    className="min-h-[150px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold focus:ring-primary"
+                    className="min-h-[150px] bg-slate-900/50 border-white/5 text-[11px] rounded-xl px-4 py-3 font-bold focus:ring-primary text-white"
                     value={localManualStyle}
                     onChange={(e) => setLocalManualStyle(e.target.value)}
                     onBlur={handleSyncUpdates}
@@ -296,7 +296,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Lyrics Content</Label>
                 <Textarea 
                   placeholder={`[Verse 1]\nEnter your lyrics here...`}
-                  className="min-h-[600px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 focus:ring-primary"
+                  className="min-h-[600px] bg-slate-900/50 border-white/5 rounded-xl font-mono text-[13px] leading-relaxed p-6 focus:ring-primary text-white"
                   value={localOriginalLyrics}
                   onChange={(e) => setLocalOriginalLyrics(e.target.value)}
                   onBlur={handleSyncUpdates}
@@ -330,7 +330,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                   </Label>
                   <Textarea 
                     placeholder="예: 커피향, 창문, 오래된 노래..."
-                    className="min-h-[100px] bg-slate-900/50 border-white/5 rounded-xl text-[11px] p-4 font-bold focus:ring-primary"
+                    className="min-h-[100px] bg-slate-900/50 border-white/5 rounded-xl text-[11px] p-4 font-bold focus:ring-primary text-white"
                     value={localAdditionalKeywords}
                     onChange={(e) => setLocalAdditionalKeywords(e.target.value)}
                     onBlur={handleSyncUpdates}
@@ -345,7 +345,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                         key={len.value}
                         className={`h-9 px-4 text-[9px] font-black rounded-lg border transition-all uppercase tracking-widest ${
                           project.data.lyricsLength === len.value 
-                            ? 'bg-primary text-white border-transparent' 
+                            ? 'bg-primary text-white border-transparent shadow-lg shadow-primary/20' 
                             : 'bg-slate-900/50 text-slate-500 border-white/10 hover:bg-slate-800'
                         }`}
                         onClick={() => onUpdate({ data: { ...project.data, lyricsLength: len.value } })}
@@ -360,7 +360,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
               <Button 
                 onClick={handleGenerate} 
                 disabled={loading} 
-                className="w-full h-12 text-[11px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg transition-all"
+                className="w-full h-14 text-[11px] font-black uppercase tracking-widest bg-primary hover:bg-primary/90 text-white rounded-xl shadow-2xl transition-all"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 Generate AI Drafts
@@ -387,7 +387,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
               }
             });
           }}
-          className="h-12 px-16 rounded-xl bg-slate-100 hover:bg-white text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl"
+          className="h-14 px-20 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-2 shadow-2xl border-none"
         >
           NEXT: SUNO CONVERSION <ChevronRight className="h-4 w-4" />
         </Button>

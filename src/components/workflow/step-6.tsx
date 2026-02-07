@@ -283,7 +283,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
         <TabsContent value="mv">
           {mvStage === 'setup' ? (
-            <Card className="bg-slate-950/50 border-white/5 rounded-3xl p-8 space-y-10 shadow-2xl text-left">
+            <Card className="bg-slate-950/50 border-white/5 rounded-3xl p-8 space-y-10 shadow-2xl text-left animate-in slide-in-from-bottom-4 duration-500">
               <div className="flex items-center justify-between border-b border-white/5 pb-6">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20"><Settings className="h-5 w-5 text-primary" /></div>
@@ -299,15 +299,15 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">DURATION (MIN:SEC)</Label>
                   <div className="flex items-center gap-2">
-                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-12 bg-slate-900/60 border-white/5 text-center rounded-xl font-black text-lg focus:ring-primary/40" />
+                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-12 bg-slate-900/60 border-white/5 text-center rounded-xl font-black text-lg focus:ring-primary/40 text-white" />
                     <span className="text-white/20 font-black text-xl">:</span>
-                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-12 bg-slate-900/60 border-white/5 text-center rounded-xl font-black text-lg focus:ring-primary/40" />
+                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-12 bg-slate-900/60 border-white/5 text-center rounded-xl font-black text-lg focus:ring-primary/40 text-white" />
                   </div>
                 </div>
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">INTERVAL (SEC)</Label>
                   <Select value={mvSettings.interval} onValueChange={(val) => setMvSettings({...mvSettings, interval: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40">
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40 text-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
@@ -318,7 +318,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">LIGHTING</Label>
                   <Select value={mvSettings.lighting} onValueChange={(val) => setMvSettings({...mvSettings, lighting: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40 text-white"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
                       <SelectItem value="natural">NATURAL LIGHT</SelectItem>
                       <SelectItem value="cinematic">CINEMATIC</SelectItem>
@@ -331,7 +331,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="space-y-4">
                   <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">CAMERA WORK</Label>
                   <Select value={mvSettings.cameraWork} onValueChange={(val) => setMvSettings({...mvSettings, cameraWork: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40 text-white"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
                       <SelectItem value="medium-shot">MEDIUM SHOT</SelectItem>
                       <SelectItem value="close-up">CLOSE UP</SelectItem>
@@ -347,21 +347,21 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 <div className="space-y-3">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">ERA</Label>
                   <Select value={mvSettings.era} onValueChange={(val) => setMvSettings({...mvSettings, era: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_ERAS.map(e => <SelectItem key={e.value} value={e.value}>{e.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-3">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">COUNTRY</Label>
                   <Select value={mvSettings.country} onValueChange={(val) => setMvSettings({...mvSettings, country: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_COUNTRIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-3">
                   <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">MOOD</Label>
                   <Select value={mvSettings.mood} onValueChange={(val) => setMvSettings({...mvSettings, mood: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_MOODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
@@ -376,27 +376,27 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {mvSettings.characters.map((char, idx) => (
-                    <Card key={idx} className="bg-black/30 border-white/5 p-4 rounded-2xl relative">
+                    <Card key={idx} className="bg-black/30 border-white/5 p-4 rounded-2xl relative shadow-xl">
                       <button onClick={() => handleRemoveCharacter(idx)} className="absolute top-4 right-4 text-slate-600 hover:text-red-400 transition-all"><Trash2 className="h-4 w-4" /></button>
                       <div className="grid grid-cols-2 gap-3 mb-3">
                         <div className="space-y-1.5">
                           <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">GENDER</Label>
                           <Select value={char.gender} onValueChange={(v) => handleUpdateCharacter(idx, 'gender', v)}>
-                            <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px] font-bold"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px] font-bold text-white"><SelectValue /></SelectTrigger>
                             <SelectContent className="bg-slate-900 text-white"><SelectItem value="female">FEMALE</SelectItem><SelectItem value="male">MALE</SelectItem><SelectItem value="neutral">NEUTRAL</SelectItem></SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-1.5">
                           <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">AGE</Label>
                           <Select value={char.age} onValueChange={(v) => handleUpdateCharacter(idx, 'age', v)}>
-                            <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px] font-bold"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px] font-bold text-white"><SelectValue /></SelectTrigger>
                             <SelectContent className="bg-slate-900 text-white"><SelectItem value="10s">10S</SelectItem><SelectItem value="20s">20S</SelectItem><SelectItem value="30s">30S</SelectItem><SelectItem value="older">OLDER</SelectItem></SelectContent>
                           </Select>
                         </div>
                       </div>
                       <div className="space-y-1.5">
                         <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">APPEARANCE DETAIL</Label>
-                        <Input value={char.appearance} onChange={(e) => handleUpdateCharacter(idx, 'appearance', e.target.value)} placeholder="Long hair, wearing white dress..." className="h-9 bg-slate-900 border-none text-[10px] font-bold" />
+                        <Input value={char.appearance} onChange={(e) => handleUpdateCharacter(idx, 'appearance', e.target.value)} placeholder="Long hair, wearing white dress..." className="h-9 bg-slate-900 border-none text-[10px] font-bold text-white" />
                       </div>
                     </Card>
                   ))}
@@ -409,7 +409,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   value={mvSettings.customSettings} 
                   onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} 
                   placeholder="Cinematic, 8k, highly detailed photography, soft lighting..." 
-                  className="min-h-[100px] bg-slate-900/60 border-white/5 rounded-2xl p-5 text-[12px] font-bold focus:ring-primary/40"
+                  className="min-h-[100px] bg-slate-900/60 border-white/5 rounded-2xl p-5 text-[12px] font-bold focus:ring-primary/40 text-white"
                 />
               </div>
 
@@ -509,7 +509,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </Label>
               <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', 'YouTube Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">COPY</Button>
             </div>
-            <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[500px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide" />
+            <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[500px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide text-white" />
           </Card>
         </TabsContent>
 
@@ -521,7 +521,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
               </Label>
               <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', 'TikTok Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">COPY</Button>
             </div>
-            <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[250px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide" />
+            <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[250px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide text-white" />
           </Card>
         </TabsContent>
 
@@ -571,7 +571,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         </Button>
         <Button 
           onClick={onRestart} 
-          className="h-14 px-20 rounded-2xl bg-white hover:bg-slate-200 text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-3 shadow-2xl"
+          className="h-14 px-20 rounded-2xl bg-white hover:bg-slate-200 text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-3 shadow-2xl border-none"
         >
           <RotateCcw className="h-5 w-5" /> RESTART NEW PROJECT
         </Button>
