@@ -26,7 +26,10 @@ import {
   Video,
   Music,
   Check,
-  Languages
+  Languages,
+  Plus,
+  Trash2,
+  Monitor
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -96,12 +99,30 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
+  const handleAddCharacter = () => {
+    setMvSettings({
+      ...mvSettings,
+      characters: [...mvSettings.characters, { gender: "female", age: "20s", race: "asian", appearance: "" }]
+    });
+  };
+
+  const handleRemoveCharacter = (index: number) => {
+    const updated = mvSettings.characters.filter((_, i) => i !== index);
+    setMvSettings({ ...mvSettings, characters: updated });
+  };
+
+  const handleUpdateCharacter = (index: number, field: string, value: string) => {
+    const updated = [...mvSettings.characters];
+    updated[index] = { ...updated[index], [field]: value };
+    setMvSettings({ ...mvSettings, characters: updated });
+  };
+
   const handleGenerateMV = async () => {
     setMvLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = keys.gemini;
-      if (!apiKey) throw new Error("Gemini API key is required.");
+      if (!apiKey) throw new Error("Gemini API key is required for MV generation.");
 
       onUpdate({ data: { ...project.data, mvSettings } });
 
@@ -273,23 +294,49 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </Button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">TOTAL DURATION (MIN:SEC)</Label>
-                  <div className="flex items-center gap-3">
-                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40" />
-                    <span className="text-white/20 font-black text-2xl">:</span>
-                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40" />
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">DURATION (MIN:SEC)</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-12 bg-slate-900/60 border-white/5 text-center rounded-xl font-black text-lg focus:ring-primary/40" />
+                    <span className="text-white/20 font-black text-xl">:</span>
+                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-12 bg-slate-900/60 border-white/5 text-center rounded-xl font-black text-lg focus:ring-primary/40" />
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">SCENE INTERVAL (SEC)</Label>
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">INTERVAL (SEC)</Label>
                   <Select value={mvSettings.interval} onValueChange={(val) => setMvSettings({...mvSettings, interval: val})}>
-                    <SelectTrigger className="h-14 bg-slate-900/60 border-white/5 rounded-2xl text-[13px] font-black px-5 focus:ring-primary/40">
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
                       {["2", "4", "5", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}S INTERVAL</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">LIGHTING</Label>
+                  <Select value={mvSettings.lighting} onValueChange={(val) => setMvSettings({...mvSettings, lighting: val})}>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 border-white/10 text-white">
+                      <SelectItem value="natural">NATURAL LIGHT</SelectItem>
+                      <SelectItem value="cinematic">CINEMATIC</SelectItem>
+                      <SelectItem value="neon">NEON / GLOW</SelectItem>
+                      <SelectItem value="soft">SOFT / WARM</SelectItem>
+                      <SelectItem value="dark">DARK / MOODY</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-4">
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">CAMERA WORK</Label>
+                  <Select value={mvSettings.cameraWork} onValueChange={(val) => setMvSettings({...mvSettings, cameraWork: val})}>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 rounded-xl text-[12px] font-black px-4 focus:ring-primary/40"><SelectValue /></SelectTrigger>
+                    <SelectContent className="bg-slate-900 border-white/10 text-white">
+                      <SelectItem value="medium-shot">MEDIUM SHOT</SelectItem>
+                      <SelectItem value="close-up">CLOSE UP</SelectItem>
+                      <SelectItem value="wide-angle">WIDE ANGLE</SelectItem>
+                      <SelectItem value="dynamic">DYNAMIC MOVING</SelectItem>
+                      <SelectItem value="static">STATIC PHOTOGRAPHY</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -317,6 +364,52 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_MOODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <Label className="text-[10px] font-black text-primary uppercase tracking-widest ml-1">CHARACTER SETTINGS ({mvSettings.characters.length})</Label>
+                  <Button onClick={handleAddCharacter} size="sm" variant="outline" className="h-8 text-[9px] font-black uppercase border-primary/20 text-primary hover:bg-primary/10 rounded-lg gap-2">
+                    <Plus className="h-3 w-3" /> ADD CHARACTER
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {mvSettings.characters.map((char, idx) => (
+                    <Card key={idx} className="bg-black/30 border-white/5 p-4 rounded-2xl relative">
+                      <button onClick={() => handleRemoveCharacter(idx)} className="absolute top-4 right-4 text-slate-600 hover:text-red-400 transition-all"><Trash2 className="h-4 w-4" /></button>
+                      <div className="grid grid-cols-2 gap-3 mb-3">
+                        <div className="space-y-1.5">
+                          <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">GENDER</Label>
+                          <Select value={char.gender} onValueChange={(v) => handleUpdateCharacter(idx, 'gender', v)}>
+                            <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px] font-bold"><SelectValue /></SelectTrigger>
+                            <SelectContent className="bg-slate-900 text-white"><SelectItem value="female">FEMALE</SelectItem><SelectItem value="male">MALE</SelectItem><SelectItem value="neutral">NEUTRAL</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">AGE</Label>
+                          <Select value={char.age} onValueChange={(v) => handleUpdateCharacter(idx, 'age', v)}>
+                            <SelectTrigger className="h-9 bg-slate-900 border-none text-[10px] font-bold"><SelectValue /></SelectTrigger>
+                            <SelectContent className="bg-slate-900 text-white"><SelectItem value="10s">10S</SelectItem><SelectItem value="20s">20S</SelectItem><SelectItem value="30s">30S</SelectItem><SelectItem value="older">OLDER</SelectItem></SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[8px] font-black text-slate-500 uppercase tracking-widest">APPEARANCE DETAIL</Label>
+                        <Input value={char.appearance} onChange={(e) => handleUpdateCharacter(idx, 'appearance', e.target.value)} placeholder="Long hair, wearing white dress..." className="h-9 bg-slate-900 border-none text-[10px] font-bold" />
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">CUSTOM SCENE SETTINGS (MIDJOURNEY STYLE)</Label>
+                <Textarea 
+                  value={mvSettings.customSettings} 
+                  onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} 
+                  placeholder="Cinematic, 8k, highly detailed photography, soft lighting..." 
+                  className="min-h-[100px] bg-slate-900/60 border-white/5 rounded-2xl p-5 text-[12px] font-bold focus:ring-primary/40"
+                />
               </div>
 
               <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3.5 text-[13px] uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all">
@@ -396,9 +489,10 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                   <ScrollArea className="h-[450px] bg-black/50 border border-white/10 rounded-2xl p-10 shadow-inner">
                     <pre className="text-[13px] font-mono text-slate-300 leading-relaxed">{srtContent}</pre>
                   </ScrollArea>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white">COPY TO CLIPBOARD</Button>
-                    <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300"><Apple className="h-5 w-5" /> DOWNLOAD .SRT</Button>
+                    <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300"><Apple className="h-5 w-5" /> DOWNLOAD (MAC)</Button>
+                    <Button onClick={() => handleDownloadSRT('windows')} variant="outline" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300"><Monitor className="h-5 w-5" /> DOWNLOAD (WIN)</Button>
                   </div>
                 </div>
               )}
