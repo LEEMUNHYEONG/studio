@@ -26,10 +26,7 @@ import {
   Video,
   Music,
   Check,
-  Languages,
-  Plus,
-  Trash2,
-  Users
+  Languages
 } from 'lucide-react';
 import { generateMVScenes } from '@/ai/flows/generate-mv-scenes';
 import { generateMarketingMaterial } from '@/ai/flows/generate-marketing-material';
@@ -41,9 +38,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { 
   MV_ERAS, 
   MV_MOODS, 
-  MV_COUNTRIES,
-  MV_LIGHTING,
-  MV_CAMERA_WORK
+  MV_COUNTRIES
 } from '@/lib/constants';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
@@ -101,32 +96,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     return { totalSeconds: totalSec, base: baseScenes, total: baseScenes + 3 };
   }, [mvSettings.durationMin, mvSettings.durationSec, mvSettings.interval]);
 
-  const addCharacter = () => {
-    setMvSettings({
-      ...mvSettings,
-      characters: [...mvSettings.characters, { gender: "female", age: "20s", race: "asian", appearance: "" }]
-    });
-  };
-
-  const removeCharacter = (idx: number) => {
-    if (mvSettings.characters.length <= 1) return;
-    const updated = mvSettings.characters.filter((_, i) => i !== idx);
-    setMvSettings({ ...mvSettings, characters: updated });
-  };
-
-  const updateCharacter = (idx: number, field: string, value: string) => {
-    const updated = mvSettings.characters.map((char, i) => 
-      i === idx ? { ...char, [field]: value } : char
-    );
-    setMvSettings({ ...mvSettings, characters: updated });
-  };
-
   const handleGenerateMV = async () => {
     setMvLoading(true);
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = keys.gemini;
-      if (!apiKey) throw new Error("Gemini API 키가 필요합니다. 관리자 메뉴에서 설정해 주세요.");
+      if (!apiKey) throw new Error("Gemini API key is required.");
 
       onUpdate({ data: { ...project.data, mvSettings } });
 
@@ -155,9 +130,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         }
       });
       setMvStage('overview');
-      toast({ title: `MV 프롬프트 생성 완료` });
+      toast({ title: `MV prompts generated` });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message });
+      toast({ variant: "destructive", title: "Generation failed", description: error.message });
     } finally {
       setMvLoading(false);
     }
@@ -168,7 +143,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     try {
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = keys.gemini;
-      if (!apiKey) throw new Error("Gemini API 키가 필요합니다.");
+      if (!apiKey) throw new Error("Gemini API key is required.");
 
       const result = await generateMarketingMaterial({
         title: project.title,
@@ -190,9 +165,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           }
         }
       });
-      toast({ title: "마케팅 자료 생성 완료" });
+      toast({ title: "Marketing material generated" });
     } catch (error: any) {
-      toast({ variant: "destructive", title: "생성 실패", description: error.message });
+      toast({ variant: "destructive", title: "Generation failed", description: error.message });
     } finally {
       setMarketLoading(false);
     }
@@ -201,13 +176,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const copyToClipboard = (text: string, label: string) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    toast({ title: `${label} 복사됨` });
+    toast({ title: `${label} copied` });
   };
 
   const handleGenerateSRT = () => {
     const rawLyrics = project.data.finalizedLyrics || project.data.sunoLyrics || '';
     if (!rawLyrics) {
-      toast({ variant: "destructive", title: "가사 없음", description: "가사를 먼저 확정해 주세요." });
+      toast({ variant: "destructive", title: "No lyrics", description: "Please finalize lyrics first." });
       return;
     }
     const lines = rawLyrics.split('\n').map(l => l.replace(/\[[^\]]*\]/g, '').trim()).filter(l => l.length > 0);
@@ -225,7 +200,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     }
     setSrtContent(srt);
     onUpdate({ data: { ...project.data, marketing: { ...(project.data.marketing || {}), srtSubtitles: srt } } });
-    toast({ title: "SRT 자막 생성 완료" });
+    toast({ title: "SRT subtitles generated" });
   };
 
   const handleDownloadSRT = (platform: 'mac' | 'windows') => {
@@ -249,9 +224,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
     <div className="space-y-6 animate-in fade-in duration-500 pb-20 text-left">
       <div className="flex flex-col items-center gap-1 text-center">
         <h2 className="text-xl font-black text-white uppercase tracking-tight flex items-center gap-2">
-          <Megaphone className="h-5 w-5 text-primary" /> 마케팅 및 뮤직비디오 자료
+          <Megaphone className="h-5 w-5 text-primary" /> MARKETING MATERIALS
         </h2>
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Promotion assets and visual planning</p>
+        <p className="text-[10px] text-slate-500 uppercase tracking-widest">Generate promotional content and MV assets</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -294,27 +269,27 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 </div>
                 <Button onClick={handleGenerateMarketing} disabled={marketLoading} variant="ghost" className="h-11 px-6 text-[10px] font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-slate-300 gap-2.5 rounded-xl border border-white/5">
                   {marketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
-                  마케팅 자료 생성
+                  GENERATE MARKETING TEXT
                 </Button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">곡 전체 길이 (분:초)</Label>
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">TOTAL DURATION (MIN:SEC)</Label>
                   <div className="flex items-center gap-3">
-                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40 text-white" />
+                    <Input type="number" value={mvSettings.durationMin} onChange={(e) => setMvSettings({...mvSettings, durationMin: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40" />
                     <span className="text-white/20 font-black text-2xl">:</span>
-                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40 text-white" />
+                    <Input type="number" value={mvSettings.durationSec} onChange={(e) => setMvSettings({...mvSettings, durationSec: e.target.value})} className="h-14 bg-slate-900/60 border-white/5 text-center rounded-2xl font-black text-2xl focus:ring-primary/40" />
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">장면 전환 간격 (초)</Label>
+                  <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">SCENE INTERVAL (SEC)</Label>
                   <Select value={mvSettings.interval} onValueChange={(val) => setMvSettings({...mvSettings, interval: val})}>
-                    <SelectTrigger className="h-14 bg-slate-900/60 border-white/5 rounded-2xl text-[13px] font-black px-5 focus:ring-primary/40 text-white">
+                    <SelectTrigger className="h-14 bg-slate-900/60 border-white/5 rounded-2xl text-[13px] font-black px-5 focus:ring-primary/40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-white/10 text-white">
-                      {["2", "4", "5", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}초 간격</SelectItem>)}
+                      {["2", "4", "5", "6", "8", "10", "15"].map(s => <SelectItem key={s} value={s}>{s}S INTERVAL</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -322,82 +297,31 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">배경 시대</Label>
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">ERA</Label>
                   <Select value={mvSettings.era} onValueChange={(val) => setMvSettings({...mvSettings, era: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_ERAS.map(e => <SelectItem key={e.value} value={e.value}>{e.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">국가/지역</Label>
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">COUNTRY</Label>
                   <Select value={mvSettings.country} onValueChange={(val) => setMvSettings({...mvSettings, country: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_COUNTRIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">분위기</Label>
+                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">MOOD</Label>
                   <Select value={mvSettings.mood} onValueChange={(val) => setMvSettings({...mvSettings, mood: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold"><SelectValue /></SelectTrigger>
                     <SelectContent className="bg-slate-900 text-white border-white/10">{MV_MOODS.map(m => <SelectItem key={m.value} value={m.value}>{m.label.toUpperCase()}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">조명 설정</Label>
-                  <Select value={mvSettings.lighting} onValueChange={(val) => setMvSettings({...mvSettings, lighting: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white border-white/10">{MV_LIGHTING.map(l => <SelectItem key={l.value} value={l.value}>{l.label.toUpperCase()}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-3">
-                  <Label className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-1">카메라 워크</Label>
-                  <Select value={mvSettings.cameraWork} onValueChange={(val) => setMvSettings({...mvSettings, cameraWork: val})}>
-                    <SelectTrigger className="h-12 bg-slate-900/60 border-white/5 text-[11px] rounded-xl font-bold text-white"><SelectValue /></SelectTrigger>
-                    <SelectContent className="bg-slate-900 text-white border-white/10">{MV_CAMERA_WORK.map(cw => <SelectItem key={cw.value} value={cw.value}>{cw.label.toUpperCase()}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="space-y-6 p-6 bg-black/20 rounded-3xl border border-white/5">
-                <div className="flex justify-between items-center mb-4">
-                  <Label className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2"><Users className="h-4 w-4" /> 인물 상세 설정</Label>
-                  <Button onClick={addCharacter} size="sm" className="h-8 px-4 bg-primary text-white rounded-lg text-[9px] font-black uppercase"><Plus className="h-3 w-3 mr-1.5" /> 인물 추가</Button>
-                </div>
-                <div className="space-y-4">
-                  {mvSettings.characters.map((char, idx) => (
-                    <div key={idx} className="p-5 bg-white/5 rounded-2xl border border-white/5 space-y-4 relative animate-in slide-in-from-top-2 duration-300">
-                      <button onClick={() => removeCharacter(idx)} className="absolute top-4 right-4 text-slate-600 hover:text-red-400"><Trash2 className="h-4 w-4" /></button>
-                      <div className="grid grid-cols-3 gap-3">
-                        <Select value={char.gender} onValueChange={(val) => updateCharacter(idx, 'gender', val)}>
-                          <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-bold text-white"><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-slate-900 text-white"><SelectItem value="female">여성</SelectItem><SelectItem value="male">남성</SelectItem><SelectItem value="neutral">중성</SelectItem></SelectContent>
-                        </Select>
-                        <Select value={char.age} onValueChange={(val) => updateCharacter(idx, 'age', val)}>
-                          <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-bold text-white"><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-slate-900 text-white"><SelectItem value="child">아이</SelectItem><SelectItem value="teen">10대</SelectItem><SelectItem value="20s">20대</SelectItem><SelectItem value="30s">30대</SelectItem><SelectItem value="middle-aged">중년</SelectItem></SelectContent>
-                        </Select>
-                        <Select value={char.race} onValueChange={(val) => updateCharacter(idx, 'race', val)}>
-                          <SelectTrigger className="h-10 bg-slate-900 border-none rounded-xl text-[10px] font-bold text-white"><SelectValue /></SelectTrigger>
-                          <SelectContent className="bg-slate-900 text-white"><SelectItem value="asian">동양인</SelectItem><SelectItem value="white">백인</SelectItem><SelectItem value="black">흑인</SelectItem><SelectItem value="hispanic">히스패닉</SelectItem></SelectContent>
-                        </Select>
-                      </div>
-                      <Input placeholder="의상, 헤어스타일 등 상세 외모 묘사..." value={char.appearance} onChange={(e) => updateCharacter(idx, 'appearance', e.target.value)} className="h-10 bg-slate-900/50 border-none text-[11px] rounded-xl px-4 text-white" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">커스텀 추가 설정</Label>
-                <Textarea placeholder="예: 비 내리는 거리, 흩날리는 벚꽃, 빈티지한 카메라 노이즈... 비주얼에 반영할 추가 요청을 입력하세요." value={mvSettings.customSettings} onChange={(e) => setMvSettings({...mvSettings, customSettings: e.target.value})} className="min-h-[100px] bg-slate-900/60 border-white/5 rounded-2xl p-5 text-[12px] font-bold text-slate-300 focus:ring-primary/40" />
-              </div>
-
               <Button onClick={handleGenerateMV} disabled={mvLoading} className="w-full h-16 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl gap-3.5 text-[13px] uppercase tracking-widest shadow-2xl shadow-primary/20 transition-all">
                 {mvLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Sparkles className="h-6 w-6" />}
-                MV 정밀 프롬프트 생성 ({calculation.total}개 에셋)
+                GENERATE MV PROMPTS ({calculation.total} ASSETS)
               </Button>
             </Card>
           ) : (
@@ -412,12 +336,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     <CardContent className="p-6 space-y-4">
                       <div className="flex justify-between items-center border-b border-white/5 pb-3">
                         <span className="text-[10px] font-black uppercase text-primary flex items-center gap-2.5"><item.icon className="h-4 w-4" /> {item.label}</span>
-                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(item.en || '', item.label)} className="h-8 px-3 text-[9px] font-black bg-white/5 hover:bg-white/10 rounded-lg text-white">COPY</Button>
+                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(item.en || '', item.label)} className="h-8 px-3 text-[9px] font-black bg-white/5 hover:bg-white/10 rounded-lg">COPY</Button>
                       </div>
                       <div className="space-y-3">
-                        <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Languages className="h-3 w-3" /> 한글 상세 묘사</div>
+                        <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Languages className="h-3 w-3" /> Korean Guide</div>
                         <div className="text-[11px] font-bold text-slate-300 bg-white/5 p-4 rounded-xl border border-white/5 leading-relaxed">{item.ko || "번역 생성 중..."}</div>
-                        <div className="text-[9px] font-black text-primary uppercase tracking-widest">영문 정밀 프롬프트</div>
+                        <div className="text-[9px] font-black text-primary uppercase tracking-widest">English Prompt</div>
                         <div className="text-[10px] font-mono text-slate-400 bg-black/30 p-4 rounded-xl border border-white/5 h-32 overflow-y-auto scrollbar-hide leading-relaxed">{item.en}</div>
                       </div>
                     </CardContent>
@@ -437,15 +361,15 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                             <Check className="h-4 w-4 text-emerald-500" />
                             {scene.scene}
                           </span>
-                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, "Scene Prompt")} className="h-9 px-5 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest rounded-xl border border-white/5 text-white">COPY PROMPT</Button>
+                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(scene.promptEn, "Scene Prompt")} className="h-9 px-5 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest rounded-xl border border-white/5">COPY PROMPT</Button>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Languages className="h-3 w-3" /> 장면 한글 묘사</div>
+                            <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Languages className="h-3 w-3" /> Scene Description</div>
                             <div className="text-[11px] font-bold text-slate-300 bg-white/5 p-4 rounded-xl border border-white/5 leading-relaxed">{scene.promptKo}</div>
                           </div>
                           <div className="space-y-2">
-                            <div className="text-[9px] font-black text-primary uppercase tracking-widest">시각 프롬프트</div>
+                            <div className="text-[9px] font-black text-primary uppercase tracking-widest">Visual Prompt</div>
                             <div className="text-[11px] font-mono text-slate-400 bg-black/40 p-4 rounded-xl border border-white/5 leading-relaxed">{scene.promptEn}</div>
                           </div>
                         </div>
@@ -455,7 +379,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                 ))}
               </div>
               <Button variant="ghost" onClick={() => setMvStage('setup')} className="w-full h-14 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white gap-3 rounded-2xl transition-all">
-                <RotateCcw className="h-5 w-5" /> MV 설정 다시하기
+                <RotateCcw className="h-5 w-5" /> RESET & RECONFIGURE MV
               </Button>
             </div>
           )}
@@ -465,7 +389,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           <Card className="bg-slate-950/50 border-white/5 rounded-3xl p-10 space-y-10 shadow-2xl text-left">
             <div className="flex flex-col items-center gap-6">
               <Button onClick={handleGenerateSRT} className="h-16 px-16 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-2xl text-[12px] uppercase tracking-widest shadow-2xl shadow-indigo-500/20 transition-all">
-                SRT 자막 파일 생성
+                GENERATE SRT SUBTITLES
               </Button>
               {srtContent && (
                 <div className="w-full space-y-6 animate-in slide-in-from-bottom-4 duration-500">
@@ -473,11 +397,8 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                     <pre className="text-[13px] font-mono text-slate-300 leading-relaxed">{srtContent}</pre>
                   </ScrollArea>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white">클립보드 복사</Button>
-                    <div className="flex gap-2">
-                      <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="flex-1 h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300"><Apple className="h-5 w-5" /> MAC용</Button>
-                      <Button onClick={() => handleDownloadSRT('windows')} variant="outline" className="flex-1 h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300">윈도우용</Button>
-                    </div>
+                    <Button onClick={() => copyToClipboard(srtContent, "SRT")} variant="secondary" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-white/10 hover:bg-white/20 text-white">COPY TO CLIPBOARD</Button>
+                    <Button onClick={() => handleDownloadSRT('mac')} variant="outline" className="h-14 rounded-2xl text-[11px] font-black uppercase tracking-widest gap-3 border-white/10 hover:bg-white/5 text-slate-300"><Apple className="h-5 w-5" /> DOWNLOAD .SRT</Button>
                   </div>
                 </div>
               )}
@@ -489,9 +410,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
             <div className="flex justify-between items-center border-b border-white/5 pb-6 mb-8">
               <Label className="text-[12px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3.5">
-                <Youtube className="h-6 w-6 text-red-500" /> 유튜브 채널 설명란
+                <Youtube className="h-6 w-6 text-red-500" /> YOUTUBE DESCRIPTION
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', 'YouTube Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 text-white">복사</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.youtubeDescription || '', 'YouTube Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">COPY</Button>
             </div>
             <Textarea value={project.data.marketing?.youtubeDescription || ''} readOnly className="min-h-[500px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide" />
           </Card>
@@ -501,9 +422,9 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
             <div className="flex justify-between items-center border-b border-white/5 pb-6 mb-8">
               <Label className="text-[12px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3.5">
-                <Music className="h-6 w-6 text-pink-500" /> 틱톡/숏츠 설명란
+                <Music className="h-6 w-6 text-pink-500" /> TIKTOK DESCRIPTION
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', 'TikTok Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 text-white">복사</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.tiktokDescription || '', 'TikTok Desc')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">COPY</Button>
             </div>
             <Textarea value={project.data.marketing?.tiktokDescription || ''} readOnly className="min-h-[250px] bg-black/30 border-white/5 text-[14px] leading-relaxed text-slate-300 rounded-2xl p-8 focus:ring-0 scrollbar-hide" />
           </Card>
@@ -526,12 +447,12 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
             <div className="flex justify-between items-center border-b border-white/5 pb-6 mb-8">
               <Label className="text-[12px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-3.5">
-                <Hash className="h-6 w-6 text-blue-500" /> 해시태그 목록
+                <Hash className="h-6 w-6 text-blue-500" /> HASHTAGS
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', 'Hashtags')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 text-white">복사</Button>
+              <Button variant="ghost" size="sm" onClick={() => copyToClipboard(project.data.marketing?.hashtags || '', 'Hashtags')} className="h-9 px-5 text-[10px] font-black uppercase bg-white/5 hover:bg-white/10 rounded-xl border border-white/5">COPY</Button>
             </div>
             <div className="p-10 bg-black/30 rounded-2xl border border-white/5 text-[16px] font-mono text-blue-400/90 min-h-[180px] flex items-center justify-center text-center leading-loose">
-              {project.data.marketing?.hashtags || "해시태그가 생성되지 않았습니다."}
+              {project.data.marketing?.hashtags || "NO HASHTAGS GENERATED."}
             </div>
           </Card>
         </TabsContent>
@@ -539,7 +460,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
         <TabsContent value="guide">
           <Card className="bg-slate-950/50 border-white/5 rounded-3xl overflow-hidden p-10 shadow-2xl text-left">
             <div className="p-10 bg-amber-500/5 rounded-2xl border border-amber-500/10 text-[14px] leading-relaxed text-slate-400 min-h-[350px] whitespace-pre-wrap font-medium">
-              {project.data.marketing?.uploadGuide || "업로드 가이드가 생성되지 않았습니다."}
+              {project.data.marketing?.uploadGuide || "UPLOAD STRATEGY GUIDE WILL APPEAR HERE."}
             </div>
           </Card>
         </TabsContent>
@@ -551,13 +472,13 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
           onClick={onPrev} 
           className="h-14 px-12 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-all bg-white/5"
         >
-          <ChevronLeft className="h-5 w-5 mr-3" /> 이전 단계로
+          <ChevronLeft className="h-5 w-5 mr-3" /> PREVIOUS STEP
         </Button>
         <Button 
           onClick={onRestart} 
           className="h-14 px-20 rounded-2xl bg-white hover:bg-slate-200 text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all gap-3 shadow-2xl"
         >
-          <RotateCcw className="h-5 w-5" /> 새 프로젝트 시작
+          <RotateCcw className="h-5 w-5" /> RESTART NEW PROJECT
         </Button>
       </div>
     </div>
