@@ -194,7 +194,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
         ...project.data,
         originalLyrics: lyrics,
         sunoLyrics: lyrics,
-        sunoStylePromptFull: project.data.sunoStylePromptFull || project.data.manualStylePrompt
       },
       currentStep: 2,
       lastStep: Math.max(project.lastStep || 1, 2)
@@ -383,7 +382,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                 additionalKeywords: localAdditionalKeywords,
                 customTags: localCustomTags,
                 sunoLyrics: localOriginalLyrics,
-                sunoStylePromptFull: project.data.sunoStylePromptFull || localManualStyle
               }
             });
           }}
