@@ -329,7 +329,7 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
                     <Edit3 className="h-3.5 w-3.5 text-primary" /> 📝 추가 키워드 (선택사항)
                   </Label>
                   <Textarea 
-                    placeholder="예: 커피향, 창문, 오래된 노래... 가사에 반영하고 싶은 구체적인 상황이나 감정을 입력하세요."
+                    placeholder="예: 커피향, 창문, 오래된 노래..."
                     className="min-h-[100px] bg-slate-900/50 border-white/5 rounded-xl text-[11px] p-4 font-bold focus:ring-primary"
                     value={localAdditionalKeywords}
                     onChange={(e) => setLocalAdditionalKeywords(e.target.value)}
@@ -374,10 +374,6 @@ export function Step1({ project, onUpdate, onNext, aiModel, cloudKeys }: Step1Pr
         <Button 
           onClick={() => {
             handleSyncUpdates();
-            if (!localOriginalLyrics.trim() && !showOptions) {
-              toast({ variant: "destructive", title: "Lyrics Required", description: "Write or generate lyrics first." });
-              return;
-            }
             onNext({
               title: localTitle,
               data: {

@@ -59,7 +59,7 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
   const [marketLoading, setMarketLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("mv");
   const [mvStage, setMvStage] = useState<'setup' | 'overview'>(
-    project.data.marketing?.mvScenes && (project.data.marketing?.mvScenes?.length || 0) > 0 ? 'overview' : 'setup'
+    project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0 ? 'overview' : 'setup'
   );
   const [srtContent, setSrtContent] = useState<string>(project.data.marketing?.srtSubtitles || "");
   const { toast } = useToast();
@@ -81,14 +81,17 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
 
   useEffect(() => {
     if (project.data.mvSettings) {
-      setMvSettings({
-        ...mvSettings,
+      setMvSettings(prev => ({
+        ...prev,
         ...project.data.mvSettings,
-        selectedLocations: project.data.mvSettings.selectedLocations || [],
-        characters: project.data.mvSettings.characters || [{ gender: "female", age: "20s", race: "asian", appearance: "" }]
-      });
+        selectedLocations: project.data.mvSettings?.selectedLocations || [],
+        characters: project.data.mvSettings?.characters || [{ gender: "female", age: "20s", race: "asian", appearance: "" }]
+      }));
     }
-  }, [project.id]);
+    if (project.data.marketing?.mvScenes && project.data.marketing.mvScenes.length > 0) {
+      setMvStage('overview');
+    }
+  }, [project.id, project.data.marketing?.mvScenes]);
 
   const calculation = useMemo(() => {
     const min = parseInt(mvSettings.durationMin) || 0;
@@ -123,8 +126,6 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
       const keys = cloudKeys || storage.getApiKeys();
       const apiKey = keys.gemini;
       if (!apiKey) throw new Error("Gemini API key is required for MV generation.");
-
-      onUpdate({ data: { ...project.data, mvSettings } });
 
       const result = await generateMVScenes({
         lyrics: project.data.finalizedLyrics || project.data.sunoLyrics || '',
@@ -458,11 +459,11 @@ export function Step6({ project, onUpdate, onPrev, onRestart, aiModel, cloudKeys
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Languages className="h-3 w-3" /> Scene Description</div>
+                            <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2"><Languages className="h-3 w-3" /> Scene Description (Korean)</div>
                             <div className="text-[11px] font-bold text-slate-300 bg-white/5 p-4 rounded-xl border border-white/5 leading-relaxed">{scene.promptKo}</div>
                           </div>
                           <div className="space-y-2">
-                            <div className="text-[9px] font-black text-primary uppercase tracking-widest">Visual Prompt</div>
+                            <div className="text-[9px] font-black text-primary uppercase tracking-widest">Visual Prompt (English)</div>
                             <div className="text-[11px] font-mono text-slate-400 bg-black/40 p-4 rounded-xl border border-white/5 leading-relaxed">{scene.promptEn}</div>
                           </div>
                         </div>
