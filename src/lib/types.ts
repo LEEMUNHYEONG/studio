@@ -100,10 +100,6 @@ export interface Project {
         appearance: string;
       }>;
     };
-    srtSettings?: {
-      displayDuration?: string;
-      linesPerSubtitle?: string;
-    };
   };
 }
 
@@ -112,13 +108,6 @@ export interface MVScene {
   scene: string;
   promptEn: string;
   promptKo: string;
-  location?: string;
-  emotion?: string;
-  mood?: string;
-  lighting?: string;
-  characterAction?: string;
-  cameraWork?: string;
-  lyricsExcerpt?: string;
 }
 
 export interface AppSettings {
